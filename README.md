@@ -1,10 +1,10 @@
-[![DoL Launcher · 旧档照玩，新版另开。](docs/screenshots/banner.png)](https://dol-launcher.pages.dev/)
+[![DoL Launcher · 旧档照玩，新版另开。· MIT](docs/screenshots/banner.png)](https://dol-launcher.pages.dev/)
 
 <p align="center">
   <strong><a href="https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.1.0/DoL-Launcher-v0.1.0.exe">下载 Windows 正式版 · EXE</a></strong>　｜　<strong><a href="https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.1.0-android-alpha.2/DoL-Launcher-v0.1.0-android-alpha.2-arm64-v8a.apk">下载 Android 测试版 · APK</a></strong>
 </p>
 <p align="center">
-  <a href="https://dol-launcher.pages.dev/">项目官网</a> · <a href="https://github.com/Skipod-crypto/DoL-Launcher/releases">全部版本</a> · <a href="https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose">反馈与建议</a> · <a href="CONTRIBUTING.md">参与贡献</a>
+  <a href="https://dol-launcher.pages.dev/">项目官网</a> · <a href="https://github.com/Skipod-crypto/DoL-Launcher/releases">全部版本</a> · <a href="https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose">反馈与建议</a> · <a href="CONTRIBUTING.md">参与贡献</a> · <a href="LICENSE">MIT 许可证</a>
 </p>
 
 **DoL Launcher** 是面向 Windows 和 Android 的非官方 Degrees of Lewdity 启动器。把「主存档」和「试模组」分别加入游戏库，就能为每个版本单独管理模组、美化、加载顺序和存档。
@@ -114,6 +114,8 @@
 仍有问题？先[搜索已有反馈](https://github.com/Skipod-crypto/DoL-Launcher/issues)，也可以[报告故障](https://github.com/Skipod-crypto/DoL-Launcher/issues/new?template=bug.yml)或[提出功能建议](https://github.com/Skipod-crypto/DoL-Launcher/issues/new?template=feature.yml)。请遮住个人路径、账号和存档内容。
 
 ## 来源与开发
+
+DoL Launcher 的原创代码及配套文档采用 [MIT 许可证](LICENSE)。使用、修改或分发时，请在软件副本或实质性部分中保留版权和许可声明。第三方依赖、游戏、模组及 Wiki 内容不因本项目采用 MIT 而改变原有许可。
 
 游戏发行源：[汉化组](https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases) · [Lyra](https://github.com/DoL-Lyra/Lyra/releases) · [英文 ModLoader](https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases)。模组资料：[中文 Wiki 模组列表](https://degreesoflewditycn.miraheze.org/wiki/模组列表)。感谢游戏作者、汉化组、模组作者和 Wiki 贡献者。
 
