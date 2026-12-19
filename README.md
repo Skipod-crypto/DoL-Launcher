@@ -2,7 +2,7 @@
 
 **Windows x64 桌面启动器**。把不同版本的 Degrees of Lewdity 放进同一个游戏库，每个版本各用一套模组顺序、浏览器资料和存档。可以保留正在玩的旧版，另装新版测试，不必覆盖原目录。
 
-[下载发行版](https://github.com/Skipod-crypto/DoL-Launcher/releases) · [问题反馈](https://github.com/Skipod-crypto/DoL-Launcher/issues) · [中文 Wiki 模组列表](https://degreesoflewditycn.miraheze.org/wiki/模组列表)
+[直接下载 Windows x64 单文件版](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.1.0/DoL-Launcher-v0.1.0.exe) · [发行记录](https://github.com/Skipod-crypto/DoL-Launcher/releases) · [问题反馈](https://github.com/Skipod-crypto/DoL-Launcher/issues) · [中文 Wiki 模组列表](https://degreesoflewditycn.miraheze.org/wiki/模组列表)
 
 这是非官方工具，供成年玩家使用。**发行包只含启动器和使用资料，不含游戏本体、第三方模组、存档或账号。** 请遵守游戏、模组作者的授权及所在平台规则。
 
@@ -10,19 +10,19 @@
 
 ## 1. 安装与升级
 
-1. 在 GitHub Releases 找到 **v0.1.0**，展开 **Assets**，下载 `DoL-Launcher-v0.1.0-win64.zip`。`Source code` 是源码，不是 Windows 程序。
-2. 可先按下方说明校验 ZIP。把压缩包完整解压到自己有写入权限的独立目录，例如 `D:\Games\DoL-Launcher`。不要直接在压缩包里运行。
-3. 双击 `DoL-Launcher-v0.1.0.exe`。需要 64 位 Windows 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，不需要安装 Python、Node.js 或 Rust。
+1. **只需下载 `DoL-Launcher-v0.1.0.exe`**，无需解压或安装。GitHub 自动生成的 `Source code` 是源码，普通用户不用下载。
+2. 把 EXE 放进自己有写入权限的独立目录，例如 `D:\Games\DoL-Launcher`。首次运行会在旁边创建 `data-alpha` 数据目录。
+3. 双击 EXE 启动。需要 64 位 Windows 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，不需要安装 Python、Node.js 或 Rust。
 
 **从 Alpha 升级：** 先在游戏内导出重要存档，关闭游戏和启动器，备份整个 `data-alpha` 目录。把新版 EXE 放在旧 EXE 旁边，保留旧文件以便回退。正式版沿用 `data-alpha` 这个目录名，**不要改名、删除或合并**，也不要同时运行两个启动器。若新开目录后游戏库是空的，先检查 EXE 旁边是不是原来的数据目录。
 
-**校验下载：** 下载同一发行版的 `SHA256SUMS.txt`，与 ZIP 放在一起，在该文件夹打开 PowerShell：
+**可选校验：** 在 EXE 所在文件夹打开 PowerShell：
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\DoL-Launcher-v0.1.0-win64.zip | Format-List Hash
+Get-FileHash -Algorithm SHA256 .\DoL-Launcher-v0.1.0.exe | Format-List Hash
 ```
 
-对照清单中 **同名 ZIP** 的 64 位摘要，大小写不影响结果。也可以把命令中的文件名换成解压后的 EXE，核对 EXE 那一行。若不一致，请不要运行；从项目发布页重新下载。校验和用于检查文件完整性，不能替代数字签名。
+对照 [v0.1.0 发行页](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.1.0) 中的 EXE SHA-256，大小写不影响结果。若不一致，请不要运行；从项目发布页重新下载。校验和用于检查文件完整性，不能替代数字签名。
 
 ## 2. 首次配置：先选版本，再装模组
 
@@ -85,7 +85,7 @@ Get-FileHash -Algorithm SHA256 .\DoL-Launcher-v0.1.0-win64.zip | Format-List Has
 | 无法拖动排序 | 清空搜索并取消筛选。只有外部模组可以排序，游戏内嵌包只读。 |
 | 模组显示已启用却没效果 | 完全关闭游戏窗口后重新启动，核对游戏目录、依赖提示和顺序。游戏需支持 ModLoader 远程清单加载。 |
 | 端口被占用，或切换后存档似乎不见了 | 先排查重复启动和同名游戏，核对路径与端口。不要删数据库、资料目录或随意改端口。 |
-| 双击无窗口或白屏 | 确认已解压、目录可写、WebView2 可用。若仍失败，反馈 Windows 版本、启动器版本、游戏来源、模组顺序和错误截图；请遮住个人路径、密钥与存档内容。 |
+| 双击无窗口或白屏 | 确认 EXE 所在目录可写、WebView2 可用。若仍失败，反馈 Windows 版本、启动器版本、游戏来源、模组顺序和错误截图；请遮住个人路径、密钥与存档内容。 |
 
 ## 来源与说明
 
