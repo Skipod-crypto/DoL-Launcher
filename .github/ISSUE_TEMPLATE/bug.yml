@@ -1,0 +1,46 @@
+name: 报告故障
+description: 无法下载、启动异常、模组或存档问题
+title: "[故障] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先查看[常见问题](https://github.com/Skipod-crypto/DoL-Launcher#常见问题)。若涉及存档，请先备份，不要反复恢复或卸载应用。
+        **内容公开可见。** 不要上传存档、账号、令牌、签名文件或完整游戏包。截图请遮住个人信息。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 在哪个平台遇到问题？
+      options:
+        - Windows
+        - Android · 导入启动器
+        - Android · 独立安装
+        - Android · 其他或还没进入游戏
+        - 其他或不确定
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 系统和启动器版本
+      placeholder: 例如 Android 14，启动器 Alpha 2；不确定的部分可写未知
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 游戏来源、版本与相关模组（如适用）
+      placeholder: 例如 汉化组标准版 0.5.12.13，未启用额外模组
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 操作步骤与实际结果
+      description: 从哪一页开始、点了什么、期望发生什么、实际看到了什么？有报错请贴出脱敏后的原文。
+      placeholder: |
+        1. 打开……
+        2. 点击……
+        预期：……
+        实际：……
+    validations:
+      required: true

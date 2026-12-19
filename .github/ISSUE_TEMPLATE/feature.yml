@@ -1,0 +1,28 @@
+name: 功能建议
+description: 描述你想改进的使用体验
+title: "[建议] "
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 适用平台
+      options:
+        - Windows 和 Android
+        - Windows
+        - Android
+        - 官网或文档
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: 什么场景让你觉得不方便？
+      placeholder: 例如，游戏库里同版本的测试副本很多，每次都要逐个确认。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 希望怎样改进？
+      description: 可以描述理想操作或举一个例子。请勿上传存档、账号或个人路径。

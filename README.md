@@ -1,19 +1,29 @@
-# DoL Launcher · Windows / Android
+[![DoL Launcher · 旧档照玩，新版另开。](docs/screenshots/banner.png)](https://dol-launcher.pages.dev/)
 
-**[下载 Windows x64 正式版 · EXE](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.1.0/DoL-Launcher-v0.1.0.exe)**　｜　**[下载 Android ARM64 测试版 · APK](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.1.0-android-alpha.2/DoL-Launcher-v0.1.0-android-alpha.2-arm64-v8a.apk)**
+<p align="center">
+  <strong><a href="https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.1.0/DoL-Launcher-v0.1.0.exe">下载 Windows 正式版 · EXE</a></strong>　｜　<strong><a href="https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.1.0-android-alpha.2/DoL-Launcher-v0.1.0-android-alpha.2-arm64-v8a.apk">下载 Android 测试版 · APK</a></strong>
+</p>
+<p align="center">
+  <a href="https://dol-launcher.pages.dev/">项目官网</a> · <a href="https://github.com/Skipod-crypto/DoL-Launcher/releases">全部版本</a> · <a href="https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose">反馈与建议</a> · <a href="CONTRIBUTING.md">参与贡献</a>
+</p>
+
+**DoL Launcher** 是面向 Windows 和 Android 的非官方 Degrees of Lewdity 启动器。把「主存档」和「试模组」分别加入游戏库，就能为每个版本单独管理模组、美化、加载顺序和存档。
+
+> 只需下载对应平台的一个文件。启动器不含游戏本体、第三方模组或存档。仅供成年玩家使用，请遵守原作者授权和所在平台规则。
 
 | 平台 | 当前版本 | 运行要求 |
 | --- | --- | --- |
-| Windows | [v0.1.0 正式版](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.1.0) · 14.05 MiB | 64 位 Windows，需 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) |
-| Android | [v0.1.0 Android Alpha 2](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.1.0-android-alpha.2) · 8.08 MiB | Android 7.0 及以上，支持 `arm64-v8a`，建议更新 Android System WebView |
+| Windows x64 | [v0.1.0 正式版](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.1.0) · 14.05 MiB | 需 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) |
+| Android ARM64 | [v0.1.0 Alpha 2](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.1.0-android-alpha.2) · 8.08 MiB | Android 7.0 及以上，建议更新 Android System WebView |
 
-[全部版本](https://github.com/Skipod-crypto/DoL-Launcher/releases) · [反馈问题](https://github.com/Skipod-crypto/DoL-Launcher/issues) · [中文 Wiki 模组列表](https://degreesoflewditycn.miraheze.org/wiki/模组列表)
+[首次使用](#第一次使用) · [安卓安装方式](#安卓的两个按钮有什么区别) · [模组与美化](#模组美化与排序) · [存档迁移](#备份与迁移存档) · [更新与备份](#更新启动器不丢旧数据) · [常见问题](#常见问题)
 
-DoL Launcher 是一款非官方的 Degrees of Lewdity 多版本启动器。想试新版又不想动旧档？把两个版本分别加入游戏库，给它们取名「主存档」和「测试版」，就能分别管理模组、加载顺序和存档。
-
-**上面下载的是启动器，不含游戏本体、第三方模组或存档。** 两端都可以在线添加游戏，也可以导入已有文件。电脑和手机之间不会自动同步。仅供成年玩家使用，请遵守原作者授权及所在平台规则。
+<details>
+<summary>查看启动器首页截图（Windows 版）</summary>
 
 ![Windows 版首页：选择当前版本、启动游戏和查看模组状态](docs/screenshots/01-home.png)
+
+</details>
 
 ## 第一次使用
 
@@ -101,11 +111,11 @@ DoL Launcher 是一款非官方的 Degrees of Lewdity 多版本启动器。想�
 
 **Windows 网络设置**：下载器读取当前用户的系统代理，不要求固定端口。仅开浏览器插件不一定有效。遇到错误 10054，可检查系统代理端口、`HTTPS_PROXY`、`ALL_PROXY` 和 `NO_PROXY`。只配置 PAC 时，不要假定下载器能执行它。**Android 使用手机自己的网络**，不会沿用电脑的代理设置。不要为下载关闭证书校验。
 
-还有问题？请在 [Issues](https://github.com/Skipod-crypto/DoL-Launcher/issues) 留下系统版本、启动器版本、游戏来源和版本、操作步骤及报错截图。安卓请注明选的是「导入启动器」还是「独立安装」。请遮住个人路径、账号和存档内容。
+仍有问题？先[搜索已有反馈](https://github.com/Skipod-crypto/DoL-Launcher/issues)，也可以[报告故障](https://github.com/Skipod-crypto/DoL-Launcher/issues/new?template=bug.yml)或[提出功能建议](https://github.com/Skipod-crypto/DoL-Launcher/issues/new?template=feature.yml)。请遮住个人路径、账号和存档内容。
 
 ## 来源与开发
 
-游戏发行源：[汉化组](https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases) · [Lyra](https://github.com/DoL-Lyra/Lyra/releases) · [英文 ModLoader](https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases)。感谢游戏作者、汉化组、模组作者和 Wiki 贡献者。
+游戏发行源：[汉化组](https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases) · [Lyra](https://github.com/DoL-Lyra/Lyra/releases) · [英文 ModLoader](https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases)。模组资料：[中文 Wiki 模组列表](https://degreesoflewditycn.miraheze.org/wiki/模组列表)。感谢游戏作者、汉化组、模组作者和 Wiki 贡献者。
 
 索引取自 [Degrees of Lewdity CN《模组列表》修订 16777](https://degreesoflewditycn.miraheze.org/wiki/模组列表?oldid=16777)，整理后的名称、作者和跳转索引沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。游戏与模组遵循各自的许可。文中截图来自 Windows v0.1.0 前端的隔离演示，路径和版本显示名称已脱敏。
 
