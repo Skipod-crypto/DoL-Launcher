@@ -4,6 +4,9 @@
   <strong><a href="https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.1.0/DoL-Launcher-v0.1.0.exe">下载 Windows 正式版 · EXE</a></strong>　｜　<strong><a href="https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.1.0-android-alpha.2/DoL-Launcher-v0.1.0-android-alpha.2-arm64-v8a.apk">下载 Android 测试版 · APK</a></strong>
 </p>
 <p align="center">
+  GitHub 下载慢？ <strong><a href="https://skipod.lanzoul.com/b00rpian4j">国内备用下载 · 蓝奏云</a></strong>　提取码：<code>0000</code>　·　<a href="https://dol-launcher.pages.dev/#verify">核对安装包</a>
+</p>
+<p align="center">
   <a href="https://dol-launcher.pages.dev/">项目官网</a> · <a href="https://github.com/Skipod-crypto/DoL-Launcher/releases">全部版本</a> · <a href="https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose">反馈与建议</a> · <a href="CONTRIBUTING.md">参与贡献</a> · <a href="LICENSE">MIT 许可证</a>
 </p>
 
@@ -32,7 +35,7 @@
 - **Windows**：把下载的 EXE 放进一个独立、可写的文件夹，例如 `D:\Games\DoL-Launcher`，双击运行。首次启动会在旁边创建 `data-alpha`。不需要安装 Python、Node.js 或 Rust。
 - **Android**：安装上方的启动器 APK。首次打开空游戏库会进入「添加游戏」。以后可从底部「更多」进入添加游戏、模组市场、美化中心和下载管理。
 
-只下载对应平台的一个文件即可。GitHub 的 `Source code` 是源码，不是安装包。需要校验文件时，点上方版本号查看发行页中的 SHA-256。
+GitHub 的 `Source code` 是源码，不是安装包。使用蓝奏云时，Windows 选 EXE，安卓选 APK，以网盘实际文件为准。安装前可对照[官网校验值](https://dol-launcher.pages.dev/#verify)或对应发行页的 SHA-256，不一致请勿安装。网盘只提供启动器备用下载，不改变游戏和模组的下载来源。
 
 ### 想玩中文版，怎么选？
 

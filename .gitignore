@@ -13,6 +13,7 @@
 *.key
 
 # Toolchains, dependencies, transient output
+/.wrangler/
 __pycache__/
 *.py[cod]
 /.tmppip/
