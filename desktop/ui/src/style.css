@@ -19,3 +19,87 @@ nav h5{font-size:11px;font-weight:600;color:#8c87a5;margin:25px 14px 8px;letter-
 @media(max-width:800px){.shell{grid-template-columns:69px minmax(0,1fr)}.brand div,nav span,.foot span,.foot svg:last-child,nav em,.stats i{display:none}nav h5{font-size:0;margin:15px 5px 7px;border-top:1px solid var(--line)}nav button,.foot{justify-content:center;padding:0}.hero:before{background-position:76% center}.hero h1{font-size:31px}.stats button{justify-content:center;text-align:center}.hero{padding:26px 22px}.tile>svg{opacity:.27}.pad{padding:16px}header{min-height:62px}.hero .actions{margin-top:19px}.filters{gap:6px}.filters select{max-width:145px}.badges{max-width:100%}.tile p{white-space:normal}}
 @media(max-height:700px){aside{padding-top:16px}nav h5{margin-top:12px}nav button{height:37px}nav{padding-bottom:12px}header{min-height:61px}.hero{min-height:205px;padding-block:19px}.hero .actions{margin-top:18px}.stats button{padding-block:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* The WebView has a separate layout even on landscape phones and tablets. */
+.android body{min-width:0;overscroll-behavior:none}
+.android .shell{
+  --bottom:calc(62px + env(safe-area-inset-bottom,0px));
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--bottom);
+  height:100vh;height:100dvh;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)
+}
+.android [inert]{pointer-events:none}
+.android button,.android input,.android select{min-height:44px;max-width:100%;touch-action:manipulation}
+.android button{white-space:normal;overflow-wrap:anywhere;gap:7px}
+.android .ghost{min-width:44px}
+.android header{min-height:60px;padding:6px 12px;gap:6px}
+.android header h2{font-size:18px;flex:none}
+.android .selector{max-width:52%;min-width:0}
+.android .selector select{width:100%;padding-inline:30px}
+.android .selector svg:first-child{left:9px}
+.android .selector svg:last-child{right:9px}
+.android main{overflow:auto;overscroll-behavior:contain;scroll-padding-block:16px}
+.android .inner{padding:6px clamp(12px,3.7vw,28px) 28px;max-width:1080px}
+.android .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.android .line,.android .row,.android .badges,.android .cover{flex-wrap:wrap;overflow-wrap:anywhere}
+.android .line{margin:18px 0 10px;gap:6px}
+.android .inner>.line:first-child{margin-top:0}
+.android .line>div:first-child:not(.actions){flex:1 1 175px}
+.android .row{padding:12px;gap:10px}
+.android .row>.grow{flex-basis:145px}
+.android .row.full>.grow{flex-basis:80px}
+.android .row>p{flex-basis:100%}
+.android .actions{gap:8px;max-width:100%}
+.android .resource .cut,.android .mod .cut,.android .game .cut{white-space:normal;overflow-wrap:anywhere}
+.android summary{padding:14px 16px;overflow-wrap:anywhere}
+.android .filters{gap:8px;margin:12px 0}
+.android .filters select{height:auto;max-width:100%;flex:1 1 110px}
+.android .search{flex:2 1 230px;min-width:0}
+.android .pills button{flex:1}
+.android .hero p,.android .hero .badges{max-width:100%}
+.android .badges strong{white-space:normal}
+.android .badges span,.android .tag{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.android .mod .rank{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent)}
+.android .mod .compact{flex:1 1 100%;gap:5px;border-top:1px solid var(--line);padding-top:6px}
+.android .mod .ghost{border-color:var(--line)}
+.android .mod .toggle{width:48px;height:28px;min-height:28px;margin:8px 4px 8px auto;position:relative;padding:4px}
+.android .toggle:before{content:'';position:absolute;inset:-8px -3px}
+.android .toggle:after{width:20px;height:20px}
+.android .toggle.on:after{transform:translateX(20px)}
+.android .alert{flex:none;max-height:24vh;align-items:flex-start;margin:0 12px 6px;padding:8px}
+.android .toast,.android .working{bottom:calc(var(--bottom) + 12px);width:max-content;max-width:92vw;max-height:35vh;overflow:auto;z-index:3}
+.android .shade{z-index:4}
+.android .dialog{width:min(420px,92vw);max-height:85vh;overflow:auto}
+.dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px env(safe-area-inset-bottom,0px);background:#191724;border-top:1px solid var(--line)}
+.android .dock button{position:relative;justify-content:center;margin:0;min-width:0;padding:4px;gap:4px}
+.android .dock>button{height:60px;flex-direction:column;font-size:12px}
+.android .dock>button.active{box-shadow:inset 0 2px #aa88fa}
+.dock>button svg{width:21px;height:21px}
+.dock em{display:block;position:absolute;right:3px;top:3px;font-size:10px}
+.dock .sheet{position:fixed;z-index:2;inset:0 0 var(--bottom);display:flex;align-items:flex-end;justify-content:center;background:#090713aa}
+.dock .extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(96vw,480px);padding:10px;max-height:96%;overflow:auto;margin-bottom:6px;box-shadow:0 10px 36px #09071388}
+.android .extra button{height:50px;background:#242231}
+.android .extra button.active{color:var(--accent);background:#322a4b}
+@media(max-width:600px){
+  .android .hero{min-height:205px;padding:20px 15px;border-radius:17px}
+  .android .hero h1{font-size:clamp(26px,8.4vw,38px);letter-spacing:-1px}
+  .android .hero .actions{width:100%;margin-top:22px}
+  .android .hero .big{flex:1;padding-inline:6px;font-size:13px}
+  .android .stats,.android .duo{gap:8px}
+  .android .stats{margin-top:12px}
+  .android .stats button{padding:14px 3px;font-size:12px;min-width:0}
+  .android .stats strong{font-size:21px}
+  .android .stats small{font-size:12px}
+  .android .tile{min-height:110px;padding:12px}
+  .android .tile h3{font-size:15px}
+  .android .tile>svg{opacity:.18}
+  .android .pad,.android .resource{padding:14px}
+  .android .actions>.grow:not(input,select,button){flex-basis:90px}
+  .android .search{flex-basis:100%}
+  .android .row:not(.full)>i{display:none}
+  .android .dashed,.android .empty{padding:30px 12px}
+}
+@media(max-height:480px){
+  .android .shell{--bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+  .android .dock>button{height:47px;flex-direction:row}
+  .android header{min-height:48px;padding-block:1px}
+}

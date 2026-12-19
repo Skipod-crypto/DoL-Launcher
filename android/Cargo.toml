@@ -1,0 +1,35 @@
+[package]
+name = "dol-android"
+version = "0.1.0-android-alpha.1"
+edition = "2021"
+publish = false
+
+[lib]
+name = "dol_android"
+path = "../desktop/src/main.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21.1"
+anyhow = "1"
+serde_json = "1"
+base64 = "0.22"
+sha2 = "0.10"
+hex = "0.4"
+zip = { version = "2.4", default-features = false, features = ["deflate"] }
+tiny_http = "0.12"
+mime_guess = "2"
+url = "2"
+percent-encoding = "2"
+uuid = { version = "1", features = ["v4"] }
+regex = "1"
+chrono = "0.4"
+parking_lot = "0.12"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+tempfile = "3"
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[profile.release]
+opt-level = 1
+codegen-units = 32
+strip = true

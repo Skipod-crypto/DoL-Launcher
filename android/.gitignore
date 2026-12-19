@@ -1,0 +1,11 @@
+# Local build products and signing material (normally outside the checkout).
+/build/
+/out/
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.dpapi
+local.properties

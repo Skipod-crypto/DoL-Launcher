@@ -9,7 +9,10 @@ use std::{
     io::{Cursor, Read, Seek, Write}, path::{Path, PathBuf},
     sync::{mpsc, Arc, LazyLock}, thread, time::Duration,
 };
+#[cfg(not(target_os="android"))]
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+#[cfg(target_os="android")]
+use crate::android::AppHandle;
 use tiny_http::{Header, Method, Request, Response, Server};
 use uuid::Uuid;
 
@@ -370,7 +373,14 @@ pub(crate) fn origin(v:&V)->Result<String>{
     }
     all.insert(port,identity); Ok(url)
 }
+#[cfg(target_os="android")]
+fn launch(_: &AppHandle, v:&V)->Result<V>{
+    safe_path(Path::new(text(v,"path")?),GAME).context("找不到游戏入口")?;
+    Ok(json!({"url":origin(v)?}))
+}
+#[cfg(not(target_os="android"))]
 fn profile(v:&V)->Result<PathBuf>{dir(&dir(crate::data(),"game-profiles")?,id(v)?)}
+#[cfg(not(target_os="android"))]
 fn launch(app:&AppHandle,v:&V)->Result<V>{
     let label=format!("game-{}",id(v)?);
     if let Some(window)=app.get_webview_window(&label){window.unminimize()?;window.set_focus()?;return Ok(V::Null)}
@@ -430,12 +440,21 @@ fn callback(mut req:Request,host:&str,rel:&str){
 }
 fn transact(app:&AppHandle,v:&V,payload:V)->Result<V>{
     let base=origin(v)?;let key=format!("_snapshot/{}",uid());let url=url::Url::parse(&format!("{base}{key}"))?;
-    let allowed=url.clone();let (tx,rx)=mpsc::channel();let folder=profile(v)?;
+    let (tx,rx)=mpsc::channel();
+    #[cfg(not(target_os="android"))]
+    let (allowed,folder)=(url.clone(),profile(v)?);
     *SESSION.lock()=Some((key,Session{host:base[7..base.len()-1].into(),payload:serde_json::to_vec(&payload)?,tx}));
     let result=(||->Result<V>{
+        #[cfg(target_os="android")]
+        app.show_snapshot(url.as_str())?;
+        #[cfg(not(target_os="android"))]
         let win=WebviewWindowBuilder::new(app,format!("snapshot-{}",uid()),WebviewUrl::External(url))
             .data_directory(folder).visible(false).on_navigation(move|u|u==&allowed).build()?;
-        let res=rx.recv_timeout(Duration::from_secs(35));let _=win.destroy();
+        let res=rx.recv_timeout(Duration::from_secs(35));
+        #[cfg(not(target_os="android"))]
+        let _=win.destroy();
+        #[cfg(target_os="android")]
+        app.close_snapshot()?;
         let mut response:V=serde_json::from_slice(&res.context("快照回传超时，结果未知，请核对后再操作")?)?;
         if let Some(e)=response["error"].as_str(){bail!("{e}")}
         Ok(response["data"].take())
@@ -443,8 +462,13 @@ fn transact(app:&AppHandle,v:&V,payload:V)->Result<V>{
     *SESSION.lock()=None;result
 }
 fn choose(b:&V,ext:&str)->Result<PathBuf>{
+    #[cfg(target_os="android")]
+    {crate::android::import_path(Path::new(text(b,"path")?),ext)}
+    #[cfg(not(target_os="android"))]
+    {
     if let Ok(p)=text(b,"path"){return Ok(PathBuf::from(p))}
     rfd::FileDialog::new().add_filter(ext,&[ext]).pick_file().context("未选择文件")
+    }
 }
 fn backups()->Result<PathBuf>{dir(crate::data(),"backups")}
 fn store(name:&str,vid:&str,kind:&str,count:usize,raw:&[u8])->Result<V>{
@@ -492,10 +516,19 @@ pub fn handle(app:&AppHandle,op:&str,b:&V)->Result<V>{
             return store(&p.file_name().unwrap_or_default().to_string_lossy(),"","file",1,&bytes)
         },
         "exportSave"=>{
+            #[cfg(target_os="android")]
+            {
+                let key=text(b,"key")?;
+                verified(key,"file")?;
+                return Ok(json!({"path":meta(key)?.0.join("game.save")}));
+            }
+            #[cfg(not(target_os="android"))]
+            {
             let raw=verified(text(b,"key")?,"file")?;
             let p=rfd::FileDialog::new().set_file_name("DoL.save").add_filter("存档",&["save"]).save_file().context("取消导出")?;
             ensure!(p.extension().is_some_and(|x|x.eq_ignore_ascii_case("save")),"仅限 .save 扩展名");
             create(&p,&raw).context("请另存为新文件，不覆盖已有存档")?;return Ok(json!({"path":p}))
+            }
         },
         _=>{}
     }
@@ -505,6 +538,7 @@ pub fn handle(app:&AppHandle,op:&str,b:&V)->Result<V>{
         "launch"|"backup"|"restore"=>{
             let _g=WINDOWS.lock();
             if op=="launch"{return launch(app,&v)}
+            #[cfg(not(target_os="android"))]
             ensure!(app.get_webview_window(&format!("game-{}",id(&v)?)).is_none(),"请先关闭当前版本游戏");
             if op=="backup"{return snapshot(app,&v)}
             let s:V=serde_json::from_slice(&verified(text(b,"key")?,"slots")?)?;

@@ -21,10 +21,43 @@ interface Job extends Progress {task: string; label: string; target: string; op:
 export type Page = 'home'|'library'|'install'|'market'|'beauty'|'mods'|'saves'|'tasks'|'settings'
 type PathField = 'scan'|'zip'|'mod'|'save'
 type Core = { __TAURI__?: { core: { invoke: <T>(cmd: string, data: Body) => Promise<T> } } }
+type Reply = {ok:true; data:unknown} | {ok:false; error:string}
+declare global {
+  interface Window {
+    AndroidLauncher?: {postMessage(message:string):void}
+    __androidReply?: (id:number, envelope:Reply)=>void
+  }
+}
+const bridge = window.AndroidLauncher
+export const android = !!bridge
+const replies = new Map<number, (reply:Reply)=>void>()
+// Avoid reusing outstanding IDs after reloading the WebView document.
+let requestId = Math.floor(Math.random() * 1_000_000_000)
+if (bridge) {
+  document.documentElement.classList.add('android')
+  window.__androidReply = (id, envelope) => {
+    const receive = replies.get(id)
+    replies.delete(id)
+    receive?.(envelope)
+  }
+}
 function api<T = unknown>(op: string, body: Body = {}): Promise<T> {
+  if (bridge) return new Promise<T>((resolve, reject) => {
+    const id = ++requestId
+    replies.set(id, reply => {
+      if (reply?.ok === true) resolve(reply.data as T)
+      else reject(reply?.error || 'Android 服务未返回有效结果')
+    })
+    try { bridge.postMessage(JSON.stringify({id, op, body})) }
+    catch (error) { replies.delete(id); reject(error) }
+  })
   const core = (window as unknown as Core).__TAURI__?.core
   if (!core) return Promise.reject('未连接桌面服务，请从启动器打开。')
   return core.invoke<T>('request', {op, body})
+}
+export function fileName(path:string) {
+  const last = path.split('/').pop() || ''
+  try { return decodeURIComponent(last).split('/').pop() || last } catch { return last }
 }
 export function bytes(n?: number) {
   if (!n) return '0 B'
@@ -63,7 +96,7 @@ export function useLauncher() {
     if (stateTicket !== n) return
     state.value = next
     selected.value = [prefer, selected.value, next.last_opened, next.versions[0]?.id].find(id => next.versions.some(g => g.id === id)) || ''
-    if (!windowSize.value) windowSize.value = next.settings.window_size
+    if (!android && !windowSize.value) windowSize.value = next.settings.window_size
   }
   async function load(refresh = false) {
     const n = ++ticket, id = selected.value, p = page.value
@@ -96,7 +129,7 @@ export function useLauncher() {
     return run(async () => {await api('launch',{id}); notify('已发送启动请求'); await synchronize(id); await load()})
   }
   function forget(g:Game) {
-    ask('从游戏库移除？',`仅移除「${g.name}」的登记，不删除游戏文件。`,async () => {
+    ask('从游戏库移除？',android?`移除「${g.name}」后将无法从游戏库启动此版本。请先导出重要存档。`:`仅移除「${g.name}」的登记，不删除游戏文件。`,async () => {
       await api('forget',{id:g.id}); await synchronize(); go('library')
     })
   }
@@ -104,7 +137,9 @@ export function useLauncher() {
     return run(async () => {await api('rename',{id,name:name.trim()}); await synchronize(); notify('版本名称已保存')})
   }
   function browse(field:PathField) {
+    if (android && field==='scan') return
     return run(async () => {
+      if (android) paths[field]=''
       const result=await api<{path:string}|string>('pick',{kind:field==='scan'?'folder':field==='save'?'save':'zip'})
       const path=typeof result==='string'?result:result?.path
       if (path) paths[field]=path
@@ -138,7 +173,7 @@ export function useLauncher() {
     }
     if (!alive) return
     if (j.status==='failed') {error.value=`${j.label}：${j.error || '安装失败'}`;return}
-    notify(j.op==='repairChs'?'已启用中文汉化和原版图片，请关闭游戏窗口后重新启动游戏。':j.op==='install'?`${j.label} 已加入游戏库`:`${j.label} 已导入，需在模组管理启用`)
+    notify(j.op==='repairChs'?'已启用中文汉化和原版图片，请重新启动游戏。':j.op==='install'?`${j.label} 已加入游戏库`:`${j.label} 已导入，需在模组管理启用`)
     try {
       if (j.op==='install') await synchronize()
       if (!j.body.id || j.body.id===selected.value) await load()
@@ -151,11 +186,11 @@ export function useLauncher() {
       jobs.value.unshift(job); notify(`已添加下载任务 · ${label}`); void monitor(job)
     })
   }
-  function install(a?:Asset) {return enqueue('install',a?{token:a.token}:{path:paths.zip},a?.name||paths.zip,'游戏库')}
+  function install(a?:Asset) {return enqueue('install',a?{token:a.token}:{path:paths.zip},a?.name||(android?fileName(paths.zip):paths.zip),'游戏库')}
   function repairChs() {
     const game=current.value
     if (!game || game.source!=='chs') return
-    ask('补齐并启用中文组件？',`目标：${game.name}（端口 ${game.port}）。校验并补齐同版 ModI18N 与原版图片包，按此顺序置于外部模组列表开头。请先关闭游戏窗口。不会重新安装游戏或迁移存档。`,async()=>{
+    ask('补齐并启用中文组件？',`目标：${game.name}${android?'':`（端口 ${game.port}）`}。校验并补齐同版 ModI18N 与原版图片包，按此顺序置于外部模组列表开头。请先关闭游戏。不会重新安装游戏或迁移存档。`,async()=>{
       const body={id:game.id}
       const {task}=await api<{task:string}>('repairChs',{...body})
       const job=reactive<Job>({op:'repairChs',body,label:'补齐中文组件',target:game.name,task,status:'starting'})
@@ -176,7 +211,7 @@ export function useLauncher() {
   }
   function backup() {
     const id=selected.value
-    ask('创建存档快照',`请先关闭「${current.value?.name}」的游戏窗口，避免同时写入存档。`,async()=>{
+    ask('创建存档快照',`请先关闭游戏「${current.value?.name}」，避免同时写入存档。`,async()=>{
       await api('backup',{id});await load(); notify('快照已创建')
     })
   }

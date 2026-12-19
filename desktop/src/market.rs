@@ -515,6 +515,11 @@ fn start_game(b: &V) -> Result<V> {
     }
     let raw=text(b,"path").trim().trim_matches('"');
     let path=Path::new(raw);
+    #[cfg(target_os="android")]
+    let path=crate::android::import_path(path,"zip")?;
+    #[cfg(target_os="android")]
+    let path=path.as_path();
+    #[cfg(not(target_os="android"))]
     ensure!(path.is_absolute() && !raw.starts_with([ '/', '\\' ]) && path.extension().is_some_and(|s|s.eq_ignore_ascii_case("zip")),"请指定本机 ZIP 文件的绝对路径");
     let meta=fs::symlink_metadata(path)?;
     ensure!(meta.is_file() && meta.len()<=GAME_LIMIT,"请选择有效的本机游戏 ZIP");

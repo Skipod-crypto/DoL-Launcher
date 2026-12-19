@@ -1,6 +1,8 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![cfg_attr(all(windows,not(debug_assertions)), windows_subsystem = "windows")]
 mod game;
 mod market;
+#[cfg(target_os="android")]
+mod android;
 
 use anyhow::{anyhow, bail, ensure, Context, Result};
 use chrono::Local;
@@ -8,9 +10,13 @@ use regex::Regex;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::{fs, io::Read, path::{Path,PathBuf}, sync::OnceLock, time::Duration};
-use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+#[cfg(not(target_os="android"))]
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, AppHandle};
+#[cfg(target_os="android")]
+use android::AppHandle;
 use uuid::Uuid;
 
+#[cfg(not(target_os="android"))]
 const TITLE: &str = concat!("DoL Launcher · v",env!("CARGO_PKG_VERSION"));
 const HTML: &str = "Degrees of Lewdity.html";
 static DATA: OnceLock<PathBuf> = OnceLock::new();
@@ -40,6 +46,13 @@ fn set(c:&Connection,k:&str,v:&str)->Result<()>{
 fn field<'a>(b:&'a Value,k:&str)->Result<&'a str>{
     b[k].as_str().map(str::trim).filter(|v|!v.is_empty()).ok_or_else(||anyhow!("缺少参数 {k}"))
 }
+#[cfg(target_os="android")]
+fn directory(path:&Path)->Result<PathBuf>{
+    let dir=path.canonicalize()?;
+    ensure!(dir.is_dir() && dir.starts_with(data().join("versions")),"只允许应用内安装目录");
+    Ok(dir)
+}
+#[cfg(not(target_os="android"))]
 fn directory(path:&Path)->Result<PathBuf>{
     let raw=path.to_string_lossy();
     ensure!(path.is_absolute() && raw.strip_prefix(r"\\?\").unwrap_or(&raw).as_bytes().get(1)==Some(&b':'),"请选择本地绝对路径");
@@ -113,6 +126,7 @@ fn library(c:&Connection)->Result<Vec<Value>>{
     }
     Ok(list)
 }
+#[cfg(not(target_os="android"))]
 fn scan(root:&Path)->Result<Value>{
     use std::os::windows::fs::MetadataExt;
     let root=directory(root)?;
@@ -130,24 +144,30 @@ fn scan(root:&Path)->Result<Value>{
     }
     Ok(json!(found))
 }
+#[cfg(not(target_os="android"))]
 fn window_size(value:&str)->Result<(f64,f64)>{
     let (x,y)=value.split_once(',').context("窗口格式：1440,900")?;
     let (x,y)=(x.parse::<u16>()?,y.parse::<u16>()?);
     ensure!((640..=7680).contains(&x) && (480..=4320).contains(&y),"窗口尺寸范围为 640×480 至 7680×4320");
     Ok((x.into(),y.into()))
 }
-fn dispatch(app:&tauri::AppHandle,op:&str,b:&Value)->Result<Value>{
+fn dispatch(app:&AppHandle,op:&str,b:&Value)->Result<Value>{
     match op {
         "state"=>{let c=db()?;Ok(json!({"versions":library(&c)?,"last_opened":setting(&c,"last","")?,
-            "backup_dir":data().join("backups"),"edge":"Microsoft WebView2","version":concat!("v",env!("CARGO_PKG_VERSION")),
+            "backup_dir":data().join("backups"),"edge":if cfg!(target_os="android"){"Android System WebView"}else{"Microsoft WebView2"},"version":concat!("v",env!("CARGO_PKG_VERSION")),
             "settings":{"window_size":setting(&c,"size","1440,900")?}}))},
+        #[cfg(not(target_os="android"))]
         "scan"=>scan(Path::new(field(b,"path")?.trim_matches('"'))),
+        #[cfg(not(target_os="android"))]
         "register"=>{let p=directory(Path::new(field(b,"path")?.trim_matches('"')))?;
             register(&p,&p.file_name().unwrap_or_default().to_string_lossy(),"external","","")},
+        #[cfg(not(target_os="android"))]
         "settings"=>{let s=field(b,"window_size")?;window_size(s)?;set(&db()?,"size",s)?;Ok(Value::Null)},
+        #[cfg(not(target_os="android"))]
         "pick"=>{let dialog=rfd::FileDialog::new();let path=match field(b,"kind")?{
             "folder"=>dialog.pick_folder(),"zip"=>dialog.add_filter("ZIP",&["zip"]).pick_file(),"save"=>dialog.add_filter("SAVE",&["save"]).pick_file(),_=>bail!("未知文件类型")};
             Ok(json!({"path":path.unwrap_or_default()}))},
+        #[cfg(not(target_os="android"))]
         "openLink"=>{let url=url::Url::parse(field(b,"url")?)?;
             ensure!(url.scheme()=="https"&&matches!(url.host_str(),Some("github.com"|"degreesoflewditycn.miraheze.org"))&&url.username().is_empty()&&url.password().is_none()&&url.port().is_none(),"只允许作者仓库或中文 Wiki 链接");
             open::that_detached(url.as_str())?;Ok(Value::Null)},
@@ -158,7 +178,9 @@ fn dispatch(app:&tauri::AppHandle,op:&str,b:&Value)->Result<Value>{
             let mut c=db()?;let tx=c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
             let mut v=lookup(&tx,id)?;
             if op=="forget"{
-                ensure!(!market::busy()&&app.get_webview_window(&format!("game-{id}")).is_none(),"请先关闭游戏并等待下载结束");
+                ensure!(!market::busy(),"请等待下载结束");
+                #[cfg(not(target_os="android"))]
+                ensure!(app.get_webview_window(&format!("game-{id}")).is_none(),"请先关闭游戏");
                 tx.execute("UPDATE games SET hidden=1 WHERE id=?1",[id])?;
             }else{
                 if op=="rename"{v["name"]=json!(field(b,"name")?.chars().take(160).collect::<String>());}
@@ -173,13 +195,16 @@ fn dispatch(app:&tauri::AppHandle,op:&str,b:&Value)->Result<Value>{
     }
 }
 
+#[cfg(not(target_os="android"))]
 fn trusted(u:&url::Url)->bool {matches!((u.scheme(),u.host_str()),("http"|"https",Some("tauri.localhost"))|("tauri",Some("localhost"))) && u.port().is_none()}
+#[cfg(not(target_os="android"))]
 #[tauri::command]
 async fn request(window:tauri::WebviewWindow,op:String,body:Value)->Result<Value,String>{
     if window.label()!="main" || !window.url().is_ok_and(|url|trusted(&url)){return Err("拒绝非管理窗口调用".into());}
     let app=window.app_handle().clone();
     tauri::async_runtime::spawn_blocking(move||dispatch(&app,&op,&body).map_err(|e|format!("{e:#}"))).await.map_err(|e|e.to_string())?
 }
+#[cfg(not(target_os="android"))]
 fn run()->Result<()>{
     let base=std::env::current_exe()?.parent().context("无法定位程序目录")?.join("data-alpha");
     init(base)?;
@@ -199,6 +224,7 @@ fn run()->Result<()>{
         }).run(tauri::generate_context!())?;
     Ok(())
 }
+#[cfg(not(target_os="android"))]
 fn main(){if let Err(e)=run(){rfd::MessageDialog::new().set_title(TITLE).set_description(format!("启动失败：{e:#}")).show();}}
 
 #[cfg(test)]
