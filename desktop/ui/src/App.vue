@@ -17,6 +17,7 @@ const drag=ref(''),hover=ref('')
 watch(()=>[l.page,l.selected],()=>{q.value=''; filter.value='all';format.value='all';editing.value=''; drag.value=''},{flush:'sync'})
 function add(v:string){mode.value=v; l.go('install')}
 const enabled=computed(()=>l.mods.items.filter(m=>m.enabled).length)
+const missingChs=computed(()=>['ModI18N','GameOriginalImagePack'].filter(name=>!l.mods.items.some(m=>m.name===name&&m.enabled)&&!l.mods.embedded.some(m=>m.name===name)))
 const resources=computed(()=>l.market.items.filter(a=>l.page!=='beauty'||visual(a)))
 const categories=computed(()=>[...new Set(resources.value.map(a=>a.kind))])
 const matches=(...text:unknown[])=>text.join(' ').toLowerCase().includes(q.value.trim().toLowerCase())
@@ -38,7 +39,7 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
 <template>
   <div class="shell" @keydown.esc="l.question=null">
     <aside :inert="l.busy||!!l.question">
-      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.1.0alpha</small></div></div>
+      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.1.0</small></div></div>
       <nav>
         <template v-for="([key,label,glyph],i) in nav" :key="key">
           <h5 v-if="i===0||i===3||i===7">{{i===0?'游戏':i===3?'内容与数据':'系统'}}</h5>
@@ -56,6 +57,10 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
       </header>
       <div v-if="l.error" class="alert" role="alert"><CircleAlert/>{{l.error}}<button class="ghost" aria-label="关闭" @click="l.error='' "><X/></button></div>
       <main :inert="l.busy"><div class="inner" :key="l.page">
+        <section v-if="(l.page==='home'||l.page==='mods')&&l.current?.source==='chs'&&l.current.exists&&!l.loading&&!l.error&&missingChs.length" class="card row" style="margin-bottom:16px">
+          <div class="grow"><strong>汉化组构建 · 端口 {{l.current.port}}</strong><p>未启用：{{missingChs.map(n=>n==='ModI18N'?'中文汉化（ModI18N）':'原版图片包').join('、')}}。图片包不包含中文文本。</p></div>
+          <button class="primary" :disabled="l.jobs.some(j=>j.op==='repairChs'&&j.body.id===l.selected&&!['complete','failed'].includes(j.status))" @click="l.repairChs"><Download/>补齐中文组件</button>
+        </section>
         <template v-if="l.page==='home'">
           <section class="hero">
             <div class="eyebrow"><span class="star">✦</span> {{l.current?'当前版本':'欢迎使用'}} <i/></div>
@@ -96,7 +101,7 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
           <section v-if="mode==='scan'" class="card pad"><h3>添加本机游戏</h3><p>选择游戏文件夹或它的上级目录，只登记路径，不移动文件。</p><form class="actions" @submit.prevent="l.scan"><input v-model="l.paths.scan" aria-label="扫描目录" required><button type="button" @click="l.browse('scan')"><FolderOpen/>浏览</button><button class="primary"><Search/>扫描</button></form></section>
           <section v-if="mode==='zip'" class="card pad"><h3>从压缩包安装</h3><p>选择完整游戏 ZIP。单独的模组请在模组管理中导入。</p><div class="actions"><input v-model="l.paths.zip" placeholder="游戏 ZIP 路径"><button @click="l.browse('zip')"><FolderOpen/>浏览</button><button class="primary" :disabled="!l.paths.zip" @click="l.install()">安装</button></div></section>
           <template v-if="mode==='scan'&&l.scanned"><div class="line"><h3>发现 {{l.found.length}} 个未登记版本</h3><button v-if="l.found.length>1" @click="l.register(l.found.map(v=>v.path))">全部添加</button></div><div v-for="v in l.found" :key="v.path" class="row card"><div class="grow"><strong>{{v.name}}</strong><p>{{v.path}}</p></div><button @click="l.register([v.path])"><Plus/>添加</button></div></template>
-          <template v-if="mode==='online'"><section class="card pad"><h3>在线发行版</h3><p>Lyra 含美化组合；使用汉化组或英文原版可自行搭配模组。</p><div class="actions"><select v-model="l.source" aria-label="发行源" class="grow"><option v-for="key in ['lyra','chs','vanilla']" :value="key" :key="key">{{sourceNames[key]}}</option></select><button class="primary" @click="l.catalog">获取版本</button></div></section>
+          <template v-if="mode==='online'"><section class="card pad"><h3>在线发行版</h3><p>{{l.source==='chs'?'汉化组套装将分步下载本体、同版汉化和原版图片，校验后自动启用后两项。只列出组件齐全的版本。':'Lyra 含美化组合；英文原版可自行搭配模组。'}}</p><div class="actions"><select v-model="l.source" aria-label="发行源" class="grow"><option v-for="key in ['lyra','chs','vanilla']" :value="key" :key="key">{{sourceNames[key]}}</option></select><button class="primary" @click="l.catalog">获取版本</button></div></section>
             <details v-for="(r,n) in l.releases" :key="r.tag" :open="n===0" class="card"><summary>{{r.tag}}　{{r.published?.slice(0,10)}}</summary><div v-for="a in r.assets" :key="a.token" class="row"><div class="grow"><strong>{{a.label}} · {{bytes(a.size)}}</strong><p>{{a.name}}</p></div><button :disabled="l.pending(a.token)" @click="l.install(a)"><Download/>{{l.pending(a.token)?'进行中':'下载安装'}}</button></div></details><p v-if="l.fetched&&!l.releases.length">此来源暂无可安装的附件。</p>
           </template>
         </template>
@@ -141,7 +146,7 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
         <template v-else-if="l.page==='settings'">
           <section class="card pad"><h3>游戏窗口大小</h3><p>以像素为单位，用英文逗号分隔宽度和高度。</p><form class="actions" @submit.prevent="l.settings"><input v-model.trim="l.windowSize" placeholder="1440,900" aria-label="宽度和高度"><button class="primary">保存设置</button></form></section>
           <section v-if="l.state.backup_dir" class="card pad"><h3>备份目录</h3><p>{{l.state.backup_dir}}</p></section>
-          <section class="card pad"><h3>DoL Launcher · v0.1.0alpha</h3><p>Rust · WebView2　/　Vue 3</p><p>基础源支持手动刷新；中文 Wiki 目录为内置快照。模组可以执行脚本，请只启用信任的资源。</p><button @click="l.openLink(wiki)">中文 Wiki · 模组列表<ArrowUpRight/></button></section>
+          <section class="card pad"><h3>DoL Launcher · v0.1.0</h3><p>Rust · WebView2　/　Vue 3</p><p>下载跟随 Windows 系统代理。基础源支持手动刷新；中文 Wiki 目录为内置快照。模组可以执行脚本，请只启用信任的资源。</p><button @click="l.openLink(wiki)">中文 Wiki · 模组列表<ArrowUpRight/></button></section>
         </template>
       </div></main>
     </div>

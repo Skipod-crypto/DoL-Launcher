@@ -119,7 +119,50 @@ pub fn boot<R:Read+Seek>(reader:R)->Result<V>{
 fn info(b:&V,file:&str)->V {
     static VIS:LazyLock<regex::Regex>=LazyLock::new(||regex::Regex::new(r"(?i)美化|特写|外观|beauty|beautif|imagepack|hikari|besc|goose|sakura.ui|combat.?sprite|\bucb\b|au(?:androgynous|female|male)|inuno|clothesicon|litterpc|npc.avatar|dolgameui|angelhalos|nailart|specialpose|dynamicest|neoui").unwrap());
     let name=b["name"].as_str().unwrap_or(file);
-    json!({"name":name,"version":b["version"].as_str().unwrap_or("?"),"beauty":VIS.is_match(&format!("{} {} {}",name,file,b["nickName"]))})
+    let aliases:Vec<_>=b["alias"].as_array().into_iter().flatten()
+        .filter_map(V::as_str).filter(|s|!s.trim().is_empty()).collect();
+    json!({"name":name,"alias":aliases,"version":b["version"].as_str().unwrap_or("?"),"beauty":VIS.is_match(&format!("{} {} {}",name,file,b["nickName"]))})
+}
+
+// ModLoader resolves dependencies through nameRefWithAlias, not display nickNames.
+#[derive(Default)]
+struct Providers {
+    versions: HashMap<String,String>,
+    aliases: HashMap<String,String>,
+}
+impl Providers {
+    fn add(&mut self, item:&V) {
+        let Some(name)=item["name"].as_str() else {return};
+        let ver=item["version"].as_str().unwrap_or("?");
+        if self.versions.insert(name.into(),ver.into()).is_some() {
+            self.aliases.retain(|_,owner|owner!=name);
+        }
+        for alias in item["alias"].as_array().into_iter().flatten().filter_map(V::as_str) {
+            self.aliases.insert(alias.into(),name.into());
+        }
+    }
+    fn get(&self,name:&str)->Option<&str> {
+        self.versions.get(name).or_else(||self.versions.get(self.aliases.get(name)?)).map(String::as_str)
+    }
+}
+
+// Only evaluate plain numeric ranges understood here. Unknown syntax is not a missing mod.
+fn matches_version(got:&str,need:&str)->Option<bool> {
+    fn parse(v:&str)->Option<Vec<u64>> {
+        v.split('.').map(|part|part.parse().ok()).collect()
+    }
+    let mut current=parse(got)?;
+    let need=need.trim();
+    let op=[">=","<=","^","=",">","<"].into_iter().find(|op|need.starts_with(op)).unwrap_or("");
+    let mut required=parse(need[op.len()..].trim())?;
+    let len=current.len().max(required.len()).max(2);
+    current.resize(len,0);required.resize(len,0);
+    Some(match op {
+        // InfiniteSemVer uses the next minor as the upper bound when the major is zero.
+        "^"=>current>=required && current[0]==required[0] && (required[0]!=0 || current[1]==required[1]),
+        ">="=>current>=required,"<="=>current<=required,">"=>current>required,"<"=>current<required,
+        _=>current==required,
+    })
 }
 fn embedded(v:&V)->Result<Vec<V>> {
     let path=Path::new(text(v,"path")?).join(GAME);
@@ -131,12 +174,23 @@ fn embedded(v:&V)->Result<Vec<V>> {
     Ok(parts.split(|b|*b==b'"'||*b==b'\'').filter(|p|p.starts_with(b"UEs")).take(512)
         .filter_map(|p|boot(Cursor::new(STANDARD.decode(p).ok()?)).ok()).map(|b|info(&b,"")).collect())
 }
+// The switcher's 0.5.x registration script requires maplebirch, but its
+// dependenceInfo only lists ModLoader and BeautySelectorAddon.
+fn switcher_note(item:&V,active:&Providers)->Option<String>{
+    if item["name"]!="DoL BSA Beauty Switcher" || !matches!(item["version"].as_str(),Some("0.5"|"0.5.1")){return None;}
+    match active.versions.get("maplebirch") {
+        None=>Some("美化切換入口需要枫桦框架（maplebirch）。请在模组市场安装并启用匹配游戏版本的框架，建议排在切换器之前，再重新启动游戏。".into()),
+        Some(ver) if matches_version(ver,">=3.0.15")==Some(false)=>Some(format!("美化切換需要 maplebirch ≥ 3.0.15，当前 {ver}")),
+        _=>None,
+    }
+}
 fn inspect(v:&V)->Result<V>{
     let packages={let _g=MODS.lock(); list(v,&state(v)?)?};
     let mut warnings=vec![];
     if v["has_modloader"]!=true {warnings.push("未检测到 ModLoader，外部模组可能不会生效。".to_string())}
     let built=embedded(v).unwrap_or_else(|e|{warnings.push(format!("内嵌包读取失败：{e}"));vec![]});
-    let mut active:HashMap<String,String>=built.iter().filter_map(|x|Some((x["name"].as_str()?.into(),x["version"].as_str()?.into()))).collect();
+    let mut active=Providers::default();
+    for item in &built {active.add(item);}
     let mut items=vec![];
     for (mid,path,enabled) in packages {
         let file=path.file_name().unwrap_or_default().to_string_lossy();
@@ -144,22 +198,27 @@ fn inspect(v:&V)->Result<V>{
         let mut item=info(&b,&file);let mut notes:Vec<String>=vec![];
         let name=item["name"].as_str().unwrap_or_default();
         if b.is_null(){notes.push("缺少有效的根目录 boot.json，不能启用".into())}
-        if active.contains_key(name){notes.push("与内嵌或已启用模组同名，可能覆盖".into())}
+        if active.versions.contains_key(name){notes.push("与内嵌或已启用模组同名，可能覆盖".into())}
         for dep in b["dependenceInfo"].as_array().into_iter().flatten(){
             let Some(n)=dep["modName"].as_str() else {continue};
             if matches!(n,"ModLoader"|"Game"|"SugarCube"){continue}
             let need=dep["version"].as_str().unwrap_or("*");
-            let ver=if n=="GameVersion"{v["game_version"].as_str()}else{active.get(n).map(String::as_str)};
-            let exact=need.trim_start_matches('=');
+            let ver=if n=="GameVersion"{v["game_version"].as_str()}else{active.get(n)};
             match ver {
                 None=>notes.push(format!("前置未识别：{n} {need}")),
-                Some(got) if !exact.is_empty() && exact.bytes().all(|b|b.is_ascii_digit()||b==b'.') && exact!=got=>notes.push(format!("{n} 要求 {need}，当前 {got}")),
+                Some(got) if matches_version(got,need)==Some(false)=>notes.push(format!("{n} 要求 {need}，当前 {got}")),
                 _=>{}
             }
         }
-        if enabled{active.insert(name.into(),item["version"].as_str().unwrap_or("?").into());}
+        if enabled && !b.is_null(){active.add(&item);}
         item["id"]=json!(mid);item["file"]=json!(file);item["enabled"]=json!(enabled);item["warnings"]=json!(notes);item["valid"]=json!(!b.is_null());
         items.push(item);
+    }
+    // Menu registration runs at ModLoaderLoadEnd, after all enabled packages.
+    for item in &mut items {
+        if let Some(note)=switcher_note(item,&active) {
+            if let Some(notes)=item["warnings"].as_array_mut(){notes.push(json!(note));}
+        }
     }
     Ok(json!({"items":items,"embedded":built,"warnings":warnings}))
 }
@@ -174,6 +233,34 @@ pub fn install(v:&V,path:&Path)->Result<String>{
     ensure!(digest(&limited(&dest,256<<20)?)==hash,"已存在不同内容的同名文件");
     let mid=digest(dest.to_string_lossy().to_lowercase().as_bytes())[..24].to_string();
     let mut s=state(v)?;s["hidden"]=json!(keys(&s,"hidden").into_iter().filter(|x|x!=&mid).collect::<Vec<_>>());commit(v,&s)?;Ok(mid)
+}
+
+// Only the explicitly requested CHS bundle may enable its two verified components.
+// Resolve both first, then commit a single order change. Preserve all unrelated settings.
+pub fn activate_chs(v:&V, parts:&[(String,String,String)])->Result<()> {
+    ensure!(v["source"]=="chs" && parts.len()==2,"仅支持汉化组双组件");
+    let _g=MODS.lock();
+    let mut s=state(v)?;
+    let packages=list(v,&s)?;
+    let mut enabled=keys(&s,"enabled");
+    let mut first=Vec::new();
+    for ((mid,expected,name),required) in parts.iter().zip(["ModI18N","GameOriginalImagePack"]) {
+        ensure!(name==required,"汉化组件不匹配");
+        let (_,path,_)=packages.iter().find(|x|&x.0==mid).context("下载期间模组已被移除")?;
+        let raw=limited(path,256<<20)?;
+        ensure!(digest(&raw)==*expected && boot(Cursor::new(raw))?["name"]==required,"{required} 文件校验失败");
+        for (other,p,on) in &packages {
+            if *on && other!=mid && File::open(p).ok().and_then(|f|boot(f).ok()).is_some_and(|b|b["name"]==required) {
+                bail!("存在另一个已启用的 {required}，请先在模组管理中核对并停用冲突包");
+            }
+        }
+        first.push(mid.clone());
+        if !enabled.contains(mid){enabled.push(mid.clone());}
+    }
+    let mut order=first.clone();
+    order.extend(packages.into_iter().map(|p|p.0).filter(|mid|!first.contains(mid)));
+    s["order"]=json!(order);s["enabled"]=json!(enabled);
+    commit(v,&s)
 }
 fn change(v:&V,b:&V)->Result<V>{
     let action=text(b,"action")?;
@@ -215,6 +302,38 @@ fn reply<R:Read>(req:Request,r:Response<R>,mime:&str){
         .with_header(header("Cross-Origin-Resource-Policy","same-origin")).with_header(header("X-Frame-Options","DENY")));
 }
 fn reject(req:Request){let _=req.respond(Response::empty(404));}
+// DOLI uses plain <img src> instead of the game's image hook. Resolve only
+// these UI icons, never arbitrary ZIP contents. A real on-disk file wins.
+fn icon_from_pack(path:&Path,candidates:&[&str])->Option<Vec<u8>> {
+    let mut archive=zip::ZipArchive::new(File::open(path).ok()?).ok()?;
+    let boot={
+        let entry=archive.by_name("boot.json").ok()?;
+        if entry.size()>4<<20{return None;}
+        let mut raw=Vec::new();entry.take((4<<20)+1).read_to_end(&mut raw).ok()?;
+        if raw.len()>4<<20{return None;}
+        metadata(&raw).ok()?
+    };
+    if boot["name"]!="GameOriginalImagePack" {return None;}
+    let entries=boot["imgFileList"].as_array()?;
+    for &key in candidates {
+        if !entries.iter().any(|e|e==key){continue;}
+        let Ok(icon)=archive.by_name(key) else {continue};
+        let size=icon.size();if size>262144{continue;}
+        let mut bytes=Vec::new();icon.take(size+1).read_to_end(&mut bytes).ok()?;
+        if bytes.len() as u64==size && bytes.starts_with(b"\x89PNG\r\n\x1a\n"){return Some(bytes);}
+    }
+    None
+}
+fn ui_icon(v:&V,rel:&str)->Option<Vec<u8>> {
+    let candidates:&[&str]=match rel {
+        "img/ui/sym_awareness.png"=>&["img/ui/sym_awareness.png","img/ui/sym-awareness.png"],
+        "img/ui/sym-awareness.png"=>&["img/ui/sym-awareness.png"],
+        "img/ui/options.png"=>&["img/ui/options.png"],
+        _=>return None,
+    };
+    files(v).into_iter().rev().filter(|(_,_,enabled)|*enabled)
+        .find_map(|(_,p,_)|icon_from_pack(&p,candidates))
+}
 fn serve(v:&V,host:&str,req:Request){
     if !req.headers().iter().any(|h|h.field.equiv("Host")&&h.value.as_str()==host){return reject(req)}
     let Some(rel)=req.url().split('?').next().and_then(|r|r.strip_prefix('/')).and_then(|r|percent_encoding::percent_decode_str(r).decode_utf8().ok()).map(|r|r.into_owned()) else{return reject(req)};
@@ -224,12 +343,20 @@ fn serve(v:&V,host:&str,req:Request){
         let active=files(v).into_iter().filter(|x|x.2).map(|(k,p,_)|(format!("mods/{k}.zip"),p));
         if rel=="modList.json"{let names:Vec<_>=active.map(|x|x.0).collect();return reply(req,Response::from_string(json!(names).to_string()),"application/json")}
         active.filter(|(k,_)|*k==rel).map(|x|x.1).next()
-    }else{safe_path(Path::new(v["path"].as_str().unwrap_or("")),&rel).ok()};
-    let Some(p)=path else{return reject(req)};
+    }else{
+        let root=Path::new(v["path"].as_str().unwrap_or(""));
+        safe_path(root,&rel).ok().or_else(|| {
+            if rel=="img/ui/sym_awareness.png"{safe_path(root,"img/ui/sym-awareness.png").ok()}else{None}
+        })
+    };
+    let Some(p)=path else{
+        if let Some(icon)=ui_icon(v,&rel){return reply(req,Response::from_data(icon),"image/png");}
+        return reject(req)
+    };
     let Ok(f)=File::open(&p) else{return reject(req)};
     let mime=mime_guess::from_path(&p).first_or_octet_stream();reply(req,Response::from_file(f),mime.as_ref());
 }
-fn origin(v:&V)->Result<String>{
+pub(crate) fn origin(v:&V)->Result<String>{
     let port=u16::try_from(v["port"].as_u64().context("无版本端口")?)?;ensure!(port>=1024,"无效端口");
     let host=format!("127.0.0.1:{port}");let url=format!("http://{host}/");
     let identity=(id(v)?.to_owned(),PathBuf::from(text(v,"path")?));
@@ -394,6 +521,120 @@ pub fn handle(app:&AppHandle,op:&str,b:&V)->Result<V>{
 mod tests {
     use super::*;
     #[test]fn invalid_slots(){assert!(validate(&json!({"format":1,"saves":[{"slot":1},{"slot":1}],"details":[]})).is_err());}
+
+    // Opt-in: capture only the portable, non-save data needed by the UI screenshot test.
+    #[test]
+    #[ignore = "requires isolated fixture directory and fresh output file"]
+    fn preview_catalog() -> Result<()> {
+        let root=PathBuf::from(std::env::var("DOL_PREVIEW_FIXTURES")?);
+        let tmp=tempfile::tempdir()?;
+        crate::init(tmp.path().join("library"))?;
+        let v=crate::register(&root,"汉化组构建 · 0.5.12.13","chs","","std")?;
+        let mut enabled=Vec::new();
+        for entry in serde_json::from_slice::<Vec<String>>(&fs::read(root.join("packages.json"))?)? {
+            ensure!(Path::new(&entry).file_name().and_then(|x|x.to_str())==Some(&entry),"非法文件名");
+            let mid=install(&v,&root.join(entry))?;
+            change(&v,&json!({"mid":mid,"action":"enable"}))?;
+            enabled.push(mid);
+        }
+        change(&v,&json!({"action":"order","order":enabled}))?;
+        let mods=inspect(&v)?;
+        let market=crate::market::handle("market",&json!({"id":v["id"]}))?;
+        let data=json!({"mods":mods,"market":market});
+        eprintln!("catalog: {} rows, {} enabled, {} embedded",market["items"].as_array().unwrap().len(),enabled.len(),mods["embedded"].as_array().unwrap().len());
+        create(&root.join("preview.json"),&serde_json::to_vec(&data)?)?;
+        Ok(())
+    }
     #[test]fn root_only(){assert!(safe_path(Path::new("."),"Cargo.toml").is_err());assert!(safe_path(Path::new("."),"img/../Cargo.toml").is_err());}
     #[test]fn boot_comments(){assert_eq!(metadata(br#"{"name":"https://example.org",/* test */}"#).unwrap()["name"],"https://example.org");}
+
+    #[test]
+    fn bsa_menu_needs_named_framework_not_display_alias(){
+        let bsa=json!({"name":"DoL BSA Beauty Switcher","version":"0.5"});
+        let mut active=Providers::default();
+        active.add(&json!({"name":"BeautySelectorAddon","version":"2.9.0","alias":["maplebirch"]}));
+        assert!(switcher_note(&bsa,&active).is_some());
+        assert!(switcher_note(&json!({"name":"DOLI","version":"0.2.2"}),&active).is_none());
+        active.add(&json!({"name":"maplebirch","version":"3.0.14"}));
+        assert!(switcher_note(&bsa,&active).is_some());
+        active.add(&json!({"name":"maplebirch","version":"5.6.1"}));
+        assert!(switcher_note(&bsa,&active).is_none());
+    }
+
+    #[test]
+    #[ignore = "requires DOL_TEST_PACK and DOL_TEST_BSA; run in a separate process"]
+    fn doli_icon_http() -> Result<()> {
+        let tmp=tempfile::tempdir()?;crate::init(tmp.path().join("db"))?;
+        let root=tmp.path().join("game");fs::create_dir(&root)?;
+        let port=std::net::TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
+        let v=json!({"id":"icon_test","path":root,"port":port,"game_version":"0.5.12.13","has_modloader":true});
+        let mid=install(&v,Path::new(&std::env::var("DOL_TEST_PACK")?))?;
+        let bsa=install(&v,Path::new(&std::env::var("DOL_TEST_BSA")?))?;
+        change(&v,&json!({"mid":bsa,"action":"enable"}))?;
+        let report=inspect(&v)?;
+        assert!(report["items"].as_array().unwrap().iter().any(|m|m["id"]==bsa && m["warnings"].to_string().contains("maplebirch")));
+        let url=origin(&v)?;let client=reqwest::blocking::Client::builder().no_proxy().build()?;
+        let get=|rel:&str|client.get(format!("{url}{rel}")).send();
+        let float="img/ui/sym_awareness.png";
+        assert_eq!(get(float)?.status(),404);
+        change(&v,&json!({"mid":mid,"action":"enable"}))?;
+        for (rel,expected) in [(float,"09174aa53bc5785773c44c91dce125a0626f5fc3eef186fb3b289b7afda5b10b"),("img/ui/options.png","85c74840d8711df969f587b83ec0983eefc4e5d49ef1ca8315ee07f49c01f1fe")] {
+            let r=get(rel)?;assert_eq!(r.status(),200);assert_eq!(r.headers()["content-type"],"image/png");
+            let bytes=r.bytes()?;assert_eq!(digest(&bytes),expected);eprintln!("GET {rel}: 200 image/png {} bytes, SHA-256 {expected}",bytes.len());
+        }
+        assert_eq!(get("img/ui/boot.json")?.status(),404);
+        assert_eq!(get("img/ui/other.png")?.status(),404);
+        change(&v,&json!({"mid":mid,"action":"disable"}))?;
+        assert_eq!(get(float)?.status(),404);
+        fs::create_dir_all(root.join("img/ui"))?;fs::write(root.join(float),b"existing")?;
+        change(&v,&json!({"mid":mid,"action":"enable"}))?;
+        assert_eq!(&get(float)?.bytes()?[..],b"existing");
+        Ok(())
+    }
+
+    #[test]
+    fn dependency_aliases_follow_enabled_providers() {
+        let mut providers=Providers::default();
+        let hook=info(&json!({"name":"ModLoader DoL ImageLoaderHook","version":"2.101.0",
+            "alias":["ImageLoaderHook","ImageLoaderHookCore"],"nickName":"显示名称"}),"");
+        assert_eq!(providers.get("ImageLoaderHook"),None);
+        providers.add(&hook);
+        for name in ["ImageLoaderHook","ImageLoaderHookCore","ModLoader DoL ImageLoaderHook"] {
+            assert_eq!(providers.get(name),Some("2.101.0"));
+        }
+        assert_eq!(providers.get("显示名称"),None);
+        assert_eq!(providers.get("LoaderHook"),None);
+        providers.add(&info(&json!({"name":"ModLoader DoL ImageLoaderHook","version":"3.0.0"}),""));
+        assert_eq!(providers.get("ImageLoaderHook"),None);
+    }
+    #[test]
+    fn numeric_loader_constraints() {
+        for (got,need,ok) in [("2.101.0","^2.100.0",true),("2.100.0","^2.100.0",true),
+            ("2.99.9","^2.100.0",false),("3.0.0","^2.100.0",false),("1.3.0","^1.2.1",true),
+            ("0.5.12.13","=0.5.12.13",true),("0.6.0","^0.5.6",false),("0.5.12.13",">=0.5.6",true)] {
+            assert_eq!(matches_version(got,need),Some(ok));
+        }
+        assert_eq!(matches_version("2.101.0","^2.100.0 || =1.0.0"),None);
+    }
+
+    // Opt-in regression with local fixtures. Never write to the source library or profile.
+    #[test]
+    #[ignore = "requires DOL_TEST_HTML and DOL_TEST_PACK; run separately"]
+    fn local_original_image_pack() -> Result<()> {
+        let temp=tempfile::tempdir()?;
+        crate::init(temp.path().join("isolated"))?;
+        let root=temp.path().join("fixture");fs::create_dir(&root)?;
+        fs::copy(std::env::var("DOL_TEST_HTML")?,root.join(GAME))?;
+        let v=json!({"id":"test_images","path":root,"game_version":"0.5.12.13","has_modloader":true});
+        let mid=install(&v,Path::new(&std::env::var("DOL_TEST_PACK")?))?;
+        change(&v,&json!({"mid":mid,"action":"enable"}))?;
+        let report=inspect(&v)?;
+        let item=&report["items"][0];
+        let hook=report["embedded"].as_array().unwrap().iter().find(|m|m["name"]=="ModLoader DoL ImageLoaderHook").context("missing hook fixture")?;
+        eprintln!("embedded={} hook={} pack={}",report["embedded"].as_array().unwrap().len(),hook,item);
+        assert_eq!(item["name"],"GameOriginalImagePack");
+        assert_eq!(item["enabled"],true);
+        assert_eq!(item["warnings"],json!([]));
+        Ok(())
+    }
 }

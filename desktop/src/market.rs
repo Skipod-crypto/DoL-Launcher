@@ -56,7 +56,7 @@ fn game_repo(key: &str) -> Result<&'static str> {
 }
 
 fn client() -> Result<Client> {
-    Ok(Client::builder().user_agent("DoL-Launcher/0.1.0alpha").https_only(true)
+    Ok(Client::builder().user_agent(concat!("DoL-Launcher/",env!("CARGO_PKG_VERSION"))).https_only(true)
         .connect_timeout(Duration::from_secs(12)).timeout(Duration::from_secs(600))
         .redirect(Policy::custom(|r| {
             let url = r.url();
@@ -150,6 +150,20 @@ fn lyra(name: &str) -> (String,String) {
     };
     (variant.into(),label.into())
 }
+const CHS_PARTS:[(&str,&str);2]=[("chs","ModI18N"),("images","GameOriginalImagePack")];
+
+fn companions(tag:&str,game:&str,rel:Option<&V>)->Result<Vec<V>> {
+    ensure!(!game.is_empty() && tag.starts_with(&format!("v{game}-chs-")),"无法确认汉化发行版本，请在模组市场手动选择");
+    CHS_PARTS.iter().map(|&(key,name)|{
+        let filename=if key=="chs" {format!("ModI18N-{}.mod.zip",&tag[1..])} else {format!("GameOriginalImagePack-{game}.mod.zip")};
+        let pinned=rows(&SNAPSHOT[key]).iter().find(|a|a["tag"]==tag && a["game"]==game && a["file"]==filename);
+        let live=rel.filter(|r|r["tag_name"]==tag).and_then(|r|rows(&r["assets"]).iter().find(|a|a["name"]==filename).map(|a|attachment(r,a)));
+        let mut a=pinned.cloned().or(live).with_context(||format!("发行版缺少 {filename}"))?;
+        ensure!(valid_asset(&a,CHS,true),"{name} 未提供有效的同版 SHA-256，不能自动启用");
+        a["boot"]=json!(name);a["game"]=json!(game);Ok(a)
+    }).collect()
+}
+
 fn catalog(source: &str) -> Result<V> {
     let repo = game_repo(source)?;
     let mut out = Vec::new();
@@ -170,12 +184,23 @@ fn catalog(source: &str) -> Result<V> {
                 let legacy = low.contains("polyfill");
                 a["variant"] = json!(if legacy {"polyfill"} else {"std"});
                 a["label"] = json!(if legacy {"兼容版"} else {"标准版"});
-                a["kind"] = json!(if source=="chs" {"汉化整合（含 ModLoader）"} else {"原版"});
+                a["kind"] = json!(if source=="chs" {"中文套装"} else {"原版"});
+                if source=="chs" {
+                    let Some(game)=VERSION.find(&low) else {continue};
+                    let Ok(parts)=companions(text(rel,"tag_name"),game.as_str(),Some(rel)) else {continue};
+                    a["label"]=json!(format!("{} · 含汉化和原图",text(&a,"label")));
+                    a["parts"]=json!(parts);
+                }
             }
             let token=sha(&format!("game:{source}:{}:{}",text(&a,"url"),text(&a,"sha256")));
             a["token"]=json!(token); a["source"]=json!(source); a["name"]=raw["name"].clone();
             a["digest"]=json!(text(raw,"digest")); a["installable"]=json!(true);
-            cache.insert(token,a.clone()); assets.push(a);
+            cache.insert(token,a.clone());
+            if source=="chs" {
+                let total=a["size"].as_u64().unwrap_or(0)+rows(&a["parts"]).iter().filter_map(|p|p["size"].as_u64()).sum::<u64>();
+                a["size"]=json!(total);a.as_object_mut().unwrap().remove("parts");
+            }
+            assets.push(a);
         }
         if !assets.is_empty() {out.push(json!({"tag":rel["tag_name"],"published":rel["published_at"],"assets":assets}));}
     }
@@ -215,6 +240,9 @@ fn market(game: &str, files: Vec<(String,PathBuf,bool)>) -> V {
             if (exact && game!=text(raw,"game")) || !valid_asset(raw,repo,true) {continue;}
             let mut a=raw.clone();
             a["key"]=json!(key); a["repo"]=json!(repo); a["label"]=json!(label); a["kind"]=json!(kind);
+            if key=="switch" {
+                a["hint"]=json!("需启用枫桦框架（maplebirch，推荐 5.x）和 BeautySelectorAddon ≥ 2.9.0。进入游戏后在侧栏找「美化切換」；切换器本身不含美化素材。");
+            }
             if let Some(i)=idx {annotate(&mut a,&wiki[i],i); covered.insert(i);}
             items.push(a);
         }
@@ -296,6 +324,8 @@ fn download(id: &str, a: &V, repo: &str, is_mod: bool, dst: &Path) -> Result<()>
     let size=a["size"].as_u64().context("无效的附件大小")?;
     progress(id,json!({"status":"connecting","total":size,"name":a["file"]}));
     let mut resp=client()?.get(text(a,"url")).send()?.error_for_status()?;
+    #[cfg(test)]
+    eprintln!("asset host={:?}, transport peer={:?}",resp.url().host_str(),resp.remote_addr());
     ensure!(resp.status().as_u16()==200 && resp.content_length().map_or(true,|n|n==size),"服务器返回的附件大小或状态不符");
     let start=Instant::now();
     let mut file=File::create_new(dst)?;
@@ -403,15 +433,69 @@ fn inspect_zip(id: &str, path: &Path, dest: Option<&Path>) -> Result<Option<Path
     }
     Ok(roots.pop())
 }
-fn install_game(id: &str, zip: &Path, name: &str, source: &str, tag: &str, variant: &str) -> Result<V> {
+fn prepare_chs(id:&str,parts:&[V],tmp:&Path,existing:Option<&V>)->Result<Vec<PathBuf>> {
+    ensure!(parts.len()==2,"缺少汉化或图片组件");
+    let installed=existing.map(crate::game::files).unwrap_or_default();
+    let mut paths=Vec::new();
+    for (a,(_,name)) in parts.iter().zip(CHS_PARTS) {
+        ensure!(valid_asset(a,CHS,true) && a["boot"]==name,"非法汉化组件");
+        let hash=text(a,"sha256");
+        let mut path=tmp.join(text(a,"file"));
+        let cached=installed.iter().find(|(_,p,_)|p.file_name().and_then(|s|s.to_str()).is_some_and(|s|s.starts_with(&hash[..16])) && fs::metadata(p).is_ok_and(|m|Some(m.len())==a["size"].as_u64()) && fs::read(p).is_ok_and(|bytes|hex::encode(Sha256::digest(bytes))==hash));
+        if let Some((_,p,_))=cached {path=p.clone();} else {
+            progress(id,json!({"done":0,"percent":0,"message":format!("下载 {name}")}));
+            download(id,a,CHS,true,&path).with_context(||format!("下载 {name} 失败"))?;
+        }
+        inspect_zip(id,&path,None)?;
+        ensure!(crate::game::boot(File::open(&path)?)?["name"]==name,"{name} 元数据不符");
+        paths.push(path);
+    }
+    Ok(paths)
+}
+
+fn apply_chs(v:&V,parts:&[V],paths:&[PathBuf])->Result<()> {
+    ensure!(v["source"]=="chs" && paths.len()==2 && parts.len()==2 && parts.iter().all(|a|a["game"]==v["game_version"] && a["tag"]==v["tag"]),"汉化组件与游戏版本不一致");
+    let existing=crate::game::files(v);
+    let mut ids=vec![];
+    for (a,path) in parts.iter().zip(paths) {
+        let mid=match existing.iter().find(|(_,p,_)|p==path) {
+            Some((mid,_,_))=>mid.clone(),None=>crate::game::install(v,path)?,
+        };
+        ids.push((mid,text(a,"sha256").to_owned(),text(a,"boot").to_owned()));
+    }
+    crate::game::activate_chs(v,&ids)
+}
+
+fn repair_chs(b:&V)->Result<V> {
+    let vid=text(b,"id").to_owned();let v=crate::version(&vid)?;
+    ensure!(v["source"]=="chs" && Path::new(text(&v,"path")).join(HTML).is_file(),"仅支持已安装的汉化组版本");
+    spawn(format!("repair:{vid}"),move |id| {
+        let tag=text(&v,"tag");let game=text(&v,"game_version");
+        let parts=match companions(tag,game,None) {
+            Ok(p)=>p, Err(_)=>{let rels=releases(CHS)?;companions(tag,game,rows(&rels).iter().find(|r|r["tag_name"]==tag))?}
+        };
+        let tmp=tempfile::tempdir_in(crate::data())?;
+        let paths=prepare_chs(id,&parts,tmp.path(),Some(&v))?;
+        let current=crate::version(&vid)?;
+        ensure!(current["path"]==v["path"],"游戏路径已变化");
+        apply_chs(&current,&parts,&paths)?;
+        Ok(json!({"id":vid}))
+    })
+}
+
+fn install_game(id: &str, zip: &Path, name: &str, source: &str, tag: &str, variant: &str,parts:&[V]) -> Result<V> {
     let versions=crate::data().join("versions");
     fs::create_dir_all(&versions)?;
     ensure!(versions.canonicalize()?.parent()==Some(crate::data().canonicalize()?.as_path()),"版本目录不可指向其他目录");
     let staging=tempfile::Builder::new().prefix("game-").rand_bytes(16).tempdir_in(&versions)?;
     let root=staging.path().canonicalize()?;
     let wrapper=inspect_zip(id,zip,Some(&root))?.context("未找到游戏根目录")?;
+    let tmp=tempfile::tempdir_in(crate::data())?;
+    let paths=if source=="chs" {prepare_chs(id,parts,tmp.path(),None)?} else {vec![]};
     progress(id,json!({"status":"registering","message":"登记版本"}));
-    let entry=crate::register(&staging.path().join(wrapper),name,source,tag,variant)?;
+    let entry=crate::register_prepared(&staging.path().join(wrapper),name,source,tag,variant,|v|{
+        if source=="chs" {apply_chs(v,parts,&paths)?;} Ok(())
+    })?;
     // Only successful registration promotes this directory to a permanent install.
     let _installed=staging.keep();
     Ok(json!({"id":entry["id"]}))
@@ -426,7 +510,7 @@ fn start_game(b: &V) -> Result<V> {
             let source=text(&asset,"source");
             download(id,&asset,game_repo(source)?,false,&path)?;
             let name=text(&asset,"file").trim_end_matches(".zip");
-            install_game(id,&path,name,source,text(&asset,"tag"),text(&asset,"variant"))
+            install_game(id,&path,name,source,text(&asset,"tag"),text(&asset,"variant"),rows(&asset["parts"]))
         });
     }
     let raw=text(b,"path").trim().trim_matches('"');
@@ -439,7 +523,7 @@ fn start_game(b: &V) -> Result<V> {
     ensure!(!path.to_string_lossy().to_ascii_lowercase().starts_with(r"\\?\unc\"),"禁止网络路径");
     spawn(sha(&path.to_string_lossy()),move |id|{
         let name=path.file_stem().and_then(|s|s.to_str()).unwrap_or("本地版本");
-        install_game(id,&path,name,"local","","")
+        install_game(id,&path,name,"local","", "",&[])
     })
 }
 fn start_mod(b: &V) -> Result<V> {
@@ -483,6 +567,7 @@ pub fn handle(op: &str,b: &V) -> Result<V> {
             Ok(result)
         }
         "catalog"=>catalog(text(b,"source")),
+        "repairChs"=>repair_chs(b),
         "install"=>start_game(b),
         "downloadMod"=>start_mod(b),
         "task"=>TASKS.lock().get(text(b,"task")).cloned().context("任务不存在或已过期"),
@@ -493,6 +578,85 @@ pub fn handle(op: &str,b: &V) -> Result<V> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn chs_matches_release_not_just_game() {
+        let parts=companions("v0.5.12.13-chs-1.0.1a","0.5.12.13",None).unwrap();
+        assert_eq!(parts[0]["boot"],"ModI18N");
+        assert_eq!(parts[1]["boot"],"GameOriginalImagePack");
+        assert!(companions("v0.5.12.13-chs-1.0.1a","0.5.8.10",None).is_err());
+        assert!(companions("v0.5.12.13-chs-missing","0.5.12.13",None).is_err());
+        assert!(companions("v0.5.11.9-chs-1.0.0a","0.5.11.9",None).is_ok());
+    }
+
+    #[test]
+    #[ignore = "real CHS release and headless integration; run alone in an isolated profile"]
+    fn chs_bundle_and_repair() -> Result<()> {
+        let temp=tempfile::tempdir()?;
+        crate::init(temp.path().join("sandbox"))?;
+        let tag="v0.5.12.13-chs-1.0.1a";
+        let game="0.5.12.13";
+        let parts=companions(tag,game,None)?;
+        let src=PathBuf::from(std::env::var("DOL_TEST_HTML")?);
+        ensure!(hex::encode(Sha256::digest(fs::read(&src)?))=="9ecc02d91e481054bed564a4fe1975dd5c2e38edc051e9fac350ae5bebe282a5","unexpected game fixture");
+        let root=temp.path().join("game");fs::create_dir(&root)?;fs::copy(src,root.join(HTML))?;
+        let v=crate::register(&root,"isolated","chs",tag,"std")?;
+        ensure!(v["game_version"]==game,"detected {}",v["game_version"]);
+        let file=PathBuf::from(std::env::var("DOL_TEST_PACK")?);
+        let img=temp.path().join(text(&parts[1],"file"));fs::copy(file,&img)?;
+        let mid=crate::game::install(&v,&img)?;
+        let mut state=crate::data().join("mod-library");state.push(text(&v,"id"));state.push("order.json");
+        fs::write(state,serde_json::to_vec(&json!({"order":[mid],"enabled":[mid],"hidden":[]}))?)?;
+        let port=std::net::TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
+        let mut server=v.clone();server["port"]=json!(port);
+        let url=crate::game::origin(&server)?;
+        let http=Client::builder().no_proxy().build()?;
+        let manifest=||->Result<Vec<String>>{Ok(http.get(format!("{url}modList.json")).send()?.error_for_status()?.json()?)};
+        assert_eq!(manifest()?,vec![format!("mods/{mid}.zip")]);
+        let task=repair_chs(&v)?;
+        let started=Instant::now();
+        loop {
+            let result=handle("task",&task)?;
+            if result["status"]=="complete" {break;}
+            ensure!(result["status"]!="failed" && started.elapsed().as_secs()<120,"{result}");
+            thread::sleep(Duration::from_millis(150));
+        }
+        let list=manifest()?;assert_eq!(list.len(),2);assert_eq!(list[1],format!("mods/{mid}.zip"));
+        for (rel,asset) in list.iter().zip(&parts) {
+            let bytes=http.get(format!("{url}{rel}")).send()?.error_for_status()?.bytes()?;
+            assert_eq!(hex::encode(Sha256::digest(&bytes)),text(asset,"sha256"));
+            eprintln!("served {}: {} bytes",asset["boot"],bytes.len());
+        }
+        let cache=prepare_chs("reuse",&parts,temp.path(),Some(&v))?;
+        apply_chs(&v,&parts,&cache)?;
+        assert_eq!(manifest()?,list);assert_eq!(crate::game::files(&v).len(),2);
+        let fresh=temp.path().join("fresh");fs::create_dir(&fresh)?;fs::copy(root.join(HTML),fresh.join(HTML))?;
+        let second=crate::register_prepared(&fresh,"new","chs",tag,"std",|entry|apply_chs(entry,&parts,&cache))?;
+        assert_ne!(v["id"],second["id"]);
+        assert_eq!(crate::game::files(&second).iter().filter(|x|x.2).count(),2);
+        if std::env::var_os("DOL_TEST_EDGE_EXE").is_some() {
+            let status=std::process::Command::new("node").arg("tests/chs-runtime.mjs")
+                .arg(&url).arg(temp.path().join("edge")).status()?;
+            ensure!(status.success(),"未检测到中文开局文本");
+        }
+        Ok(())
+    }
+    // Explicit live probe: uses the release downloader, never registers or starts a game.
+    #[test]
+    #[ignore = "downloads the 16.4 MiB public CHS release to a temporary directory"]
+    fn chs_transport() -> Result<()> {
+        let name="DoL-ModLoader-0.5.12.13-v2.101.1.zip";
+        let tag="v0.5.12.13-chs-1.0.1a";
+        let a=json!({"file":name,"tag":tag,"size":17224792,
+            "url":format!("https://github.com/{CHS}/releases/download/{tag}/{name}"),
+            "sha256":"2d4636840220cd4ca8cd4c7a1104fb5483f207a44383b9d56cc77a6d2b033917"});
+        let temp=tempfile::tempdir()?;
+        let dst=temp.path().join(name);
+        download("transport-test",&a,CHS,false,&dst)?;
+        let bytes=fs::read(dst)?;
+        assert_eq!(hex::encode(Sha256::digest(&bytes)),text(&a,"sha256"));
+        eprintln!("verified {} bytes, SHA-256 {}",bytes.len(),text(&a,"sha256"));
+        Ok(())
+    }
     #[test]
     fn wiki_snapshot_parity() {
         for (game,direct) in [("0.5.12.13",38),("0.5.11.9",37),("0.5.8.10",34)] {

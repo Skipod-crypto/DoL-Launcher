@@ -138,7 +138,7 @@ export function useLauncher() {
     }
     if (!alive) return
     if (j.status==='failed') {error.value=`${j.label}：${j.error || '安装失败'}`;return}
-    notify(j.op==='install'?`${j.label} 已加入游戏库`:`${j.label} 已导入，需在模组管理启用`)
+    notify(j.op==='repairChs'?'已启用中文汉化和原版图片，请关闭游戏窗口后重新启动游戏。':j.op==='install'?`${j.label} 已加入游戏库`:`${j.label} 已导入，需在模组管理启用`)
     try {
       if (j.op==='install') await synchronize()
       if (!j.body.id || j.body.id===selected.value) await load()
@@ -152,6 +152,16 @@ export function useLauncher() {
     })
   }
   function install(a?:Asset) {return enqueue('install',a?{token:a.token}:{path:paths.zip},a?.name||paths.zip,'游戏库')}
+  function repairChs() {
+    const game=current.value
+    if (!game || game.source!=='chs') return
+    ask('补齐并启用中文组件？',`目标：${game.name}（端口 ${game.port}）。校验并补齐同版 ModI18N 与原版图片包，按此顺序置于外部模组列表开头。请先关闭游戏窗口。不会重新安装游戏或迁移存档。`,async()=>{
+      const body={id:game.id}
+      const {task}=await api<{task:string}>('repairChs',{...body})
+      const job=reactive<Job>({op:'repairChs',body,label:'补齐中文组件',target:game.name,task,status:'starting'})
+      jobs.value.unshift(job); notify('正在补齐中文组件，进度见下载管理'); void monitor(job)
+    })
+  }
   function download(a:Resource) {if(current.value&&a.token)return enqueue('downloadMod',{id:selected.value,token:a.token},a.label,current.value.name)}
   function retry(j:Job) {if(j.status==='failed')return enqueue(j.op,j.body,j.label,j.target)}
   function change(action:string, mid='',order?:string[]) {
@@ -183,5 +193,5 @@ export function useLauncher() {
     await api('settings',{window_size:windowSize.value});await synchronize();notify('窗口设置已保存')
   })}
   return reactive({state,selected,page,current,mods,market,backups,paths,found,scanned,source,releases,fetched,jobs,active,busy,loading,error,toast,windowSize,question,
-    go,reload,accept,launch,forget,rename,browse,scan,register,catalog,openLink,refreshMarket,pending,monitor,install,download,retry,change,backup,restore,exportSave,archive,settings})
+    go,reload,accept,launch,forget,rename,browse,scan,register,catalog,openLink,refreshMarket,pending,monitor,install,download,retry,change,backup,restore,exportSave,archive,settings,repairChs})
 }

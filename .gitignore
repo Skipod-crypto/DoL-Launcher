@@ -28,6 +28,7 @@ target/
 /*.zip
 /desktop/*.zip
 /desktop/preview-v*.png
+/desktop/release/
 /_find_lz.py
 /_get_lz.py
 /_lz*

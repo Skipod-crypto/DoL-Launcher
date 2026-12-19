@@ -11,7 +11,7 @@ use std::{fs, io::Read, path::{Path,PathBuf}, sync::OnceLock, time::Duration};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 use uuid::Uuid;
 
-const TITLE: &str = "DoL Launcher · v0.1.0alpha";
+const TITLE: &str = concat!("DoL Launcher · v",env!("CARGO_PKG_VERSION"));
 const HTML: &str = "Degrees of Lewdity.html";
 static DATA: OnceLock<PathBuf> = OnceLock::new();
 pub fn data() -> &'static Path { DATA.get().expect("storage initialized").as_path() }
@@ -75,6 +75,9 @@ fn metadata(path:&Path)->Result<(String,bool)>{
     Ok((ver,loader))
 }
 pub fn register(path:&Path,name:&str,source:&str,tag:&str,variant:&str)->Result<Value>{
+    register_prepared(path,name,source,tag,variant,|_| Ok(()))
+}
+fn register_prepared(path:&Path,name:&str,source:&str,tag:&str,variant:&str,prepare:impl FnOnce(&Value)->Result<()>)->Result<Value>{
     let path=directory(path)?;
     let (ver,loader)=metadata(&path)?;
     let mut c=db()?;
@@ -88,6 +91,7 @@ pub fn register(path:&Path,name:&str,source:&str,tag:&str,variant:&str)->Result<
             "tag":tag,"variant":variant,"installed_at":now(),"last_played":""})
     };
     item["path"]=json!(path);item["game_version"]=json!(ver);item["has_modloader"]=json!(loader);item["exists"]=json!(true);
+    prepare(&item)?;
     tx.execute("INSERT INTO games(id,folder,port,record) VALUES(?1,?2,?3,?4) ON CONFLICT(folder) DO UPDATE SET hidden=0,record=excluded.record",
         params![item["id"].as_str(),folder,item["port"].as_u64(),item.to_string()])?;
     tx.commit()?;
@@ -135,7 +139,7 @@ fn window_size(value:&str)->Result<(f64,f64)>{
 fn dispatch(app:&tauri::AppHandle,op:&str,b:&Value)->Result<Value>{
     match op {
         "state"=>{let c=db()?;Ok(json!({"versions":library(&c)?,"last_opened":setting(&c,"last","")?,
-            "backup_dir":data().join("backups"),"edge":"Microsoft WebView2","version":"v0.1.0alpha",
+            "backup_dir":data().join("backups"),"edge":"Microsoft WebView2","version":concat!("v",env!("CARGO_PKG_VERSION")),
             "settings":{"window_size":setting(&c,"size","1440,900")?}}))},
         "scan"=>scan(Path::new(field(b,"path")?.trim_matches('"'))),
         "register"=>{let p=directory(Path::new(field(b,"path")?.trim_matches('"')))?;
@@ -163,7 +167,7 @@ fn dispatch(app:&tauri::AppHandle,op:&str,b:&Value)->Result<Value>{
             }
             tx.commit()?;Ok(result)
         },
-        "market"|"catalog"|"downloadMod"|"task"|"install"=>market::handle(op,b),
+        "market"|"catalog"|"downloadMod"|"task"|"install"|"repairChs"=>market::handle(op,b),
         "mods"|"mod"|"backups"|"backup"|"restore"|"importSave"|"exportSave"=>game::handle(app,op,b),
         _=>bail!("未知操作")
     }

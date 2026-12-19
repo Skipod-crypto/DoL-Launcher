@@ -9,11 +9,11 @@ try {
     }
     npm.cmd --prefix ui run build
     if ($LASTEXITCODE) { throw 'Vue build failed.' }
-    cargo test --release --quiet
+    cargo test --release --locked --quiet
     if ($LASTEXITCODE) { throw 'Rust tests failed.' }
     cargo build --release --locked --quiet
     if ($LASTEXITCODE) { throw 'Rust build failed.' }
-    $out = Join-Path $PSScriptRoot 'DoL-Launcher-v0.1.0alpha.exe'
+    $out = Join-Path $PSScriptRoot 'DoL-Launcher-v0.1.0.exe'
     if (Test-Path $out) { throw 'An earlier executable exists; refusing to overwrite.' }
     Copy-Item "$env:CARGO_TARGET_DIR\release\dol-launcher.exe" $out
     Get-FileHash $out | Format-List
