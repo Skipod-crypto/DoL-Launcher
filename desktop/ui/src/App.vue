@@ -1,0 +1,152 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { MoonStar, House, Library, CloudDownload, ShoppingBag, Palette, Boxes, Database, ArrowDownToLine, Settings, Play, Plus, Search, FolderOpen, ArrowRight, ArrowUpRight, ChevronRight, ChevronDown, RefreshCw, Layers, HardDrive, X, Check, CircleAlert, Archive, GripVertical, ArrowUp, ArrowDown, Trash2, FileUp, FileDown, RotateCcw, Pencil, Package, Clock3, Image, ShieldCheck, Download, LoaderCircle } from 'lucide-vue-next'
+import {useLauncher,visual,bytes,type Page,type Mod,type Resource} from './launcher'
+const l=useLauncher()
+const nav = [
+  ['home','首页',House],['library','游戏库',Library],['install','添加游戏',CloudDownload],
+  ['market','模组市场',ShoppingBag],['beauty','美化中心',Palette],['mods','模组管理',Boxes],['saves','存档管理',Database],
+  ['tasks','下载管理',ArrowDownToLine],['settings','设置',Settings]
+] as const
+const title=computed(()=>nav.find(n=>n[0]===l.page)?.[1])
+const targetPages: Page[]=['mods','market','beauty']
+const sourceNames:Record<string,string>={lyra:'Lyra 整合包',chs:'汉化组构建',vanilla:'英文原版 + ModLoader',external:'本地游戏',local:'本地安装'}
+const labels:Record<string,string>={starting:'等待中',connecting:'连接中',downloading:'下载中',done:'等待校验',verifying:'校验中',extracting:'解压中',registering:'登记中',failed:'失败',complete:'已完成'}
+const q=ref(''), filter=ref('all'), format=ref('all'), mode=ref('scan'), editing=ref(''), alias=ref('')
+const drag=ref(''),hover=ref('')
+watch(()=>[l.page,l.selected],()=>{q.value=''; filter.value='all';format.value='all';editing.value=''; drag.value=''},{flush:'sync'})
+function add(v:string){mode.value=v; l.go('install')}
+const enabled=computed(()=>l.mods.items.filter(m=>m.enabled).length)
+const resources=computed(()=>l.market.items.filter(a=>l.page!=='beauty'||visual(a)))
+const categories=computed(()=>[...new Set(resources.value.map(a=>a.kind))])
+const matches=(...text:unknown[])=>text.join(' ').toLowerCase().includes(q.value.trim().toLowerCase())
+const results=computed(()=>resources.value.filter(a=>(format.value==='all'||a.kind===format.value)&&(filter.value==='all'||(filter.value==='direct'?a.token:filter.value==='owned'?a.mid:!a.token))&&matches(a.label,a.file,a.author,a.alias,a.repo,a.kind)))
+const filteredMods=computed(()=>l.mods.items.filter(m=>matches(m.name,m.file)&&(filter.value==='all'||(filter.value==='enabled'?m.enabled:filter.value==='warnings'?m.warnings?.length:m.beauty))))
+const sortable=computed(()=>!q.value&&filter.value==='all'&&!l.busy)
+function drop(mid:string){
+  const ids=l.mods.items.map(m=>m.id), i=ids.indexOf(drag.value),j=ids.indexOf(mid)
+  drag.value=hover.value=''
+  if(!sortable.value||i<0||j<0||i===j)return
+  ids.splice(j,0,...ids.splice(i,1));l.change('order','',ids)
+}
+function icon(a:Resource){return a.kind==='美化包'?Image:visual(a)?Palette:a.kind==='前置框架'?Layers:Package}
+function modTitle(m:Mod){return m.warnings?.join(' · ')||m.file}
+function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add('scan')}
+const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
+</script>
+
+<template>
+  <div class="shell" @keydown.esc="l.question=null">
+    <aside :inert="l.busy||!!l.question">
+      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.1.0alpha</small></div></div>
+      <nav>
+        <template v-for="([key,label,glyph],i) in nav" :key="key">
+          <h5 v-if="i===0||i===3||i===7">{{i===0?'游戏':i===3?'内容与数据':'系统'}}</h5>
+          <button :title="label" :class="{active:key===l.page}" :aria-current="key===l.page?'page':undefined" @click="l.go(key)"><component :is="glyph"/><span>{{label}}</span><em v-if="key==='tasks'&&l.active">{{l.active}}</em></button>
+        </template>
+      </nav>
+      <button class="foot" @click="l.openLink(wiki)" title="中文 Wiki"><MoonStar/><span>中文 Wiki</span><ArrowUpRight/></button>
+    </aside>
+    <div class="workspace" :inert="!!l.question">
+      <header :inert="l.busy"><h2>{{title}}</h2><div class="push"></div>
+        <button v-if="l.active" class="subtle" @click="l.go('tasks')"><LoaderCircle class="spin"/>{{l.active}} 项进行中</button>
+        <label v-if="l.current" class="selector"><Layers/><select aria-label="切换当前版本" :value="l.selected" @change="l.go(l.page,($event.target as HTMLSelectElement).value)"><option v-for="g in l.state.versions" :key="g.id" :value="g.id">{{g.name}}</option></select><ChevronDown/></label>
+        <button v-else class="secondary" @click="add('scan')"><Plus/>添加版本</button>
+        <button class="ghost" aria-label="刷新" title="刷新" @click="l.reload"><RefreshCw :class="{spin:l.loading||l.busy}"/></button>
+      </header>
+      <div v-if="l.error" class="alert" role="alert"><CircleAlert/>{{l.error}}<button class="ghost" aria-label="关闭" @click="l.error='' "><X/></button></div>
+      <main :inert="l.busy"><div class="inner" :key="l.page">
+        <template v-if="l.page==='home'">
+          <section class="hero">
+            <div class="eyebrow"><span class="star">✦</span> {{l.current?'当前版本':'欢迎使用'}} <i/></div>
+            <h1>Degrees of Lewdity</h1>
+            <div v-if="l.current" class="badges"><strong class="cut">{{l.current.name}}</strong><span>{{l.current.game_version}}</span><span v-if="l.current.has_modloader">ModLoader</span><span v-if="!l.current.exists">路径失效</span></div>
+            <p v-else>从本机添加已有游戏，或下载一个新版本。</p>
+            <div class="actions"><button class="primary big" @click="jump"><Play v-if="l.current?.exists" fill="currentColor"/><Plus v-else/>{{l.current?.exists?'启动游戏':'添加游戏'}}</button><button class="glass big" @click="l.current?l.go('library'):add('online')">{{l.current?'切换版本':'在线下载'}}<ChevronRight/></button></div>
+          </section>
+          <div class="stats">
+            <button class="card" @click="l.go('library')"><i><Library/></i><div>本地版本<strong>{{l.state.versions.length}}</strong></div><ChevronRight/></button>
+            <button class="card mint" @click="l.go('mods')"><i><Boxes/></i><div>已启用模组<strong>{{l.loading?'–':enabled}} <small>/ {{l.mods.items.length}}</small></strong></div><ChevronRight/></button>
+            <button class="card rose" @click="l.go('saves')"><i><Archive/></i><div>全部备份<strong>{{l.loading?'–':l.backups.length}}</strong></div><ChevronRight/></button>
+          </div>
+          <div class="line"><h3>快捷入口</h3></div>
+          <div class="duo">
+            <button class="card tile violet" @click="l.go('market')"><div><h3>模组市场</h3><p>浏览中文 Wiki 与可直装资源</p><ArrowRight/></div><Boxes/></button>
+            <button class="card tile rose" @click="l.go('beauty')"><div><h3>美化中心</h3><p>探索模型、界面与图片包</p><ArrowRight/></div><Palette/></button>
+          </div>
+          <div class="line"><h3>我的版本</h3><button class="link" @click="l.go('library')">全部版本<ArrowRight/></button></div>
+          <button v-for="g in l.state.versions.slice(0,3)" :key="g.id" class="card row full" @click="l.go('home',g.id)"><i><HardDrive/></i><div class="grow"><strong>{{g.name}}</strong><p class="cut">{{g.path}}</p></div><span v-if="g.id===l.selected" class="tag">当前</span><span v-else>{{g.game_version}}</span><ChevronRight/></button>
+          <button v-if="!l.current" class="dashed" @click="add('scan')"><Plus/>扫描本机游戏</button>
+        </template>
+        <template v-else-if="l.page==='library'">
+          <div class="line"><h3>本地版本 · {{l.state.versions.length}}</h3><button class="primary" @click="add('scan')"><Plus/>添加游戏</button></div>
+          <div class="grid library"><article v-for="g in l.state.versions" :key="g.id" class="card game" :class="{chosen:g.id===l.selected}">
+            <div class="cover"><span class="tag">{{sourceNames[g.source||'']||'本地版本'}}</span><span v-if="g.id===l.selected" class="tag"><Check/>当前版本</span><strong>{{g.game_version||'DoL'}}</strong></div>
+            <div class="pad">
+              <form v-if="editing===g.id" class="actions" @submit.prevent="l.rename(g.id,alias); editing='' "><input v-model="alias" required maxlength="160" aria-label="新名称"><button :disabled="!alias.trim()" aria-label="保存"><Check/></button><button type="button" @click="editing=''" aria-label="取消"><X/></button></form>
+              <div v-else class="actions"><h3 class="cut grow" :title="g.name">{{g.name}}</h3><button class="ghost" title="重命名" @click="editing=g.id;alias=g.name"><Pencil/></button><button class="ghost" title="移出游戏库" @click="l.forget(g)"><Trash2/></button></div>
+              <p class="cut" :title="g.path">{{g.path}}</p><p :class="{warning:!g.exists}">{{g.exists?(g.has_modloader?'ModLoader':'未检测到 ModLoader'):'游戏文件缺失'}} · 端口 {{g.port}}</p>
+              <div class="actions"><button class="primary grow" :disabled="!g.exists" @click="l.launch(g.id)"><Play/>启动</button><button @click="l.go('home',g.id)">设为当前</button><button title="管理模组" @click="l.go('mods',g.id)"><Boxes/></button></div>
+            </div>
+          </article></div>
+          <button v-if="!l.current" class="dashed" @click="add('scan')"><FolderOpen/>还没有版本，添加本机已有的游戏</button>
+        </template>
+        <template v-else-if="l.page==='install'">
+          <div class="pills"><button v-for="[k,t] of [['scan','本机扫描'],['online','在线下载'],['zip','本地 ZIP']]" :key="k" :class="{on:mode===k}" @click="mode=k">{{t}}</button></div>
+          <section v-if="mode==='scan'" class="card pad"><h3>添加本机游戏</h3><p>选择游戏文件夹或它的上级目录，只登记路径，不移动文件。</p><form class="actions" @submit.prevent="l.scan"><input v-model="l.paths.scan" aria-label="扫描目录" required><button type="button" @click="l.browse('scan')"><FolderOpen/>浏览</button><button class="primary"><Search/>扫描</button></form></section>
+          <section v-if="mode==='zip'" class="card pad"><h3>从压缩包安装</h3><p>选择完整游戏 ZIP。单独的模组请在模组管理中导入。</p><div class="actions"><input v-model="l.paths.zip" placeholder="游戏 ZIP 路径"><button @click="l.browse('zip')"><FolderOpen/>浏览</button><button class="primary" :disabled="!l.paths.zip" @click="l.install()">安装</button></div></section>
+          <template v-if="mode==='scan'&&l.scanned"><div class="line"><h3>发现 {{l.found.length}} 个未登记版本</h3><button v-if="l.found.length>1" @click="l.register(l.found.map(v=>v.path))">全部添加</button></div><div v-for="v in l.found" :key="v.path" class="row card"><div class="grow"><strong>{{v.name}}</strong><p>{{v.path}}</p></div><button @click="l.register([v.path])"><Plus/>添加</button></div></template>
+          <template v-if="mode==='online'"><section class="card pad"><h3>在线发行版</h3><p>Lyra 含美化组合；使用汉化组或英文原版可自行搭配模组。</p><div class="actions"><select v-model="l.source" aria-label="发行源" class="grow"><option v-for="key in ['lyra','chs','vanilla']" :value="key" :key="key">{{sourceNames[key]}}</option></select><button class="primary" @click="l.catalog">获取版本</button></div></section>
+            <details v-for="(r,n) in l.releases" :key="r.tag" :open="n===0" class="card"><summary>{{r.tag}}　{{r.published?.slice(0,10)}}</summary><div v-for="a in r.assets" :key="a.token" class="row"><div class="grow"><strong>{{a.label}} · {{bytes(a.size)}}</strong><p>{{a.name}}</p></div><button :disabled="l.pending(a.token)" @click="l.install(a)"><Download/>{{l.pending(a.token)?'进行中':'下载安装'}}</button></div></details><p v-if="l.fetched&&!l.releases.length">此来源暂无可安装的附件。</p>
+          </template>
+        </template>
+        <section v-else-if="targetPages.includes(l.page)&&!l.current" class="empty card"><Layers/><h3>请先选择游戏版本</h3><p>模组、下载资源与启用顺序按游戏版本隔离。</p><button class="primary" @click="add('scan')">添加游戏</button></section>
+        <template v-else-if="l.page==='market'||l.page==='beauty'">
+          <div class="line"><div><h3>{{l.page==='beauty'?'外观与界面':'全部资源'}} · {{resources.length}}</h3><p>仅导入当前版本，不自动启用。请核对前置与兼容性。</p></div><button class="secondary" @click="l.go('mods')"><Boxes/>管理模组</button></div>
+          <div class="filters"><label class="search"><Search/><input v-model="q" type="search" placeholder="搜索名称、作者、文件名"></label><select v-model="format" aria-label="分类"><option value="all">全部分类</option><option v-for="k in categories" :key="k">{{k}}</option></select><select v-model="filter" aria-label="获取方式"><option value="all">全部方式</option><option value="direct">可直装</option><option value="owned">已下载</option><option value="links">仅跳转</option></select></div>
+          <div class="line small"><span>匹配 {{results.length}} 项 · 可直装 {{results.filter(r=>r.token).length}} 项</span><div class="actions"><button class="link" @click="l.openLink(wiki)">Wiki {{l.market.revision||''}}<ArrowUpRight/></button><button class="link" :disabled="l.loading" @click="l.refreshMarket"><RefreshCw/>刷新基础源</button></div></div>
+          <p v-for="w in l.market.warnings" :key="w" class="warning">{{w}}</p>
+          <div class="grid"><article v-for="a in results" :key="a.token||a.repo+a.label" class="card resource" :class="{rose:visual(a)}">
+            <div class="actions"><i><component :is="icon(a)"/></i><div class="grow"><strong>{{a.label}}</strong><p>{{a.kind}} <span v-if="a.game">· {{a.game}}</span></p></div></div>
+            <button class="link author" :title="a.repo" @click="l.openLink(a.link||`https://github.com/${a.repo}/releases`)"><span class="cut">{{a.author||a.repo}}</span><ArrowUpRight/></button>
+            <p class="cut" :title="a.file">{{a.file||a.reason}}</p><p v-if="a.hint||a.key==='images'||a.key==='ucb'" class="warning">{{a.hint||(a.key==='images'?'启用可能覆盖 Lyra 美化':'预发布版本')}}</p>
+            <div class="actions bottom"><small :title="a.sha256">{{a.token?bytes(a.size):'仅跳转'}}<br>{{a.date}}</small><div class="push"></div><button v-if="a.mid" @click="l.go('mods')"><Check/>{{a.enabled?'已启用':'已下载'}} · 管理</button><button v-else-if="a.token" class="secondary" :disabled="l.pending(a.token)" @click="l.download(a)"><Download/>{{l.pending(a.token)?'下载中':'一键下载'}}</button><button v-else @click="l.openLink(a.link||`https://github.com/${a.repo}`)">前往作者页<ArrowUpRight/></button></div>
+          </article></div><p v-if="!l.loading&&!results.length" class="empty">没有匹配的资源，试试其他关键词或分类。</p>
+        </template>
+        <template v-else-if="l.page==='mods'">
+          <div class="line"><div><h3>外部模组 · {{enabled}} / {{l.mods.items.length}} 已启用</h3><p>在未筛选时拖动排序，重启游戏后生效。</p></div><button class="primary" @click="l.go('market')"><ShoppingBag/>浏览市场</button></div>
+          <details class="card"><summary>从本地导入 ZIP</summary><div class="row"><input v-model="l.paths.mod" placeholder="模组文件路径"><button @click="l.browse('mod')">浏览</button><button :disabled="!l.paths.mod" @click="l.change('install')">导入</button></div></details>
+          <div class="filters"><label class="search"><Search/><input v-model="q" type="search" placeholder="查找已安装的模组"></label><select v-model="filter" aria-label="筛选模组"><option value="all">全部</option><option value="enabled">仅已启用</option><option value="beauty">美化与界面</option><option value="warnings">有提示</option></select></div>
+          <p v-for="w in l.mods.warnings" :key="w" class="warning">{{w}}</p>
+          <article v-for="(m,i) in filteredMods" :key="m.id" class="card row mod" :class="{over:hover===m.id}" @dragover.prevent="hover=m.id" @drop.prevent="drop(m.id)">
+            <div class="grip" :draggable="sortable" @dragstart="drag=m.id;$event.dataTransfer?.setData('text/plain',m.id)" @dragend="drag=hover='' "><GripVertical/>{{i+1}}</div>
+            <div class="grow" :title="modTitle(m)"><strong>{{m.name}} <small>{{m.version}}</small></strong><p class="cut">{{m.file}}</p><p v-for="w in m.warnings" :key="w" class="warning">{{w}}</p></div>
+            <div class="actions compact"><button title="上移" class="ghost" :disabled="!sortable||!i" @click="l.change('up',m.id)"><ArrowUp/></button><button title="下移" class="ghost" :disabled="!sortable||i===filteredMods.length-1" @click="l.change('down',m.id)"><ArrowDown/></button><button class="ghost" title="移除" @click="l.change('remove',m.id)"><Trash2/></button><button class="toggle" role="switch" :aria-label="m.name" :aria-checked="m.enabled" :class="{on:m.enabled}" @click="l.change(m.enabled?'disable':'enable',m.id)"></button></div>
+          </article>
+          <p v-if="!l.loading&&!filteredMods.length" class="empty">暂无符合条件的外部模组。</p>
+          <details class="card"><summary>游戏内嵌 · {{l.mods.embedded.length}} 个，只读</summary><div v-for="(m,i) in l.mods.embedded" :key="i" class="row">{{m.name}} <small>{{m.version}}</small></div></details>
+        </template>
+        <template v-else-if="l.page==='saves'">
+          <section class="card pad"><h3>存档快照</h3><p>快照用于迁移游戏槽位。操作前请关闭游戏窗口。归档 .save 只保存文件，不直接替换槽位。</p><button :disabled="!l.current?.exists" class="primary" @click="l.backup"><ShieldCheck/>备份当前版本</button></section>
+          <details class="card"><summary>归档 .save 文件</summary><div class="row"><input v-model="l.paths.save" placeholder=".save 路径"><button @click="l.browse('save')"><FolderOpen/>浏览</button><button :disabled="!l.paths.save" @click="l.archive"><FileUp/>归档</button></div></details>
+          <div class="line"><h3>全部备份 · {{l.backups.length}}</h3></div>
+          <article v-for="b in l.backups" :key="b.key" class="card row"><i><Database/></i><div class="grow"><strong>{{b.name}}</strong><p :title="b.sha256">{{b.created}} · {{bytes(b.size)}} · {{b.kind==='file'?'.save 文件':`${b.count} 个槽位`}}</p></div><button v-if="b.kind==='file'" @click="l.exportSave(b.key)"><FileDown/>导出</button><button v-else :disabled="!b.count||!l.current?.exists" @click="l.restore(b)"><RotateCcw/>恢复至当前版本</button></article>
+          <p v-if="!l.backups.length&&!l.loading" class="empty">尚未创建备份</p>
+        </template>
+        <template v-else-if="l.page==='tasks'">
+          <div class="line"><h3>本次启动 · {{l.active}} 项进行中</h3></div>
+          <article v-for="j in l.jobs" :key="j.task" class="card pad"><div class="actions"><strong class="grow">{{j.label}}</strong><span class="tag">{{j.uncertain?'状态未知':labels[j.status]||j.status}}</span><button v-if="j.uncertain" @click="l.monitor(j)">重新查询</button><button v-else-if="j.status==='failed'" @click="l.retry(j)">重试</button><button v-else-if="j.status==='complete'" @click="l.go(j.op==='install'?'library':'mods',l.state.versions.some(g=>g.id===j.id)?j.id:'')">查看</button></div><p>{{j.target}} · {{bytes(j.done)}} / {{bytes(j.total)}} <span v-if="j.speed&&j.status==='downloading'"> · {{bytes(j.speed)}}/s</span></p><progress max="100" :value="j.status==='complete'?100:j.percent||0"></progress><p class="warning" v-if="j.error">{{j.error}}</p></article>
+          <section v-if="!l.jobs.length" class="empty card"><Clock3/><h3>暂无下载任务</h3><button class="secondary" @click="add('online')">浏览游戏版本</button></section>
+        </template>
+        <template v-else-if="l.page==='settings'">
+          <section class="card pad"><h3>游戏窗口大小</h3><p>以像素为单位，用英文逗号分隔宽度和高度。</p><form class="actions" @submit.prevent="l.settings"><input v-model.trim="l.windowSize" placeholder="1440,900" aria-label="宽度和高度"><button class="primary">保存设置</button></form></section>
+          <section v-if="l.state.backup_dir" class="card pad"><h3>备份目录</h3><p>{{l.state.backup_dir}}</p></section>
+          <section class="card pad"><h3>DoL Launcher · v0.1.0alpha</h3><p>Rust · WebView2　/　Vue 3</p><p>基础源支持手动刷新；中文 Wiki 目录为内置快照。模组可以执行脚本，请只启用信任的资源。</p><button @click="l.openLink(wiki)">中文 Wiki · 模组列表<ArrowUpRight/></button></section>
+        </template>
+      </div></main>
+    </div>
+    <div v-if="l.busy" class="working" role="status"><LoaderCircle class="spin"/>正在处理…</div>
+    <div class="toast" role="status" v-else-if="l.toast"><Check/>{{l.toast}}</div>
+    <div v-if="l.question" class="shade" @click.self="l.question=null"><section class="card pad dialog" role="alertdialog" aria-modal="true" :aria-label="l.question.title"><h3>{{l.question.title}}</h3><p>{{l.question.text}}</p><div class="actions"><button @click="l.question=null">取消</button><button class="primary" @click="l.accept">确认</button></div></section></div>
+  </div>
+</template>

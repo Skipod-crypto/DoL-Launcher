@@ -1,0 +1,38 @@
+# Local libraries, browser profiles, save files and databases
+/data/
+/desktop/data-alpha/
+*.save
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Toolchains, dependencies, transient output
+__pycache__/
+*.py[cod]
+/.tmppip/
+.venv/
+.pytest_cache/
+node_modules/
+target/
+*.log
+*.part
+*.tmp
+
+# Local releases and one-off diagnostics, not source inputs
+/*.zip
+/desktop/*.zip
+/desktop/preview-v*.png
+/_find_lz.py
+/_get_lz.py
+/_lz*
+/_t_*.py
+/_t_*.js
+/_wiki-candidates-*.json
+Thumbs.db
+.DS_Store

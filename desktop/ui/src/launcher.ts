@@ -1,0 +1,187 @@
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+
+export interface Game {
+  id: string; name: string; game_version: string; path: string; exists: boolean
+  has_modloader: boolean; port: number; source?: string; tag?: string; last_played?: string
+}
+interface State {versions: Game[]; last_opened?: string; backup_dir?: string; settings: {window_size: string}}
+export interface Mod {id: string; name: string; version: string; file: string; beauty: boolean; enabled: boolean; warnings: string[]}
+interface ModList {items: Mod[]; embedded: Mod[]; warnings: string[]}
+export interface Asset {label: string; name: string; size: number; token: string}
+interface Release {tag: string; published: string; assets: Asset[]}
+export interface Resource {
+  label: string; kind: string; hint?: string; file?: string; alias?: string; game?: string; author?: string; date?: string
+  token?: string; size?: number; repo: string; link?: string; reason?: string; mid?: string; enabled?: boolean; sha256?: string; key?: string
+}
+interface Market {items: Resource[]; warnings: string[]; revision?: number; wikiCount?: number}
+export interface Backup {name: string; key: string; kind: string; created: string; count: number; size: number; sha256: string}
+interface Progress {status: string; id?: string; done?: number; total?: number; speed?: number; percent?: number; message?: string; error?: string}
+type Body = Record<string, unknown>
+interface Job extends Progress {task: string; label: string; target: string; op: string; body: Body; uncertain?: boolean}
+export type Page = 'home'|'library'|'install'|'market'|'beauty'|'mods'|'saves'|'tasks'|'settings'
+type PathField = 'scan'|'zip'|'mod'|'save'
+type Core = { __TAURI__?: { core: { invoke: <T>(cmd: string, data: Body) => Promise<T> } } }
+function api<T = unknown>(op: string, body: Body = {}): Promise<T> {
+  const core = (window as unknown as Core).__TAURI__?.core
+  if (!core) return Promise.reject('未连接桌面服务，请从启动器打开。')
+  return core.invoke<T>('request', {op, body})
+}
+export function bytes(n?: number) {
+  if (!n) return '0 B'
+  const i = Math.min(3, Math.max(0, Math.floor(Math.log(n) / Math.log(1024))))
+  return `${(n / 1024 ** i).toFixed(i ? 1 : 0)} ${['B','KB','MB','GB'][i]}`
+}
+export const visual = (r: Resource) => ['美化包','基础图片','美化工具','外观与界面'].includes(r.kind)
+const emptyMods = (): ModList => ({items: [], embedded: [], warnings: []})
+const emptyMarket = (): Market => ({items: [], warnings: []})
+const closed = (j: Job) => ['complete','failed'].includes(j.status)
+
+export function useLauncher() {
+  const state = ref<State>({versions: [], settings: {window_size:'1440,900'}})
+  const selected = ref(''), page = ref<Page>('home')
+  const current = computed(() => state.value.versions.find(g => g.id === selected.value))
+  const mods = ref<ModList>(emptyMods()), market = ref<Market>(emptyMarket()), backups = ref<Backup[]>([])
+  const paths = reactive({scan:'D:\\', zip:'', mod:'', save:''})
+  const found = ref<{path:string; name:string}[]>([]), scanned = ref(false)
+  const source = ref('lyra'), releases = ref<Release[]>([]), fetched = ref(false)
+  const jobs = ref<Job[]>([]), active = computed(() => jobs.value.filter(j => !closed(j)).length)
+  const busy = ref(false), loading = ref(false), error = ref(''), toast = ref(''), windowSize = ref('')
+  const question = ref<{title:string; text:string; action:()=>Promise<void>} | null>(null)
+  let timer = 0, ticket = 0, stateTicket = 0, alive = true
+  function notify(text: string) {
+    toast.value = text
+    clearTimeout(timer)
+    timer = window.setTimeout(() => toast.value = '', 4700)
+  }
+  async function run(fn: () => Promise<unknown>) {
+    if (busy.value) return
+    busy.value = true; error.value = ''
+    try { await fn() } catch (e) { error.value = String(e) } finally { busy.value = false }
+  }
+  async function synchronize(prefer = '') {
+    const n = ++stateTicket, next = await api<State>('state')
+    if (stateTicket !== n) return
+    state.value = next
+    selected.value = [prefer, selected.value, next.last_opened, next.versions[0]?.id].find(id => next.versions.some(g => g.id === id)) || ''
+    if (!windowSize.value) windowSize.value = next.settings.window_size
+  }
+  async function load(refresh = false) {
+    const n = ++ticket, id = selected.value, p = page.value
+    loading.value = true
+    const queries: Promise<void>[] = []
+    if (id && ['mods','home'].includes(p)) queries.push(api<ModList>('mods',{id}).then(v => {if (n===ticket) mods.value=v}))
+    if (id && ['market','beauty'].includes(p)) queries.push(api<Market>('market',{id,refresh}).then(v => {if (n===ticket) market.value=v}))
+    if (['saves','home'].includes(p)) queries.push(api<Backup[]>('backups').then(v => {if (n===ticket) backups.value=v}))
+    const results = await Promise.allSettled(queries)
+    if (n !== ticket) return
+    loading.value = false
+    const failures = results.flatMap(r => r.status === 'rejected' ? [String(r.reason)] : [])
+    if (failures.length) error.value = failures.join(' · ')
+  }
+  watch(selected, () => { mods.value = emptyMods(); market.value = emptyMarket(); paths.mod = '' }, {flush:'sync'})
+  watch(source, () => {releases.value=[]; fetched.value=false})
+  watch(() => paths.scan, () => {found.value=[]; scanned.value=false})
+  function go(p: Page, id = '') {
+    error.value=''; page.value=p
+    if (id) selected.value=id
+    document.querySelector('main')?.scrollTo(0,0)
+    void load()
+  }
+  function reload() { return run(async () => {await synchronize(); await load()}) }
+  onMounted(reload)
+  onUnmounted(() => {alive=false; clearTimeout(timer)})
+  function ask(title:string, text:string, action:()=>Promise<void>) {question.value={title,text,action}}
+  function accept() {const fn=question.value?.action; question.value=null; if (fn) void run(fn)}
+  function launch(id:string) {
+    return run(async () => {await api('launch',{id}); notify('已发送启动请求'); await synchronize(id); await load()})
+  }
+  function forget(g:Game) {
+    ask('从游戏库移除？',`仅移除「${g.name}」的登记，不删除游戏文件。`,async () => {
+      await api('forget',{id:g.id}); await synchronize(); go('library')
+    })
+  }
+  function rename(id:string,name:string) {
+    return run(async () => {await api('rename',{id,name:name.trim()}); await synchronize(); notify('版本名称已保存')})
+  }
+  function browse(field:PathField) {
+    return run(async () => {
+      const result=await api<{path:string}|string>('pick',{kind:field==='scan'?'folder':field==='save'?'save':'zip'})
+      const path=typeof result==='string'?result:result?.path
+      if (path) paths[field]=path
+    })
+  }
+  function scan() { return run(async()=>{found.value=[];scanned.value=false;found.value=await api('scan',{path:paths.scan});scanned.value=true}) }
+  function register(pathsToAdd:string[]) {
+    const add=async()=>{
+      let id=''
+      try {
+        for (const path of pathsToAdd) {
+          const g=await api<Game>('register',{path}); id=g.id
+          found.value=found.value.filter(item=>item.path!==path)
+        }
+      } finally {await synchronize(id)}
+      notify(`已加入 ${pathsToAdd.length} 个版本`); go('library')
+    }
+    if (pathsToAdd.length>1) ask('批量加入游戏库',`登记 ${pathsToAdd.length} 个目录，不移动原游戏。`,add)
+    else void run(add)
+  }
+  function catalog() {return run(async()=>{releases.value=[];fetched.value=false;releases.value=await api('catalog',{source:source.value});fetched.value=true})}
+  function openLink(url:string) {return run(()=>api('openLink',{url}))}
+  function refreshMarket() {return run(()=>load(true))}
+  const pending = (token:string) => jobs.value.some(j=>!closed(j)&&j.body.token===token&&(!j.body.id||j.body.id===selected.value))
+  async function monitor(j:Job) {
+    j.uncertain=false
+    while (alive && !closed(j)) {
+      try {Object.assign(j,await api<Progress>('task',{task:j.task}))}
+      catch(e) {j.uncertain=true; error.value=`无法查询下载状态，请在下载管理重新查询：${e}`; return}
+      if (!closed(j)) await new Promise(resolve=>setTimeout(resolve,550))
+    }
+    if (!alive) return
+    if (j.status==='failed') {error.value=`${j.label}：${j.error || '安装失败'}`;return}
+    notify(j.op==='install'?`${j.label} 已加入游戏库`:`${j.label} 已导入，需在模组管理启用`)
+    try {
+      if (j.op==='install') await synchronize()
+      if (!j.body.id || j.body.id===selected.value) await load()
+    } catch(e) {error.value=`安装已完成，刷新失败：${e}`}
+  }
+  function enqueue(op:string,body:Body,label:string,target:string) {
+    return run(async()=>{
+      const {task}=await api<{task:string}>(op,body)
+      const job=reactive<Job>({op,body,label,target,task,status:'starting'})
+      jobs.value.unshift(job); notify(`已添加下载任务 · ${label}`); void monitor(job)
+    })
+  }
+  function install(a?:Asset) {return enqueue('install',a?{token:a.token}:{path:paths.zip},a?.name||paths.zip,'游戏库')}
+  function download(a:Resource) {if(current.value&&a.token)return enqueue('downloadMod',{id:selected.value,token:a.token},a.label,current.value.name)}
+  function retry(j:Job) {if(j.status==='failed')return enqueue(j.op,j.body,j.label,j.target)}
+  function change(action:string, mid='',order?:string[]) {
+    const id=selected.value
+    const update=async()=>{
+      const data=action==='install'?{path:paths.mod}:action==='order'?{order}:{mid}
+      await api('mod',{id,action,...data}); if(action==='install') paths.mod=''
+      await load(); notify('模组清单已更新，请重新启动游戏')
+    }
+    if(action==='remove') ask('移除模组？','停用并隐藏此模组，保留原始文件。',update)
+    else void run(update)
+  }
+  function backup() {
+    const id=selected.value
+    ask('创建存档快照',`请先关闭「${current.value?.name}」的游戏窗口，避免同时写入存档。`,async()=>{
+      await api('backup',{id});await load(); notify('快照已创建')
+    })
+  }
+  function restore(b:Backup) {
+    const id=selected.value
+    ask('覆盖当前版本的全部槽位？',`将「${b.name}」恢复到「${current.value?.name}」。请先关闭游戏并备份目标版本。恢复不会合并槽位，跨版本及不同模组可能不兼容。`,async()=>{
+      await api('restore',{id,key:b.key});await load();notify('恢复完成，请重新启动游戏核对存档')
+    })
+  }
+  function exportSave(key:string) {return run(()=>api('exportSave',{key}))}
+  function archive() {return run(async()=>{await api('importSave',{path:paths.save});paths.save='';await load();notify('文件已归档，未改动游戏槽位')})}
+  function settings() {return run(async()=>{
+    if (!/^\d{3,4},\d{3,4}$/.test(windowSize.value)) throw Error('请输入宽度和高度，例如 1440,900')
+    await api('settings',{window_size:windowSize.value});await synchronize();notify('窗口设置已保存')
+  })}
+  return reactive({state,selected,page,current,mods,market,backups,paths,found,scanned,source,releases,fetched,jobs,active,busy,loading,error,toast,windowSize,question,
+    go,reload,accept,launch,forget,rename,browse,scan,register,catalog,openLink,refreshMarket,pending,monitor,install,download,retry,change,backup,restore,exportSave,archive,settings})
+}

@@ -1,0 +1,5 @@
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
+// Embed the town SVG so rendering does not depend on the Windows SVG MIME mapping.
+export default defineConfig({ plugins: [vue(), tailwindcss()], build: { target: 'es2022', assetsInlineLimit: 8192 } })

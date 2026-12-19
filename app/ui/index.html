@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DoL · 启动器</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<aside>
+  <header><div class="logo">D</div><div><strong>DoL</strong><small>LAUNCHER　/　01</small></div></header>
+  <button data-action="add" class="outline">＋　添加版本</button>
+  <div class="caption">我的版本 <span id="num"></span></div><nav id="library"></nav>
+  <footer><button data-action="settings">⚙　设置</button><button data-action="quit">退出服务</button></footer>
+</aside>
+<main>
+  <div class="bar"><span id="crumb">游戏库</span><small>●　本地服务</small></div>
+  <section id="hero" hidden>
+    <div><small id="meta"></small><h1 id="title"></h1><p id="path"></p></div>
+    <button data-action="launch" class="primary" id="play">▶　启动游戏</button>
+  </section>
+  <div id="tabs" hidden><button data-action="overview">概览</button><button data-action="mods">模组</button><button data-action="beauty">美化</button><button data-action="saves">存档与迁移</button></div>
+  <div id="notice" role="status" hidden></div>
+  <article id="content">正在读取版本库…</article>
+</main>
+</body></html>
