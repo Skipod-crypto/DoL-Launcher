@@ -2,6 +2,8 @@
 
 欢迎补充使用说明、报告可复现的问题，或提交小范围改进。先[搜索已有反馈](https://github.com/Skipod-crypto/DoL-Launcher/issues)，相同问题可直接补充系统版本与复现差异。
 
+启动器的原创代码及文档采用 [MIT 许可证](LICENSE)。提交前请确认你有权按此许可贡献相应内容。引用第三方资料时请标明来源并保留原许可，Wiki 索引仍遵循 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。
+
 ## 选对分支
 
 | 改动 | 从哪里开始 | PR 目标 |
