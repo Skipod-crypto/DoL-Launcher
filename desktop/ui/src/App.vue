@@ -12,15 +12,21 @@ const title=computed(()=>nav.find(n=>n[0]===l.page)?.[1])
 const more=ref(false)
 const dock=[nav[0],nav[1],nav[5],nav[6]]
 const extras=[nav[2],nav[3],nav[4],nav[7],nav[8]]
-const installModes=android?[['zip','本地 ZIP'],['online','在线下载']]:[['scan','本机扫描'],['online','在线下载'],['zip','本地 ZIP']]
+const installModes=android?[['online','在线下载'],['zip','本地导入']]:[['scan','本机扫描'],['online','在线下载'],['zip','本地 ZIP']]
+const stem=(name:string)=>name.replace(/\.(apk|zip)$/i,'').toLowerCase()
+const releases=computed(()=>l.releases.map(r=>{
+  const apks=new Set(r.assets.filter(a=>android&&a.is_apk).map(a=>stem(a.name)))
+  const backup=r.assets.filter(a=>!a.is_apk&&/\.zip$/i.test(a.name)&&apks.has(stem(a.name)))
+  return {...r,assets:r.assets.filter(a=>!backup.includes(a)),backup}
+}))
 const storageWarning='卸载应用或清除数据会删除本机游戏、存档和应用内备份。请先将重要存档导出到应用外，并核对文件。'
 const targetPages: Page[]=['mods','market','beauty']
 const sourceNames:Record<string,string>={lyra:'Lyra 整合包',chs:'汉化组构建',vanilla:'英文原版 + ModLoader',external:'本地游戏',local:'本地安装'}
 const labels:Record<string,string>={starting:'等待中',connecting:'连接中',downloading:'下载中',done:'等待校验',verifying:'校验中',extracting:'解压中',registering:'登记中',failed:'失败',complete:'已完成'}
-const q=ref(''), filter=ref('all'), format=ref('all'), mode=ref(android?'zip':'scan'), editing=ref(''), alias=ref('')
+const q=ref(''), filter=ref('all'), format=ref('all'), mode=ref(android?'online':'scan'), editing=ref(''), alias=ref('')
 const drag=ref(''),hover=ref('')
 watch(()=>[l.page,l.selected],()=>{q.value=''; filter.value='all';format.value='all';editing.value=''; drag.value=''},{flush:'sync'})
-function add(v:string){mode.value=android&&v==='scan'?'zip':v; l.go('install')}
+function add(v:string){mode.value=android&&v==='scan'?'online':v; l.go('install')}
 const enabled=computed(()=>l.mods.items.filter(m=>m.enabled).length)
 const missingChs=computed(()=>['ModI18N','GameOriginalImagePack'].filter(name=>!l.mods.items.some(m=>m.name===name&&m.enabled)&&!l.mods.embedded.some(m=>m.name===name)))
 const resources=computed(()=>l.market.items.filter(a=>l.page!=='beauty'||visual(a)))
@@ -57,7 +63,7 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
       <header :inert="l.busy"><h2>{{title}}</h2><div class="push"></div>
         <button v-if="l.active&&!android" class="subtle" @click="l.go('tasks')"><LoaderCircle class="spin"/>{{l.active}} 项进行中</button>
         <label v-if="l.current" class="selector"><Layers/><select aria-label="切换当前版本" :value="l.selected" @change="l.go(l.page,($event.target as HTMLSelectElement).value)"><option v-for="g in l.state.versions" :key="g.id" :value="g.id">{{g.name}}</option></select><ChevronDown/></label>
-        <button v-else class="secondary" @click="add('scan')"><Plus/>添加版本</button>
+        <button v-else-if="!android" class="secondary" @click="add('scan')"><Plus/>添加版本</button>
         <button class="ghost" aria-label="刷新" title="刷新" @click="l.reload"><RefreshCw :class="{spin:l.loading||l.busy}"/></button>
       </header>
       <div v-if="l.error" class="alert" role="alert"><CircleAlert/>{{l.error}}<button class="ghost" aria-label="关闭" @click="l.error='' "><X/></button></div>
@@ -71,8 +77,8 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
             <div class="eyebrow"><span class="star">✦</span> {{l.current?'当前版本':'欢迎使用'}} <i/></div>
             <h1>Degrees of Lewdity</h1>
             <div v-if="l.current" class="badges"><strong class="cut">{{l.current.name}}</strong><span>{{l.current.game_version}}</span><span v-if="l.current.has_modloader">ModLoader</span><span v-if="!l.current.exists">路径失效</span></div>
-            <p v-else>{{android?'选择游戏 ZIP 导入，或在线下载新版本。':'从本机添加已有游戏，或下载一个新版本。'}}</p>
-            <div class="actions"><button class="primary big" @click="jump"><Play v-if="l.current?.exists" fill="currentColor"/><Plus v-else/>{{l.current?.exists?'启动游戏':'添加游戏'}}</button><button class="glass big" @click="l.current?l.go('library'):add('online')">{{l.current?'切换版本':'在线下载'}}<ChevronRight/></button></div>
+            <p v-else>{{android?'在线下载游戏，或导入本地 APK / ZIP。':'从本机添加已有游戏，或下载一个新版本。'}}</p>
+            <div class="actions"><button class="primary big" @click="jump"><Play v-if="l.current?.exists" fill="currentColor"/><Plus v-else/>{{l.current?.exists?'启动游戏':android?'在线下载':'添加游戏'}}</button><button class="glass big" @click="l.current?l.go('library'):add(android?'zip':'online')">{{l.current?'切换版本':android?'本地导入':'在线下载'}}<ChevronRight/></button></div>
           </section>
           <div class="stats">
             <button class="card" @click="l.go('library')"><i><Library/></i><div>本地版本<strong>{{l.state.versions.length}}</strong></div><ChevronRight/></button>
@@ -86,7 +92,7 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
           </div>
           <div class="line"><h3>我的版本</h3><button class="link" @click="l.go('library')">全部版本<ArrowRight/></button></div>
           <button v-for="g in l.state.versions.slice(0,3)" :key="g.id" class="card row full" @click="l.go('home',g.id)"><i><HardDrive/></i><div class="grow"><strong>{{g.name}}</strong><p class="cut">{{android?(sourceNames[g.source||'']||'本地版本'):g.path}}</p></div><span v-if="g.id===l.selected" class="tag">当前</span><span v-else>{{g.game_version}}</span><ChevronRight/></button>
-          <button v-if="!l.current" class="dashed" @click="add('scan')"><Plus/>{{android?'从 ZIP 导入游戏':'扫描本机游戏'}}</button>
+          <button v-if="!l.current" class="dashed" @click="add(android?'zip':'scan')"><Plus/>{{android?'导入本地 APK / ZIP':'扫描本机游戏'}}</button>
         </template>
         <template v-else-if="l.page==='library'">
           <div class="line"><h3>本地版本 · {{l.state.versions.length}}</h3><button class="primary" @click="add('scan')"><Plus/>添加游戏</button></div>
@@ -99,20 +105,35 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
               <div class="actions"><button class="primary grow" :disabled="!g.exists" @click="l.launch(g.id)"><Play/>启动</button><button @click="l.go('home',g.id)">设为当前</button><button title="管理模组" @click="l.go('mods',g.id)"><Boxes/></button></div>
             </div>
           </article></div>
-          <button v-if="!l.current" class="dashed" @click="add('scan')"><FolderOpen/>{{android?'导入游戏 ZIP 或在线下载':'还没有版本，添加本机已有的游戏'}}</button>
+          <button v-if="!l.current" class="dashed" @click="add(android?'zip':'scan')"><FolderOpen/>{{android?'导入本地 APK / ZIP':'还没有版本，添加本机已有的游戏'}}</button>
         </template>
         <template v-else-if="l.page==='install'">
           <div class="pills"><button v-for="[k,t] of installModes" :key="k" :class="{on:mode===k}" @click="mode=k">{{t}}</button></div>
           <section v-if="mode==='scan'" class="card pad"><h3>添加本机游戏</h3><p>选择游戏文件夹或它的上级目录，只登记路径，不移动文件。</p><form class="actions" @submit.prevent="l.scan"><input v-model="l.paths.scan" aria-label="扫描目录" required><button type="button" @click="l.browse('scan')"><FolderOpen/>浏览</button><button class="primary"><Search/>扫描</button></form></section>
-          <section v-if="mode==='zip'" class="card pad"><h3>从压缩包安装</h3><p>选择完整游戏 ZIP。单独的模组请在模组管理中导入。</p>
+          <section v-if="mode==='zip'" class="card pad"><h3>{{android?'导入本地游戏':'从压缩包安装'}}</h3><p>{{android?'选择完整游戏 APK 或 ZIP，仅导入启动器，不会安装独立应用。':'选择完整游戏 ZIP。'}}单独的模组请在模组管理中导入。</p>
             <div class="actions"><input v-if="!android" v-model="l.paths.zip" placeholder="游戏 ZIP 路径">
-              <button @click="l.browse('zip')"><FolderOpen/>{{android?'选择游戏 ZIP':'浏览'}}</button>
-              <button class="primary" :disabled="!l.paths.zip||(android&&l.jobs.some(j=>j.body.path===l.paths.zip&&!['complete','failed'].includes(j.status)))" @click="l.install()">安装</button>
+              <button @click="l.browse('zip')"><FolderOpen/>{{android?'选择 APK / ZIP':'浏览'}}</button>
+              <button class="primary" :disabled="!l.paths.zip||(android&&l.jobs.some(j=>j.body.path===l.paths.zip&&!['complete','failed'].includes(j.status)))" @click="l.install()">{{android?'导入启动器':'安装'}}</button>
             </div><p v-if="android&&l.paths.zip">{{fileName(l.paths.zip)}}</p>
           </section>
           <template v-if="mode==='scan'&&l.scanned"><div class="line"><h3>发现 {{l.found.length}} 个未登记版本</h3><button v-if="l.found.length>1" @click="l.register(l.found.map(v=>v.path))">全部添加</button></div><div v-for="v in l.found" :key="v.path" class="row card"><div class="grow"><strong>{{v.name}}</strong><p>{{v.path}}</p></div><button @click="l.register([v.path])"><Plus/>添加</button></div></template>
-          <template v-if="mode==='online'"><section class="card pad"><h3>在线发行版</h3><p>{{l.source==='chs'?'汉化组套装将分步下载本体、同版汉化和原版图片，校验后自动启用后两项。只列出组件齐全的版本。':'Lyra 含美化组合；英文原版可自行搭配模组。'}}</p><div class="actions"><select v-model="l.source" aria-label="发行源" class="grow"><option v-for="key in ['lyra','chs','vanilla']" :value="key" :key="key">{{sourceNames[key]}}</option></select><button class="primary" @click="l.catalog">获取版本</button></div></section>
-            <details v-for="(r,n) in l.releases" :key="r.tag" :open="n===0" class="card"><summary>{{r.tag}}　{{r.published?.slice(0,10)}}</summary><div v-for="a in r.assets" :key="a.token" class="row"><div class="grow"><strong>{{a.label}} · {{bytes(a.size)}}</strong><p>{{a.name}}</p></div><button :disabled="l.pending(a.token)" @click="l.install(a)"><Download/>{{l.pending(a.token)?'进行中':'下载安装'}}</button></div></details><p v-if="l.fetched&&!l.releases.length">此来源暂无可安装的附件。</p>
+          <template v-if="mode==='online'"><section class="card pad"><h3>在线发行版</h3>
+            <p v-if="android">导入启动器可管理模组和存档。{{l.source==='chs'?'导入时会一并下载并启用同版汉化和原版图片。':''}}独立安装只下载上游 APK，不含另附组件，存档独立。</p>
+            <p v-else>{{l.source==='chs'?'汉化组套装将分步下载本体、同版汉化和原版图片，校验后自动启用后两项。只列出组件齐全的版本。':'Lyra 含美化组合；英文原版可自行搭配模组。'}}</p>
+            <div class="actions"><select v-model="l.source" aria-label="发行源" class="grow"><option v-for="key in ['lyra','chs','vanilla']" :value="key" :key="key">{{sourceNames[key]}}</option></select><button class="primary" @click="l.catalog">获取版本</button></div></section>
+            <details v-for="(r,n) in releases" :key="r.tag" :open="n===0" class="card"><summary>{{r.tag}}　{{r.published?.slice(0,10)}}</summary>
+              <div v-for="a in r.assets" :key="a.token" class="row">
+                <div class="grow"><strong>{{a.label}}<template v-if="!android"> · {{bytes(a.size)}}</template></strong><p>{{a.name}}</p></div>
+                <div v-if="android" class="actions package-actions">
+                  <button class="primary" :disabled="l.pending(a.token)" @click="l.install(a)">导入启动器<small>{{bytes(a.size)}}</small></button>
+                  <button v-if="a.is_apk" :disabled="l.pending(a.token)" @click="l.downloadApk(a)">独立安装<small>{{bytes(a.apk_size)}}</small></button>
+                </div>
+                <button v-else :disabled="l.pending(a.token)" @click="l.install(a)"><Download/>{{l.pending(a.token)?'进行中':'下载安装'}}</button>
+              </div>
+              <details v-if="r.backup.length" class="zip-backup"><summary>ZIP 备用下载 · {{r.backup.length}}</summary>
+                <div v-for="a in r.backup" :key="a.token" class="row"><div class="grow"><strong>{{a.label}} · {{bytes(a.size)}}</strong><p>{{a.name}}</p></div><button :disabled="l.pending(a.token)" @click="l.install(a)">导入启动器</button></div>
+              </details>
+            </details><p v-if="l.fetched&&!l.releases.length">此来源暂无可安装的附件。</p>
           </template>
         </template>
         <section v-else-if="targetPages.includes(l.page)&&!l.current" class="empty card"><Layers/><h3>请先选择游戏版本</h3><p>模组、下载资源与启用顺序按游戏版本隔离。</p><button class="primary" @click="add('scan')">添加游戏</button></section>
@@ -151,12 +172,20 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
         </template>
         <template v-else-if="l.page==='tasks'">
           <div class="line"><h3>本次启动 · {{l.active}} 项进行中</h3></div>
-          <article v-for="j in l.jobs" :key="j.task" class="card pad"><div class="actions"><strong class="grow">{{j.label}}</strong><span class="tag">{{j.uncertain?'状态未知':labels[j.status]||j.status}}</span><button v-if="j.uncertain" @click="l.monitor(j)">重新查询</button><button v-else-if="j.status==='failed'" @click="l.retry(j)">重试</button><button v-else-if="j.status==='complete'" @click="l.go(j.op==='install'?'library':'mods',l.state.versions.some(g=>g.id===j.id)?j.id:'')">查看</button></div><p>{{j.target}} · {{bytes(j.done)}} / {{bytes(j.total)}} <span v-if="j.speed&&j.status==='downloading'"> · {{bytes(j.speed)}}/s</span></p><progress max="100" :value="j.status==='complete'?100:j.percent||0"></progress><p class="warning" v-if="j.error">{{j.error}}</p></article>
+          <article v-for="j in l.jobs" :key="j.task" class="card pad">
+            <div class="actions"><strong class="grow">{{j.label}}</strong><span class="tag">{{j.uncertain?'状态未知':j.op==='downloadApk'&&j.status==='complete'?'已下载':labels[j.status]||j.status}}</span>
+              <button v-if="j.uncertain" @click="l.monitor(j)">重新查询</button><button v-else-if="j.status==='failed'" @click="l.retry(j)">重试</button>
+              <button v-else-if="android&&j.op==='downloadApk'&&j.status==='complete'" class="primary" @click="l.openInstaller(j)">打开安装器</button>
+              <button v-else-if="j.status==='complete'" @click="l.go(j.op==='install'?'library':'mods',l.state.versions.some(g=>g.id===j.id)?j.id:'')">查看</button>
+            </div>
+            <p>{{j.target}} · {{bytes(j.done)}} / {{bytes(j.total)}} <span v-if="j.speed&&j.status==='downloading'"> · {{bytes(j.speed)}}/s</span></p><progress max="100" :value="j.status==='complete'?100:j.percent||0"></progress><p class="warning" v-if="j.error">{{j.error}}</p>
+            <p v-if="j.op==='downloadApk'&&j.status==='complete'">请在系统安装器中确认安装。如需设置安装权限，返回后可再次点「打开安装器」。</p>
+          </article>
           <section v-if="!l.jobs.length" class="empty card"><Clock3/><h3>暂无下载任务</h3><button class="secondary" @click="add('online')">浏览游戏版本</button></section>
         </template>
         <template v-else-if="l.page==='settings'&&android">
           <section class="card pad"><h3>数据与备份</h3><p class="warning">{{storageWarning}}</p><button @click="l.go('saves')"><Database/>管理存档</button></section>
-          <section class="card pad"><h3>DoL Launcher · Android ARM64</h3><p>使用系统文件选择器导入游戏和模组 ZIP。模组可以执行脚本，请只启用信任的资源。</p><button @click="l.openLink(wiki)">中文 Wiki · 模组列表<ArrowUpRight/></button></section>
+          <section class="card pad"><h3>DoL Launcher · Android ARM64</h3><p>本地可导入游戏 APK / ZIP 和模组 ZIP。独立安装仅适用于在线 APK。模组可以执行脚本，请只启用信任的资源。</p><button @click="l.openLink(wiki)">中文 Wiki · 模组列表<ArrowUpRight/></button></section>
         </template>
         <template v-else-if="l.page==='settings'">
           <section class="card pad"><h3>游戏窗口大小</h3><p>以像素为单位，用英文逗号分隔宽度和高度。</p><form class="actions" @submit.prevent="l.settings"><input v-model.trim="l.windowSize" placeholder="1440,900" aria-label="宽度和高度"><button class="primary">保存设置</button></form></section>
@@ -170,7 +199,7 @@ const wiki='https://degreesoflewditycn.miraheze.org/wiki/模组列表'
       <button :class="{active:more||extras.some(([key])=>key===l.page)}" :aria-expanded="more" @click="more=!more"><Layers/>更多<em v-if="l.active">{{l.active}}</em></button>
       <div v-if="more" class="sheet" @click.self="more=false">
         <div class="extra card">
-          <button v-for="[key,label,glyph] of extras" :key="key" :class="{active:key===l.page}" @click="more=false;l.go(key)"><component :is="glyph"/>{{label}}<em v-if="key==='tasks'&&l.active">{{l.active}}</em></button>
+          <button v-for="[key,label,glyph] of extras" :key="key" :class="{active:key===l.page}" @click="more=false;key==='install'?add('online'):l.go(key)"><component :is="glyph"/>{{label}}<em v-if="key==='tasks'&&l.active">{{l.active}}</em></button>
           <button @click="more=false"><X/>收起</button>
         </div>
       </div>

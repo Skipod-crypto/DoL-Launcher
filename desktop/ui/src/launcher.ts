@@ -7,7 +7,7 @@ export interface Game {
 interface State {versions: Game[]; last_opened?: string; backup_dir?: string; settings: {window_size: string}}
 export interface Mod {id: string; name: string; version: string; file: string; beauty: boolean; enabled: boolean; warnings: string[]}
 interface ModList {items: Mod[]; embedded: Mod[]; warnings: string[]}
-export interface Asset {label: string; name: string; size: number; token: string}
+export interface Asset {label: string; name: string; size: number; token: string; is_apk?: boolean; apk_size?: number}
 interface Release {tag: string; published: string; assets: Asset[]}
 export interface Resource {
   label: string; kind: string; hint?: string; file?: string; alias?: string; game?: string; author?: string; date?: string
@@ -121,7 +121,10 @@ export function useLauncher() {
     void load()
   }
   function reload() { return run(async () => {await synchronize(); await load()}) }
-  onMounted(reload)
+  onMounted(async()=>{
+    await reload()
+    if(android&&!error.value&&!current.value&&page.value==='home') go('install')
+  })
   onUnmounted(() => {alive=false; clearTimeout(timer)})
   function ask(title:string, text:string, action:()=>Promise<void>) {question.value={title,text,action}}
   function accept() {const fn=question.value?.action; question.value=null; if (fn) void run(fn)}
@@ -140,7 +143,8 @@ export function useLauncher() {
     if (android && field==='scan') return
     return run(async () => {
       if (android) paths[field]=''
-      const result=await api<{path:string}|string>('pick',{kind:field==='scan'?'folder':field==='save'?'save':'zip'})
+      const kind=android&&field==='zip'?'game':field==='scan'?'folder':field==='save'?'save':'zip'
+      const result=await api<{path:string}|string>('pick',{kind})
       const path=typeof result==='string'?result:result?.path
       if (path) paths[field]=path
     })
@@ -172,21 +176,36 @@ export function useLauncher() {
       if (!closed(j)) await new Promise(resolve=>setTimeout(resolve,550))
     }
     if (!alive) return
-    if (j.status==='failed') {error.value=`${j.label}：${j.error || '安装失败'}`;return}
+    if (j.status==='failed') {error.value=`${j.label}：${j.error || (j.op==='downloadApk'?'下载失败':'安装失败')}`;return}
+    if (j.op==='downloadApk') {
+      notify('APK 已下载，请在「下载管理」点「打开安装器」并在系统中确认。')
+      return
+    }
     notify(j.op==='repairChs'?'已启用中文汉化和原版图片，请重新启动游戏。':j.op==='install'?`${j.label} 已加入游戏库`:`${j.label} 已导入，需在模组管理启用`)
     try {
       if (j.op==='install') await synchronize()
       if (!j.body.id || j.body.id===selected.value) await load()
     } catch(e) {error.value=`安装已完成，刷新失败：${e}`}
   }
+  // Both run and ask execute the callback under the same busy lock.
   function enqueue(op:string,body:Body,label:string,target:string) {
-    return run(async()=>{
+    return async()=>{
       const {task}=await api<{task:string}>(op,body)
       const job=reactive<Job>({op,body,label,target,task,status:'starting'})
+      if(op==='downloadApk') go('tasks')
       jobs.value.unshift(job); notify(`已添加下载任务 · ${label}`); void monitor(job)
-    })
+    }
   }
-  function install(a?:Asset) {return enqueue('install',a?{token:a.token}:{path:paths.zip},a?.name||(android?fileName(paths.zip):paths.zip),'游戏库')}
+  function install(a?:Asset) {return run(enqueue('install',a?{token:a.token}:{path:paths.zip},a?.name||(android?fileName(paths.zip):paths.zip),'游戏库'))}
+  function downloadApk(a:Asset) {
+    if(!android||!a.is_apk||!a.token||pending(a.token)) return
+    ask('下载并独立安装？',`仅下载上游原版 APK「${a.name}」，不含另附的汉化、图片等配套组件。同包名应用可能被覆盖，请先备份。独立应用与启动器不共享存档。下载后需在系统安装器中确认。`,
+      enqueue('downloadApk',{token:a.token},a.name,'独立安装'))
+  }
+  function openInstaller(j:Job) {
+    if(!android||j.op!=='downloadApk'||j.status!=='complete') return
+    return run(()=>api('openInstaller',{task:j.task}))
+  }
   function repairChs() {
     const game=current.value
     if (!game || game.source!=='chs') return
@@ -197,8 +216,8 @@ export function useLauncher() {
       jobs.value.unshift(job); notify('正在补齐中文组件，进度见下载管理'); void monitor(job)
     })
   }
-  function download(a:Resource) {if(current.value&&a.token)return enqueue('downloadMod',{id:selected.value,token:a.token},a.label,current.value.name)}
-  function retry(j:Job) {if(j.status==='failed')return enqueue(j.op,j.body,j.label,j.target)}
+  function download(a:Resource) {if(current.value&&a.token)return run(enqueue('downloadMod',{id:selected.value,token:a.token},a.label,current.value.name))}
+  function retry(j:Job) {if(j.status==='failed')return run(enqueue(j.op,j.body,j.label,j.target))}
   function change(action:string, mid='',order?:string[]) {
     const id=selected.value
     const update=async()=>{
@@ -228,5 +247,5 @@ export function useLauncher() {
     await api('settings',{window_size:windowSize.value});await synchronize();notify('窗口设置已保存')
   })}
   return reactive({state,selected,page,current,mods,market,backups,paths,found,scanned,source,releases,fetched,jobs,active,busy,loading,error,toast,windowSize,question,
-    go,reload,accept,launch,forget,rename,browse,scan,register,catalog,openLink,refreshMarket,pending,monitor,install,download,retry,change,backup,restore,exportSave,archive,settings,repairChs})
+    go,reload,accept,launch,forget,rename,browse,scan,register,catalog,openLink,refreshMarket,pending,monitor,install,downloadApk,openInstaller,download,retry,change,backup,restore,exportSave,archive,settings,repairChs})
 }

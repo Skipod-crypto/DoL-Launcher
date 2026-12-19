@@ -342,6 +342,12 @@ fn serve(v:&V,host:&str,req:Request){
     let Some(rel)=req.url().split('?').next().and_then(|r|r.strip_prefix('/')).and_then(|r|percent_encoding::percent_decode_str(r).decode_utf8().ok()).map(|r|r.into_owned()) else{return reject(req)};
     if rel.starts_with("_snapshot/") {return callback(req,host,&rel)}
     if !matches!(req.method(),Method::Get|Method::Head){return reject(req)}
+    // An imported Cordova page runs as a web game. Never expose the APK's
+    // native bridge or plugins; the host handles file selection and downloads.
+    #[cfg(target_os="android")]
+    if matches!(rel.as_str(), "cordova.js" | "custom_cordova_additions.js") {
+        return reply(req,Response::from_string("/* browser mode */"),"text/javascript");
+    }
     let path=if rel=="modList.json" || rel.starts_with("mods/"){
         let active=files(v).into_iter().filter(|x|x.2).map(|(k,p,_)|(format!("mods/{k}.zip"),p));
         if rel=="modList.json"{let names:Vec<_>=active.map(|x|x.0).collect();return reply(req,Response::from_string(json!(names).to_string()),"application/json")}

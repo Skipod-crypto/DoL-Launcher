@@ -265,8 +265,14 @@ public final class MainActivity extends Activity {
                 case "scan": case "register": throw new IOException("不支持扫描或注册目录");
                 case "pick":
                     String kind = body.getString("kind");
-                    if (!kind.equals("zip") && !kind.equals("save")) throw new IOException("仅支持 ZIP 或 SAVE 文件");
+                    if (!kind.equals("zip") && !kind.equals("save") && !kind.equals("game"))
+                        throw new IOException("不支持的文件选择类型");
                     startDocument(new Pending(PICK, id), kind);
+                    return;
+                case "openInstaller":
+                    if (body.length() != 1 || !(body.opt("task") instanceof String) ||
+                            !body.getString("task").matches("[0-9a-f]{32}")) throw new IOException("无效的 APK 下载任务");
+                    CORE.execute(() -> nativeRequest(id, op, body.toString()));
                     return;
                 case "openLink":
                     String link = body.getString("url");
@@ -286,6 +292,21 @@ public final class MainActivity extends Activity {
         try {
             String raw = requestCore(op, body);
             JSONObject result = new JSONObject(raw);
+            if (result.getBoolean("ok") && op.equals("openInstaller")) {
+                Intent installer = ApkProvider.prepareInstaller(this, new JSONObject(body).getString("task"),
+                        result.getJSONObject("data"));
+                main.post(() -> {
+                    if (!trusted()) return;
+                    if (game != null || pending != null || snapshot != null || !hasWindowFocus()) {
+                        fail(id, "请回到启动器，在下载管理中重新打开安装器"); return;
+                    }
+                    try {
+                        startActivity(installer);
+                        done(id, null);
+                    } catch (RuntimeException e) { fail(id, "无法打开系统安装器，请检查系统安装权限"); }
+                });
+                return;
+            }
             if (result.getBoolean("ok") && op.equals("exportSave")) {
                 File file = new File(result.getJSONObject("data").getString("path")).getCanonicalFile();
                 if (!file.getPath().startsWith(getFilesDir().getCanonicalPath() + File.separator) ||
@@ -372,8 +393,10 @@ public final class MainActivity extends Activity {
             int column = c.getColumnIndex(OpenableColumns.SIZE);
             if (column >= 0 && !c.isNull(column) && c.getLong(column) > limit) throw tooLarge(limit);
         }
-        if (name == null || !name.toLowerCase(Locale.ROOT).endsWith("." + p.kind))
-            throw new IOException("请选择 ." + p.kind + " 文件");
+        String lower = name == null ? "" : name.toLowerCase(Locale.ROOT);
+        if (p.kind.equals("game")) {
+            if (!lower.endsWith(".zip") && !lower.endsWith(".apk")) throw new IOException("请选择 .apk 或 .zip 文件");
+        } else if (!lower.endsWith("." + p.kind)) throw new IOException("请选择 ." + p.kind + " 文件");
         if (p.code == GAME_PICK) return null;
         name = name.replaceAll("[\\p{Cc}\\p{Cf}/\\\\:*?\"<>|]", "_").replaceFirst("^[. ]+", "_");
         if (name.getBytes("UTF-8").length > 240) throw new IOException("文件名过长");

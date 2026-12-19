@@ -19,6 +19,9 @@ use std::{
 use uuid::Uuid;
 use zip::ZipArchive;
 
+#[cfg(any(target_os="android",test))]
+mod apk;
+
 const CHS: &str = "Eltirosto/Degrees-of-Lewdity-Chinese-Localization";
 const MOD_LIMIT: u64 = 256 << 20;
 const GAME_LIMIT: u64 = 2 << 30;
@@ -81,6 +84,9 @@ fn file_part(part: &str) -> bool {
     !stem.strip_prefix("COM").or_else(|| stem.strip_prefix("LPT")).is_some_and(|s| s.chars().count()==1 && "0123456789¹²³".contains(s))
 }
 fn valid_asset(a: &V, repo: &str, is_mod: bool) -> bool {
+    valid_for(a,repo,is_mod,cfg!(target_os="android"))
+}
+fn valid_for(a: &V, repo: &str, is_mod: bool, android: bool) -> bool {
     let name = text(a,"file");
     let tag = text(a,"tag");
     let hash = text(a,"sha256");
@@ -88,8 +94,10 @@ fn valid_asset(a: &V, repo: &str, is_mod: bool) -> bool {
     let base = format!("https://github.com/{repo}/releases/download/");
     let Some(tail) = text(a,"url").strip_prefix(&base) else {return false};
     let max = if is_mod {MOD_LIMIT} else {GAME_LIMIT};
+    let low=name.to_ascii_lowercase();
+    let apk=android && !is_mod && low.ends_with(".apk") && valid_hash(hash) && matches!(repo, CHS | "DoL-Lyra/Lyra");
     size > 0 && size <= max && (valid_hash(hash) || (!is_mod && hash.is_empty()))
-        && name.len() <= 180 && name.to_ascii_lowercase().ends_with(".zip") && file_part(name)
+        && name.len() <= 180 && (low.ends_with(".zip") || apk) && file_part(name)
         && !tag.is_empty() && !tag.contains(['?', '#', '\\']) && !tag.split('/').any(|s| matches!(s,""|"."|".."))
         && !tail.contains(['?', '#', '\\']) && percent_decode_str(tail).decode_utf8().is_ok_and(|v| v.as_ref() == format!("{tag}/{name}"))
 }
@@ -165,20 +173,24 @@ fn companions(tag:&str,game:&str,rel:Option<&V>)->Result<Vec<V>> {
 }
 
 fn catalog(source: &str) -> Result<V> {
+    release_catalog(source,&releases(game_repo(source)?)?,cfg!(target_os="android"))
+}
+fn release_catalog(source:&str, releases:&V, android:bool)->Result<V> {
     let repo = game_repo(source)?;
     let mut out = Vec::new();
     let mut cache = HashMap::new();
-    for rel in rows(&releases(repo)?) {
+    for rel in rows(releases) {
         if rel["draft"] == true { continue; }
         let mut assets=Vec::new();
         for raw in rows(&rel["assets"]) {
             let mut a = attachment(rel,raw);
             let low = text(raw,"name").to_ascii_lowercase();
-            if !valid_asset(&a,repo,false) || low.ends_with(".mod.zip") || low.contains("imagepack") {continue;}
+            if !valid_for(&a,repo,false,android) || low.ends_with(".mod.zip") || low.contains("imagepack") {continue;}
+            let is_apk=low.ends_with(".apk");
             if source == "lyra" {
                 if !low.starts_with("dol-") || !low.contains("-lyra-") {continue;}
-                let (variant,label)=lyra(&low);
-                a["variant"]=json!(variant); a["label"]=json!(label); a["kind"]=json!("整合包"); a["is_apk"]=json!(false);
+                let (variant,label)=lyra(&low.replace(".apk",".zip"));
+                a["variant"]=json!(variant); a["label"]=json!(label); a["kind"]=json!("整合包");
             } else {
                 if !low.contains("modloader") {continue;}
                 let legacy = low.contains("polyfill");
@@ -188,10 +200,12 @@ fn catalog(source: &str) -> Result<V> {
                 if source=="chs" {
                     let Some(game)=VERSION.find(&low) else {continue};
                     let Ok(parts)=companions(text(rel,"tag_name"),game.as_str(),Some(rel)) else {continue};
-                    a["label"]=json!(format!("{} · 含汉化和原图",text(&a,"label")));
+                    if !is_apk {a["label"]=json!(format!("{} · 含汉化和原图",text(&a,"label")));}
                     a["parts"]=json!(parts);
                 }
             }
+            a["is_apk"]=json!(is_apk);
+            if is_apk {a["apk_size"]=a["size"].clone();}
             let token=sha(&format!("game:{source}:{}:{}",text(&a,"url"),text(&a,"sha256")));
             a["token"]=json!(token); a["source"]=json!(source); a["name"]=raw["name"].clone();
             a["digest"]=json!(text(raw,"digest")); a["installable"]=json!(true);
@@ -202,6 +216,7 @@ fn catalog(source: &str) -> Result<V> {
             }
             assets.push(a);
         }
+        if android {assets.sort_by_key(|a|a["is_apk"]!=true);}
         if !assets.is_empty() {out.push(json!({"tag":rel["tag_name"],"published":rel["published_at"],"assets":assets}));}
     }
     let mut games=GAMES.lock();
@@ -489,7 +504,11 @@ fn install_game(id: &str, zip: &Path, name: &str, source: &str, tag: &str, varia
     ensure!(versions.canonicalize()?.parent()==Some(crate::data().canonicalize()?.as_path()),"版本目录不可指向其他目录");
     let staging=tempfile::Builder::new().prefix("game-").rand_bytes(16).tempdir_in(&versions)?;
     let root=staging.path().canonicalize()?;
-    let wrapper=inspect_zip(id,zip,Some(&root))?.context("未找到游戏根目录")?;
+    let wrapper=match zip.extension().is_some_and(|e|e.eq_ignore_ascii_case("apk")) {
+        #[cfg(any(target_os="android",test))]
+        true=>{apk::extract(id,zip,&root)?; PathBuf::new()},
+        _=>inspect_zip(id,zip,Some(&root))?.context("未找到游戏根目录")?,
+    };
     let tmp=tempfile::tempdir_in(crate::data())?;
     let paths=if source=="chs" {prepare_chs(id,parts,tmp.path(),None)?} else {vec![]};
     progress(id,json!({"status":"registering","message":"登记版本"}));
@@ -506,23 +525,23 @@ fn start_game(b: &V) -> Result<V> {
         let asset=GAMES.lock().get(token).cloned().context("无效的游戏发行令牌，请刷新目录")?;
         return spawn(format!("game:{token}"),move |id| {
             let tmp=tempfile::tempdir_in(crate::data())?;
-            let path=tmp.path().join("game.zip");
+            let path=tmp.path().join(if asset["is_apk"]==true {"game.apk"} else {"game.zip"});
             let source=text(&asset,"source");
             download(id,&asset,game_repo(source)?,false,&path)?;
-            let name=text(&asset,"file").trim_end_matches(".zip");
+            let name=Path::new(text(&asset,"file")).file_stem().and_then(|s|s.to_str()).context("无效的发行文件名")?;
             install_game(id,&path,name,source,text(&asset,"tag"),text(&asset,"variant"),rows(&asset["parts"]))
         });
     }
     let raw=text(b,"path").trim().trim_matches('"');
     let path=Path::new(raw);
     #[cfg(target_os="android")]
-    let path=crate::android::import_path(path,"zip")?;
+    let path=crate::android::import_path(path,if path.extension().is_some_and(|e|e.eq_ignore_ascii_case("apk")){"apk"}else{"zip"})?;
     #[cfg(target_os="android")]
     let path=path.as_path();
     #[cfg(not(target_os="android"))]
     ensure!(path.is_absolute() && !raw.starts_with([ '/', '\\' ]) && path.extension().is_some_and(|s|s.eq_ignore_ascii_case("zip")),"请指定本机 ZIP 文件的绝对路径");
     let meta=fs::symlink_metadata(path)?;
-    ensure!(meta.is_file() && meta.len()<=GAME_LIMIT,"请选择有效的本机游戏 ZIP");
+    ensure!(meta.is_file() && meta.len()<=GAME_LIMIT,"请选择有效的本机游戏包");
     let path=path.canonicalize()?;
     #[cfg(windows)]
     ensure!(!path.to_string_lossy().to_ascii_lowercase().starts_with(r"\\?\unc\"),"禁止网络路径");
@@ -574,6 +593,10 @@ pub fn handle(op: &str,b: &V) -> Result<V> {
         "catalog"=>catalog(text(b,"source")),
         "repairChs"=>repair_chs(b),
         "install"=>start_game(b),
+        #[cfg(target_os="android")]
+        "downloadApk"=>apk::start_download(b),
+        #[cfg(target_os="android")]
+        "openInstaller"=>apk::installer(b),
         "downloadMod"=>start_mod(b),
         "task"=>TASKS.lock().get(text(b,"task")).cloned().context("任务不存在或已过期"),
         _=>bail!("不支持的市场操作"),

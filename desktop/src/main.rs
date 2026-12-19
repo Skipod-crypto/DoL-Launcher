@@ -189,6 +189,8 @@ fn dispatch(app:&AppHandle,op:&str,b:&Value)->Result<Value>{
             }
             tx.commit()?;Ok(result)
         },
+        #[cfg(target_os="android")]
+        "downloadApk"|"openInstaller"=>market::handle(op,b),
         "market"|"catalog"|"downloadMod"|"task"|"install"|"repairChs"=>market::handle(op,b),
         "mods"|"mod"|"backups"|"backup"|"restore"|"importSave"|"exportSave"=>game::handle(app,op,b),
         _=>bail!("未知操作")

@@ -1,6 +1,6 @@
 [package]
 name = "dol-android"
-version = "0.1.0-android-alpha.1"
+version = "0.1.0-android-alpha.2"
 edition = "2021"
 publish = false
 
