@@ -1,0 +1,754 @@
+{
+ "revision": 16777,
+ "items": [
+  {
+   "name": "Sakura-UI",
+   "author": "KonoLLo",
+   "link": "https://github.com/KonoLLo/Sakura-UI",
+   "repo": "KonoLLo/Sakura-UI",
+   "visual": true
+  },
+  {
+   "name": "ModHub模组管理中心",
+   "author": "JohnLiao501 & 𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲",
+   "link": "https://github.com/JohnLiao501/ModHub/releases",
+   "repo": "JohnLiao501/ModHub",
+   "visual": false
+  },
+  {
+   "name": "DOL任务助手",
+   "author": "JohnLiao501",
+   "link": "https://github.com/JohnLiao501/DoL-Quest-Assistant/releases",
+   "repo": "JohnLiao501/DoL-Quest-Assistant",
+   "visual": false
+  },
+  {
+   "name": "clothesicon · 状态栏服装图标",
+   "author": "KonoLLo",
+   "link": "https://github.com/KonoLLo/DoL-Clothesicon",
+   "repo": "KonoLLo/DoL-Clothesicon",
+   "visual": true
+  },
+  {
+   "name": "小小PC",
+   "author": "𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲",
+   "link": "https://github.com/ANLINSTUDIO/Degrees-of-Lewdity-DolLitterPC",
+   "repo": "ANLINSTUDIO/Degrees-of-Lewdity-DolLitterPC",
+   "visual": true
+  },
+  {
+   "name": "小小PC修复增强",
+   "author": "KonoLLo 原模组作者 𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲",
+   "link": "https://github.com/KonoLLo/DoL-Clothesicon",
+   "repo": "KonoLLo/DoL-Clothesicon",
+   "visual": true
+  },
+  {
+   "name": "多恋人淫啪",
+   "author": "朝凪暁",
+   "link": "https://github.com/youmu1818/MND-Hotel",
+   "repo": "youmu1818/MND-Hotel",
+   "visual": false
+  },
+  {
+   "name": "NPC社交栏头像5.11.9兼容",
+   "author": "寄寄子 (原作者:Eudemonism00)",
+   "link": "https://github.com/102326/DoL-NPC-Avatars-Compat",
+   "repo": "102326/DoL-NPC-Avatars-Compat",
+   "visual": true
+  },
+  {
+   "name": "深灰色亚克力玻璃UI",
+   "author": "寄寄子",
+   "link": "https://github.com/102326/DoL-Game-UI",
+   "repo": "102326/DoL-Game-UI",
+   "visual": true
+  },
+  {
+   "name": "本地化翻译",
+   "author": "Lyoko-Jeremie",
+   "link": "https://github.com/Lyoko-Jeremie/Degrees-of-Lewdity_Mod_i18nMod",
+   "repo": "Lyoko-Jeremie/Degrees-of-Lewdity_Mod_i18nMod",
+   "visual": false
+  },
+  {
+   "name": "更多的天使光环",
+   "author": "Inazma",
+   "link": "https://github.com/MagicalAstrogy/AngelHalos",
+   "repo": "MagicalAstrogy/AngelHalos",
+   "visual": true
+  },
+  {
+   "name": "还俗&两面悉尼",
+   "author": "MagicalAstrogy",
+   "link": "https://github.com/hxdnshx/sugarcube-2-ModLoader",
+   "repo": "hxdnshx/sugarcube-2-ModLoader",
+   "visual": false
+  },
+  {
+   "name": "别重购垃圾",
+   "author": "MagicalAstrogy",
+   "link": "https://github.com/hxdnshx/sugarcube-2-ModLoader",
+   "repo": "hxdnshx/sugarcube-2-ModLoader",
+   "visual": false
+  },
+  {
+   "name": "时光项链",
+   "author": "MagicalAstrogy",
+   "link": "https://github.com/hxdnshx/sugarcube-2-ModLoader",
+   "repo": "hxdnshx/sugarcube-2-ModLoader",
+   "visual": false
+  },
+  {
+   "name": "作弊扩展",
+   "author": "HSSkyBoy",
+   "link": "https://github.com/HSSkyBoy/DOL-CheatExtend",
+   "repo": "HSSkyBoy/DOL-CheatExtend",
+   "visual": false
+  },
+  {
+   "name": "血量显示",
+   "author": "北极星",
+   "link": "https://github.com/cphxj123/Dol-BJX-Mods",
+   "repo": "cphxj123/Dol-BJX-Mods",
+   "visual": false
+  },
+  {
+   "name": "作弊模组",
+   "author": "北极星",
+   "link": "https://github.com/cphxj123/Dol-BJX-Mods",
+   "repo": "cphxj123/Dol-BJX-Mods",
+   "visual": false
+  },
+  {
+   "name": "言灵解放",
+   "author": "北极星",
+   "link": "https://github.com/cphxj123/Dol-BJX-Mods",
+   "repo": "cphxj123/Dol-BJX-Mods",
+   "visual": false
+  },
+  {
+   "name": "随身言灵",
+   "author": "北极星",
+   "link": "https://github.com/cphxj123/Dol-BJX-Mods",
+   "repo": "cphxj123/Dol-BJX-Mods",
+   "visual": false
+  },
+  {
+   "name": "万物皆可种农场",
+   "author": "随风飘逸",
+   "link": "https://github.com/chris81605/Degrees-of-Lewdity_strangeGarden",
+   "repo": "chris81605/Degrees-of-Lewdity_strangeGarden",
+   "visual": false
+  },
+  {
+   "name": "作弊拓展",
+   "author": "随风飘逸",
+   "link": "https://github.com/chris81605/Degrees-of-Lewdity_Cheat_Extended",
+   "repo": "chris81605/Degrees-of-Lewdity_Cheat_Extended",
+   "visual": false
+  },
+  {
+   "name": "雷米恋爱",
+   "author": "查查查茶子 祭承天寺夜游",
+   "link": "https://github.com/chazi152/Remy_love_mod",
+   "repo": "chazi152/Remy_love_mod",
+   "visual": false
+  },
+  {
+   "name": "模拟人生",
+   "author": "丧心",
+   "link": "https://github.com/MissedHeart/Degrees-of-Lewdity-DolSims",
+   "repo": "MissedHeart/Degrees-of-Lewdity-DolSims",
+   "visual": false
+  },
+  {
+   "name": "更长的遭遇战",
+   "author": "狐千月",
+   "link": "https://github.com/emicoto/DOLMods/",
+   "repo": "emicoto/DOLMods",
+   "visual": false
+  },
+  {
+   "name": "简易框架",
+   "author": "狐千月",
+   "link": "https://github.com/emicoto/SCMLSimpleFramework",
+   "repo": "emicoto/SCMLSimpleFramework",
+   "visual": false
+  },
+  {
+   "name": "自由态度",
+   "author": "狐千月",
+   "link": "https://github.com/emicoto/DOLMods/",
+   "repo": "emicoto/DOLMods",
+   "visual": false
+  },
+  {
+   "name": "爱、糖果和机器人",
+   "author": "狐千月",
+   "link": "https://github.com/emicoto/DOLMods/",
+   "repo": "emicoto/DOLMods",
+   "visual": false
+  },
+  {
+   "name": "NPC社交栏头像",
+   "author": "Eudemonism00",
+   "link": "https://github.com/Eudemonism00/DOL-npcicon-mods/",
+   "repo": "Eudemonism00/DOL-npcicon-mods",
+   "visual": true
+  },
+  {
+   "name": "NPC侧边栏头像",
+   "author": "Mae",
+   "link": "https://github.com/Maenoko/Mae-s-Picvary-NPC-mod/tree/DOL",
+   "repo": "Maenoko/Mae-s-Picvary-NPC-mod",
+   "visual": true
+  },
+  {
+   "name": "钓鱼人生",
+   "author": "未来",
+   "link": "https://github.com/Future-R/DOLMOD-FishingLife/",
+   "repo": "Future-R/DOLMOD-FishingLife",
+   "visual": false
+  },
+  {
+   "name": "降低天气图层",
+   "author": "miyako4828",
+   "link": "https://github.com/miyakoAki4828/Dol-Miyako-Mods/",
+   "repo": "miyakoAki4828/Dol-Miyako-Mods",
+   "visual": true
+  },
+  {
+   "name": "外套头套槽",
+   "author": "猫猫教传教士&Mamon&miyako4828&枫桦叶&锁链_蝴蝶",
+   "link": "https://github.com/mirrormirroronwall/Dol-Miyako-Mods/",
+   "repo": "mirrormirroronwall/Dol-Miyako-Mods",
+   "visual": false
+  },
+  {
+   "name": "背景前景",
+   "author": "miyako4828",
+   "link": "https://github.com/miyakoAki4828/Dol-Miyako-Mods/",
+   "repo": "miyakoAki4828/Dol-Miyako-Mods",
+   "visual": true
+  },
+  {
+   "name": "寿里美化",
+   "author": "寿里",
+   "link": "https://github.com/sakuramifushika/closeup/",
+   "repo": "sakuramifushika/closeup",
+   "visual": true
+  },
+  {
+   "name": "同心吊坠文本拓展",
+   "author": "鲤鱼旗",
+   "link": "https://github.com/koooooiCarp/DOL-Love-Locket-Text-Expansion-Mod/",
+   "repo": "koooooiCarp/DOL-Love-Locket-Text-Expansion-Mod",
+   "visual": false
+  },
+  {
+   "name": "鹰宝宝",
+   "author": "鲤鱼旗",
+   "link": "https://github.com/koooooiCarp/DOL-BabyHawk-Mod/",
+   "repo": "koooooiCarp/DOL-BabyHawk-Mod",
+   "visual": false
+  },
+  {
+   "name": "悉尼裸体学习",
+   "author": "锦书",
+   "link": "https://github.com/koooooiCarp/DOL-Sydney-Bare-Study-Mod",
+   "repo": "koooooiCarp/DOL-Sydney-Bare-Study-Mod",
+   "visual": false
+  },
+  {
+   "name": "消灭空格",
+   "author": "闰人",
+   "link": "https://github.com/omvjro/ovoDoLMods",
+   "repo": "omvjro/ovoDoLMods",
+   "visual": false
+  },
+  {
+   "name": "Dom罗宾",
+   "author": "零环零理想&Robin's GF&枫桦叶",
+   "link": "https://github.com/ZeroRing233/Degrees-of-Lewdity-RobinMod",
+   "repo": "ZeroRing233/Degrees-of-Lewdity-RobinMod",
+   "visual": false
+  },
+  {
+   "name": "农场救援恢复",
+   "author": "丧心",
+   "link": "https://github.com/MissedHeart/Degrees-of-Lewdity-Eden-Fence-Rescue-Fixed",
+   "repo": "MissedHeart/Degrees-of-Lewdity-Eden-Fence-Rescue-Fixed",
+   "visual": false
+  },
+  {
+   "name": "孤儿院大厅海报",
+   "author": "零环零理想&贴吧用户_Gy3a33a",
+   "link": "https://github.com/ZeroRing233/DOL-Orphanage-Poster-Mod",
+   "repo": "ZeroRing233/DOL-Orphanage-Poster-Mod",
+   "visual": false
+  },
+  {
+   "name": "通用战斗美化",
+   "author": "site098",
+   "link": "https://github.com/site098/mysterious",
+   "repo": "site098/mysterious",
+   "visual": true
+  },
+  {
+   "name": "更多恋人",
+   "author": "苯环",
+   "link": "https://github.com/Nephthelana/DoL-More-Love-Interests-Mod",
+   "repo": "Nephthelana/DoL-More-Love-Interests-Mod",
+   "visual": false
+  },
+  {
+   "name": "日落伊甸园",
+   "author": "再三棘",
+   "link": "https://github.com/LooopSpiner/In-The-Eden-After-Sunset",
+   "repo": "LooopSpiner/In-The-Eden-After-Sunset",
+   "visual": false
+  },
+  {
+   "name": "侧边栏背景",
+   "author": "再三棘",
+   "link": "https://github.com/LooopSpiner/DOL-UI-Bar-Background",
+   "repo": "LooopSpiner/DOL-UI-Bar-Background",
+   "visual": true
+  },
+  {
+   "name": "猫咖出租屋",
+   "author": "Maomao & 七",
+   "link": "https://github.com/Maomaoi/Degrees-of-Lewdity-Cattery",
+   "repo": "Maomaoi/Degrees-of-Lewdity-Cattery",
+   "visual": false
+  },
+  {
+   "name": "变身兔兔",
+   "author": "WinterPeach＆Kotomi",
+   "link": "https://github.com/sylphiet/Bunny-TransformationCN",
+   "repo": "sylphiet/Bunny-TransformationCN",
+   "visual": false
+  },
+  {
+   "name": "伊甸互动头像",
+   "author": "再三棘&削削薯片",
+   "link": "https://github.com/LooopSpiner/Eden-Visuals-Mod",
+   "repo": "LooopSpiner/Eden-Visuals-Mod",
+   "visual": true
+  },
+  {
+   "name": "邪恶蟑螂（桌宠）",
+   "author": "再三棘",
+   "link": "https://github.com/LooopSpiner/Evil-Cockroach-Mod",
+   "repo": "LooopSpiner/Evil-Cockroach-Mod",
+   "visual": false
+  },
+  {
+   "name": "自定义魔法书（言灵集）",
+   "author": "零环零理想",
+   "link": "https://github.com/ZeroRing233/DOL-Custom-Spellbook-Mod",
+   "repo": "ZeroRing233/DOL-Custom-Spellbook-Mod",
+   "visual": false
+  },
+  {
+   "name": "战斗状态显示",
+   "author": "DoL-Lyra",
+   "link": "https://github.com/DoL-Lyra/CombatStatusDisplay",
+   "repo": "DoL-Lyra/CombatStatusDisplay",
+   "visual": false
+  },
+  {
+   "name": "作弊",
+   "author": "DoL-Lyra",
+   "link": "https://github.com/DoL-Lyra/Cheat",
+   "repo": "DoL-Lyra/Cheat",
+   "visual": false
+  },
+  {
+   "name": "手机",
+   "author": "唐百玎HY",
+   "link": "https://github.com/HCPTangHY/DOL-PhoneMod",
+   "repo": "HCPTangHY/DOL-PhoneMod",
+   "visual": false
+  },
+  {
+   "name": "随时施法",
+   "author": "Tony70124",
+   "link": "https://github.com/Tony70124/BetterCheatCommandManagement-for-DOL",
+   "repo": "Tony70124/BetterCheatCommandManagement-for-DOL",
+   "visual": false
+  },
+  {
+   "name": "自定义染发",
+   "author": "-Nora--",
+   "link": "https://github.com/HiddenCirno/DoL-CustomHair/tree/CustomHair",
+   "repo": "HiddenCirno/DoL-CustomHair",
+   "visual": true
+  },
+  {
+   "name": "赤红的秘密",
+   "author": "苏维埃与尤里",
+   "link": "https://github.com/PrunusSerrulata/ARedSecret",
+   "repo": "PrunusSerrulata/ARedSecret",
+   "visual": false
+  },
+  {
+   "name": "BES手臂修复",
+   "author": "星愿tra",
+   "link": "https://github.com/travellerse/BES-armcover-unofficial-fix/",
+   "repo": "travellerse/BES-armcover-unofficial-fix",
+   "visual": true
+  },
+  {
+   "name": "战斗美化修复",
+   "author": "Zed660033",
+   "link": "https://github.com/Zed660033/mysterious",
+   "repo": "Zed660033/mysterious",
+   "visual": true
+  },
+  {
+   "name": "LI战斗延长",
+   "author": "FungiEggroll",
+   "link": "https://github.com/3naka/DarksOuLs/",
+   "repo": "3naka/DarksOuLs",
+   "visual": false
+  },
+  {
+   "name": "主动肛交开关",
+   "author": "FungiEggroll",
+   "link": "https://github.com/3naka/DarksOuLs/",
+   "repo": "3naka/DarksOuLs",
+   "visual": false
+  },
+  {
+   "name": "风味自制奶",
+   "author": "L",
+   "link": "https://github.com/Lethivia/DoL-mod-cummilk/",
+   "repo": "Lethivia/DoL-mod-cummilk",
+   "visual": false
+  },
+  {
+   "name": "厨房优化",
+   "author": "L",
+   "link": "https://github.com/Lethivia/DoL-mod-kitchenplus/",
+   "repo": "Lethivia/DoL-mod-kitchenplus",
+   "visual": false
+  },
+  {
+   "name": "更多农场升级",
+   "author": "Qsx0391",
+   "link": "https://github.com/Qsx0391/DOL-More-Farm-Upgrade-Mod",
+   "repo": "Qsx0391/DOL-More-Farm-Upgrade-Mod",
+   "visual": false
+  },
+  {
+   "name": "时间流速控制",
+   "author": "L",
+   "link": "https://github.com/Lethivia/DoL-timemulti",
+   "repo": "Lethivia/DoL-timemulti",
+   "visual": false
+  },
+  {
+   "name": "控制NPC嘴部",
+   "author": "Ayndpa",
+   "link": "https://github.com/Ayndpa/DOL-GuideToMe",
+   "repo": "Ayndpa/DOL-GuideToMe",
+   "visual": false
+  },
+  {
+   "name": "电视",
+   "author": "L",
+   "link": "https://github.com/Lethivia/DoL-mod-tv/",
+   "repo": "Lethivia/DoL-mod-tv",
+   "visual": false
+  },
+  {
+   "name": "AU美化",
+   "author": "Aoki Utage",
+   "link": "https://github.com/AOKIUTAGE/UTAGEsDOL3.0/releases/tag/mod",
+   "repo": "AOKIUTAGE/UTAGEsDOL3.0",
+   "visual": true
+  },
+  {
+   "name": "奇美拉的祝福",
+   "author": "FP",
+   "link": "https://github.com/zbf0/Chimera-s-Blessing",
+   "repo": "zbf0/Chimera-s-Blessing",
+   "visual": false
+  },
+  {
+   "name": "自由对话态度",
+   "author": "FP",
+   "link": "https://github.com/zbf0/Free-Speech-Attitudes",
+   "repo": "zbf0/Free-Speech-Attitudes",
+   "visual": false
+  },
+  {
+   "name": "怨灵的倒影",
+   "author": "水墨儿（悠飘过去了）",
+   "link": "https://github.com/Water2311/WraithsReflection/",
+   "repo": "Water2311/WraithsReflection",
+   "visual": false
+  },
+  {
+   "name": "血月诅咒",
+   "author": "FungiEggroll",
+   "link": "https://github.com/3naka/DarksOuLs/",
+   "repo": "3naka/DarksOuLs",
+   "visual": false
+  },
+  {
+   "name": "纯洁永驻",
+   "author": "FungiEggroll",
+   "link": "https://github.com/3naka/DarksOuLs/",
+   "repo": "3naka/DarksOuLs",
+   "visual": false
+  },
+  {
+   "name": "高创伤不减容貌",
+   "author": "基质的王尼玛",
+   "link": "https://github.com/a1066160186/BananaMods",
+   "repo": "a1066160186/BananaMods",
+   "visual": false
+  },
+  {
+   "name": "秋枫白桦框架",
+   "author": "枫桦叶",
+   "link": "https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchframework",
+   "repo": "MaplebirchLeaf/SCML-DOL-maplebirchframework",
+   "visual": false
+  },
+  {
+   "name": "枯木逢春",
+   "author": "枫桦叶",
+   "link": "https://github.com/MaplebirchLeaf/Deadwood-Reblooms",
+   "repo": "MaplebirchLeaf/Deadwood-Reblooms",
+   "visual": false
+  },
+  {
+   "name": "惠特尼剧情扩展",
+   "author": "七和艾葵和花子和青青",
+   "link": "https://github.com/Ayusai31/WhitneyExpansion/tree/Whitney/",
+   "repo": "Ayusai31/WhitneyExpansion",
+   "visual": false
+  },
+  {
+   "name": "格威岚剧情回滚",
+   "author": "FungiEggroll",
+   "link": "https://github.com/3naka/DarksOuLs/",
+   "repo": "3naka/DarksOuLs",
+   "visual": false
+  },
+  {
+   "name": "美甲拓展",
+   "author": "隨風飄逸",
+   "link": "https://github.com/chris81605/NailArt-Extension-",
+   "repo": "chris81605/NailArt-Extension-",
+   "visual": true
+  },
+  {
+   "name": "特姿拓展",
+   "author": "隨風飄逸",
+   "link": "https://github.com/chris81605/Special-Pose-Extension-",
+   "repo": "chris81605/Special-Pose-Extension-",
+   "visual": true
+  },
+  {
+   "name": "BSA 美化切換",
+   "author": "隨風飄逸",
+   "link": "https://github.com/chris81605/DoL-BSA-Beauty-Switcher",
+   "repo": "chris81605/DoL-BSA-Beauty-Switcher",
+   "visual": true
+  },
+  {
+   "name": "更有用的食物",
+   "author": "隨風飄逸",
+   "link": "https://github.com/chris81605/More-Useful-Foodstuff-",
+   "repo": "chris81605/More-Useful-Foodstuff-",
+   "visual": false
+  },
+  {
+   "name": "誠實小販+",
+   "author": "隨風飄逸",
+   "link": "https://github.com/chris81605/HonestMarketsPlus",
+   "repo": "chris81605/HonestMarketsPlus",
+   "visual": false
+  },
+  {
+   "name": "D.O.L.I",
+   "author": "ArsNativa",
+   "link": "https://github.com/ArsNativa/Degrees-of-Lewdity-Intelligence",
+   "repo": "ArsNativa/Degrees-of-Lewdity-Intelligence",
+   "visual": false
+  },
+  {
+   "name": "inuno/犬野美化",
+   "author": "犬野",
+   "link": "https://github.com/inuno-233/DOL-inuno-image-pack/releases/tag/v0.0.9",
+   "repo": "inuno-233/DOL-inuno-image-pack",
+   "visual": true
+  },
+  {
+   "name": "万能的智能手机",
+   "author": "𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲 & 库嘻嘻 & 𝓐𝓼𝓽𝓻𝓪·𝓨𝓪𝓷 & 兰斯洛芙 & 戛訴",
+   "link": "https://github.com/ANLINSTUDIO/Degrees-of-Lewdity-DolSmartPhone",
+   "repo": "ANLINSTUDIO/Degrees-of-Lewdity-DolSmartPhone",
+   "visual": false
+  },
+  {
+   "name": "万能的智能手机 OmegaΩ",
+   "author": "𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲",
+   "link": "https://github.com/ANLINSTUDIO/Degrees-of-Lewdity-DolSmartPhone/releases/tag/v.omega.1.0",
+   "repo": "ANLINSTUDIO/Degrees-of-Lewdity-DolSmartPhone",
+   "visual": false
+  },
+  {
+   "name": "极致动态Dynamicest",
+   "author": "𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲",
+   "link": "https://github.com/ANLINSTUDIO/Degrees-of-Lewdity-DolDynamicest",
+   "repo": "ANLINSTUDIO/Degrees-of-Lewdity-DolDynamicest",
+   "visual": true
+  },
+  {
+   "name": "原版优化OPT",
+   "author": "𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲",
+   "link": "https://github.com/ANLINSTUDIO/Degrees-of-Lewdity-DolOptimization",
+   "repo": "ANLINSTUDIO/Degrees-of-Lewdity-DolOptimization",
+   "visual": false
+  },
+  {
+   "name": "露出拓展",
+   "author": "𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲",
+   "link": "https://github.com/ANLINSTUDIO/Degrees-of-Lewdity-MyExhibitionismExpansion",
+   "repo": "ANLINSTUDIO/Degrees-of-Lewdity-MyExhibitionismExpansion",
+   "visual": false
+  },
+  {
+   "name": "美化修正",
+   "author": "𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲",
+   "link": "https://github.com/ANLINSTUDIO/Degrees-of-Lewdity-BeautyFixer",
+   "repo": "ANLINSTUDIO/Degrees-of-Lewdity-BeautyFixer",
+   "visual": true
+  },
+  {
+   "name": "可追溯性 -模组来源显示",
+   "author": "𝑁𝐸𝐸𝐷𝑀𝐸𝐸𝑇 遇欲 隨風飄逸",
+   "link": "https://github.com/ANLINSTUDIO/Degrees-of-Lewdity-Traceability-ModSourceDisplay",
+   "repo": "ANLINSTUDIO/Degrees-of-Lewdity-Traceability-ModSourceDisplay",
+   "visual": false
+  },
+  {
+   "name": "NeoUI Patch",
+   "author": "依雅莱",
+   "link": "https://github.com/RyaraSUKI/dol-neoui-patch",
+   "repo": "RyaraSUKI/dol-neoui-patch",
+   "visual": true
+  },
+  {
+   "name": "公交车防骚扰",
+   "author": "Ayndpa",
+   "link": "https://github.com/Ayndpa/NoBusHarassmentMod",
+   "repo": "Ayndpa/NoBusHarassmentMod",
+   "visual": false
+  },
+  {
+   "name": "頭部遮罩相容",
+   "author": "隨風飄逸",
+   "link": "https://github.com/chris81605/DOL-Compatibility-Mods",
+   "repo": "chris81605/DOL-Compatibility-Mods",
+   "visual": true
+  },
+  {
+   "name": "服裝特質相容",
+   "author": "隨風飄逸",
+   "link": "https://github.com/chris81605/DOL-Compatibility-Mods",
+   "repo": "chris81605/DOL-Compatibility-Mods",
+   "visual": false
+  },
+  {
+   "name": "渲染器遮罩相容修正",
+   "author": "隨風飄逸",
+   "link": "https://github.com/chris81605/DOL-Compatibility-Mods",
+   "repo": "chris81605/DOL-Compatibility-Mods",
+   "visual": true
+  },
+  {
+   "name": "遊戲廳拓展",
+   "author": "隨風飄逸",
+   "link": "https://github.com/chris81605/DOLArcadeExpansion",
+   "repo": "chris81605/DOLArcadeExpansion",
+   "visual": false
+  },
+  {
+   "name": "艾弗里孤儿院便签",
+   "author": "DaseinFool",
+   "link": "https://github.com/Daseinfool/DOL-AveryOrphanageNote",
+   "repo": "Daseinfool/DOL-AveryOrphanageNote",
+   "visual": false
+  },
+  {
+   "name": "神殿祈祷室神圣事件去随机化",
+   "author": "DaseinFool",
+   "link": "https://github.com/Daseinfool/DOL-TemplePendantGuarantee",
+   "repo": "Daseinfool/DOL-TemplePendantGuarantee",
+   "visual": false
+  },
+  {
+   "name": "人物恋爱扩展与生活质量提升",
+   "author": "doctor5555-5555",
+   "link": "https://github.com/doctor55555-55555/DolMod-",
+   "repo": "doctor55555-55555/DolMod-",
+   "visual": false
+  },
+  {
+   "name": "生育拓展 （FertilityExpansion)",
+   "author": "Liliths-Legacy",
+   "link": "https://github.com/Liliths-Legacy/DOL-FertilityExpansion-MOD",
+   "repo": "Liliths-Legacy/DOL-FertilityExpansion-MOD",
+   "visual": false
+  },
+  {
+   "name": "PC的面包坊",
+   "author": "Liliths-Legacy",
+   "link": "https://github.com/Liliths-Legacy/DOL-PCbakery-MOD",
+   "repo": "Liliths-Legacy/DOL-PCbakery-MOD",
+   "visual": false
+  },
+  {
+   "name": "通用快捷键",
+   "author": "Quqooo",
+   "link": "https://github.com/Quqooo/DoL-Hotkeys",
+   "repo": "Quqooo/DoL-Hotkeys",
+   "visual": false
+  },
+  {
+   "name": "高级备份",
+   "author": "Quqooo",
+   "link": "https://github.com/Quqooo/DoL-Advanced-Backup",
+   "repo": "Quqooo/DoL-Advanced-Backup",
+   "visual": false
+  },
+  {
+   "name": "NPC动向追踪",
+   "author": "Toastbunnie",
+   "link": "https://github.com/toastbunnie/DOL-NPCTracker",
+   "repo": "toastbunnie/DOL-NPCTracker",
+   "visual": false
+  },
+  {
+   "name": "欲都孤鱼与多邻鱼（CooBridge）",
+   "author": "Funst-666606",
+   "link": "https://github.com/Funst-666606/coo-reads-dol/releases",
+   "repo": "Funst-666606/coo-reads-dol",
+   "visual": false
+  },
+  {
+   "name": "让我卖花",
+   "author": "塚原泉",
+   "link": "https://github.com/TsukaharaIzumi/LetMeSellFlowers",
+   "repo": "TsukaharaIzumi/LetMeSellFlowers",
+   "visual": false
+  }
+ ]
+}

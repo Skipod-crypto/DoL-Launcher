@@ -11,7 +11,7 @@
 | Windows 桌面版、通用文档 | [桌面构建说明](desktop/README.md) | `main` |
 | Android、APK 导入和系统安装器 | [安卓构建说明](https://github.com/Skipod-crypto/DoL-Launcher/tree/feature/android-arm64/android) | `feature/android-arm64` |
 
-安卓分支也使用 `desktop/src` 和 `desktop/ui`。涉及共享逻辑时，请在 PR 里列出受影响的平台和另一个分支是否需要同步。历史 Python 版不是当前桌面版的运行入口。
+安卓分支也使用 `desktop/src` 和 `desktop/ui`。涉及共享逻辑时，请在 PR 里列出受影响的平台和另一个分支是否需要同步。
 
 ## 怎么验证
 

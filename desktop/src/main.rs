@@ -174,9 +174,24 @@ fn dispatch(app:&tauri::AppHandle,op:&str,b:&Value)->Result<Value>{
 }
 
 fn trusted(u:&url::Url)->bool {matches!((u.scheme(),u.host_str()),("http"|"https",Some("tauri.localhost"))|("tauri",Some("localhost"))) && u.port().is_none()}
+
+// The target is always the trusted caller, never a label supplied by the page.
+fn window_action(window:&tauri::WebviewWindow,body:&Value)->Result<Value>{
+    match field(body,"action")? {
+        "isMaximized"=>return Ok(json!(window.is_maximized()?)),
+        "minimize"=>window.minimize()?,
+        "toggleMaximize"=>if window.is_maximized()? {window.unmaximize()?} else {window.maximize()?},
+        "drag"=>window.start_dragging()?,
+        "close"=>window.close()?, // Goes through CloseRequested, including the download guard.
+        _=>bail!("未知窗口操作"),
+    }
+    Ok(Value::Null)
+}
+
 #[tauri::command]
 async fn request(window:tauri::WebviewWindow,op:String,body:Value)->Result<Value,String>{
     if window.label()!="main" || !window.url().is_ok_and(|url|trusted(&url)){return Err("拒绝非管理窗口调用".into());}
+    if op=="window" {return window_action(&window,&body).map_err(|e|format!("{e:#}"));}
     let app=window.app_handle().clone();
     tauri::async_runtime::spawn_blocking(move||dispatch(&app,&op,&body).map_err(|e|format!("{e:#}"))).await.map_err(|e|e.to_string())?
 }
@@ -189,6 +204,7 @@ fn run()->Result<()>{
         .setup(move |app|{
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .data_directory(webview).disable_drag_drop_handler()
+                .decorations(false).resizable(true).theme(Some(tauri::Theme::Dark))
                 .title(TITLE).inner_size(1320.,860.).min_inner_size(940.,650.).center()
                 .on_navigation(trusted).build()?;
             Ok(())

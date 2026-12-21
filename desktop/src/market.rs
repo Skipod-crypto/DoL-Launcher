@@ -35,9 +35,9 @@ const BASE: &[(&str, &str, &str, &str, &str, bool)] = &[
     ("maple", "MaplebirchLeaf/SCML-DOL-maplebirchFramework", "枫桦框架", "maplebirch-", "前置框架", true),
     ("chs", CHS, "中文汉化", "ModI18N-", "汉化", true),
 ];
-static SNAPSHOT: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../../app/market.json"); #[cfg(not(test))] let data="{}"; data}).expect("market snapshot"));
-static WIKI: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../../app/wiki-index.json"); #[cfg(not(test))] let data="{}"; data}).expect("wiki index"));
-static PINNED: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../../app/wiki-downloads.json"); #[cfg(not(test))] let data="[]"; data}).expect("wiki attachments"));
+static SNAPSHOT: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../tests/fixtures/market.json"); #[cfg(not(test))] let data="{}"; data}).expect("market snapshot"));
+static WIKI: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../tests/fixtures/wiki-index.json"); #[cfg(not(test))] let data="{}"; data}).expect("wiki index"));
+static PINNED: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../tests/fixtures/wiki-downloads.json"); #[cfg(not(test))] let data="[]"; data}).expect("wiki attachments"));
 static LIVE: LazyLock<Mutex<V>> = LazyLock::new(|| Mutex::new((*SNAPSHOT).clone()));
 static REFRESH: Mutex<()> = Mutex::new(());
 static GAMES: LazyLock<Mutex<HashMap<String, V>>> = LazyLock::new(Default::default);
@@ -84,6 +84,7 @@ fn attachment(rel: &V, a: &V) -> V {
         "date":text(rel,"published_at").get(..10).unwrap_or_default(), "tag":rel["tag_name"],
         "sha256":digest.strip_prefix("sha256:").unwrap_or(digest), "game":""})
 }
+fn group(key:&str)->&'static str{match key{"images"|"switch"|"ucb"=>"beauty",_=>"mods"}}
 fn refresh() -> Result<Vec<String>> {
     let _guard = REFRESH.try_lock().context("目录正在刷新")?;
     let mut updated = json!({});
@@ -111,7 +112,7 @@ fn refresh() -> Result<Vec<String>> {
                 else if !name.starts_with(prefix) || !name.ends_with(".mod.zip") {continue;}
                 let mut a = attachment(rel,raw);
                 if key == "ucb" && text(&a,"sha256").is_empty() { a["sha256"] = SNAPSHOT[key][0]["sha256"].clone(); }
-                if !valid_asset(&a,repo,true) || !policy::permits("mods", &a) {continue;}
+                if !valid_asset(&a,repo,true) || !policy::permits(group(key), &a) {continue;}
                 let game = if exact { let Some(v)=VERSION.find(name) else {continue}; v.as_str() } else {""};
                 if seen.insert(game.to_owned()) {a["game"] = json!(game); found.push(a);}
             }
@@ -496,11 +497,11 @@ fn start_mod(b: &V) -> Result<V> {
     ensure!(valid_hash(token),"无效的模组令牌");
     let list=market(text(&v,"game_version"),Vec::new());
     let asset=rows(&list["items"]).iter().find(|a|text(a,"token")==token).cloned().context("模组与目标游戏版本不符或目录已更新")?;
-    policy::authorize("mods",&asset)?;
+    let scope=group(text(&asset,"key"));policy::authorize(scope,&asset)?;
     spawn(format!("mod:{vid}:{token}"),move |id| {
         let tmp=tempfile::tempdir_in(crate::data())?;
         let path=tmp.path().join(text(&asset,"file"));
-        scoped_download("mods",id,&asset,text(&asset,"repo"),true,&path)?;
+        scoped_download(scope,id,&asset,text(&asset,"repo"),true,&path)?;
         inspect_zip(id,&path,None)?;
         let boot=crate::game::boot(File::open(&path)?)?;
         let label=text(&boot,"name");
@@ -525,12 +526,12 @@ pub fn handle(op: &str,b: &V) -> Result<V> {
                 let files=crate::game::files(&v);
                 (v,files)
             };
-            if !policy::enabled("mods") {return Ok(json!({"items":[],"missing":[],"wikiCount":0,"warnings":[],"revision":0}));}
+            if !policy::enabled("mods") && !policy::enabled("beauty") {return Ok(json!({"items":[],"missing":[],"wikiCount":0,"warnings":[],"revision":0}));}
             let warnings=refresh()?;
             let mut result=market(text(&v,"game_version"),files);
             result["warnings"]=json!(warnings);
             if let Some(items)=result["items"].as_array_mut() {
-                items.retain(|a|policy::permits("mods",a));
+                items.retain(|a|policy::permits(group(text(a,"key")),a));
                 for a in items {if let Some(fields)=a.as_object_mut(){fields.remove("url");fields.remove("link");}}
             }
             Ok(result)
@@ -552,7 +553,7 @@ pub fn handle(op: &str,b: &V) -> Result<V> {
         },
         "repairChs"=>{policy::require("repair")?;repair_chs(b)},
         "install"=>{if !text(b,"token").is_empty(){policy::require("games")?;}start_game(b)},
-        "downloadMod"=>{policy::require("mods")?;start_mod(b)},
+        "downloadMod"=>{ensure!(policy::enabled("mods")||policy::enabled("beauty"),"资源下载暂停");start_mod(b)},
         "task"=>TASKS.lock().get(text(b,"task")).cloned().context("任务不存在或已过期"),
         _=>bail!("不支持的市场操作"),
     }
@@ -561,6 +562,8 @@ pub fn handle(op: &str,b: &V) -> Result<V> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn feature_groups(){assert_eq!(group("images"),"beauty");assert_eq!(group("quest"),"mods");}
     #[test]
     fn chs_matches_release_not_just_game() {
         let parts=companions("v0.5.12.13-chs-1.0.1a","0.5.12.13",None).unwrap();
