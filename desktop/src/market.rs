@@ -38,9 +38,9 @@ const BASE: &[(&str, &str, &str, &str, &str, bool)] = &[
     ("maple", "MaplebirchLeaf/SCML-DOL-maplebirchFramework", "枫桦框架", "maplebirch-", "前置框架", true),
     ("chs", CHS, "中文汉化", "ModI18N-", "汉化", true),
 ];
-static SNAPSHOT: LazyLock<V> = LazyLock::new(|| serde_json::from_str(include_str!("../../app/market.json")).expect("market snapshot"));
-static WIKI: LazyLock<V> = LazyLock::new(|| serde_json::from_str(include_str!("../../app/wiki-index.json")).expect("wiki index"));
-static PINNED: LazyLock<V> = LazyLock::new(|| serde_json::from_str(include_str!("../../app/wiki-downloads.json")).expect("wiki attachments"));
+static SNAPSHOT: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../../app/market.json"); #[cfg(not(test))] let data="{}"; data}).expect("market snapshot"));
+static WIKI: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../../app/wiki-index.json"); #[cfg(not(test))] let data="{}"; data}).expect("wiki index"));
+static PINNED: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../../app/wiki-downloads.json"); #[cfg(not(test))] let data="[]"; data}).expect("wiki attachments"));
 static LIVE: LazyLock<Mutex<V>> = LazyLock::new(|| Mutex::new((*SNAPSHOT).clone()));
 static REFRESH: Mutex<()> = Mutex::new(());
 static GAMES: LazyLock<Mutex<HashMap<String, V>>> = LazyLock::new(Default::default);
@@ -58,24 +58,9 @@ fn game_repo(key: &str) -> Result<&'static str> {
     }
 }
 
-fn client() -> Result<Client> {
-    Ok(Client::builder().user_agent(concat!("DoL-Launcher/",env!("CARGO_PKG_VERSION"))).https_only(true)
-        .connect_timeout(Duration::from_secs(12)).timeout(Duration::from_secs(600))
-        .redirect(Policy::custom(|r| {
-            let url = r.url();
-            let allowed = matches!(url.host_str(), Some("github.com" | "api.github.com" | "release-assets.githubusercontent.com" | "objects.githubusercontent.com" | "github-releases.githubusercontent.com"));
-            if allowed && url.scheme() == "https" && url.port().is_none() && r.previous().len() < 6 {
-                r.follow()
-            } else { r.error("不允许的发行附件跳转") }
-        })).build()?)
-}
-fn releases(repo: &str) -> Result<V> {
-    let url = format!("https://api.github.com/repos/{repo}/releases?per_page=6");
-    let resp = client()?.get(url).timeout(Duration::from_secs(20)).send()?.error_for_status()?;
-    let data: V = serde_json::from_reader(resp.take(8 << 20))?;
-    ensure!(data.is_array(), "发行目录格式异常");
-    Ok(data)
-}
+mod network;
+mod policy;
+use policy::releases;
 
 fn file_part(part: &str) -> bool {
     if part.is_empty() || part.ends_with(['.', ' ']) || part.chars().any(|c| c.is_control() || "<>:\"/\\|?*".contains(c)) { return false; }
@@ -109,7 +94,7 @@ fn attachment(rel: &V, a: &V) -> V {
 }
 fn refresh() -> Result<Vec<String>> {
     let _guard = REFRESH.try_lock().context("目录正在刷新")?;
-    let mut updated = LIVE.lock().clone();
+    let mut updated = json!({});
     let mut warnings = Vec::new();
     let mut repos: Vec<_> = BASE.iter().map(|s|s.1).collect();
     repos.sort_unstable(); repos.dedup();
@@ -122,6 +107,8 @@ fn refresh() -> Result<Vec<String>> {
         let data = match &fetched[repo] {
             Ok(v) => v, Err(e) => {warnings.push(format!("{label}：{e}")); continue;}
         };
+        let source=text(&data[0],"catalog_source");
+        if source!="已签名" {warnings.push(format!("{label}：{source}"));}
         let mut found = Vec::new();
         let mut seen = HashSet::new();
         for rel in rows(data) {
@@ -132,7 +119,7 @@ fn refresh() -> Result<Vec<String>> {
                 else if !name.starts_with(prefix) || !name.ends_with(".mod.zip") {continue;}
                 let mut a = attachment(rel,raw);
                 if key == "ucb" && text(&a,"sha256").is_empty() { a["sha256"] = SNAPSHOT[key][0]["sha256"].clone(); }
-                if !valid_asset(&a,repo,true) {continue;}
+                if !valid_asset(&a,repo,true) || !policy::permits("mods", &a) {continue;}
                 let game = if exact { let Some(v)=VERSION.find(name) else {continue}; v.as_str() } else {""};
                 if seen.insert(game.to_owned()) {a["game"] = json!(game); found.push(a);}
             }
@@ -185,7 +172,7 @@ fn release_catalog(source:&str, releases:&V, android:bool)->Result<V> {
         for raw in rows(&rel["assets"]) {
             let mut a = attachment(rel,raw);
             let low = text(raw,"name").to_ascii_lowercase();
-            if !valid_for(&a,repo,false,android) || low.ends_with(".mod.zip") || low.contains("imagepack") {continue;}
+            if !valid_for(&a,repo,false,android) || !valid_hash(text(&a,"sha256")) || low.ends_with(".mod.zip") || low.contains("imagepack") {continue;}
             let is_apk=low.ends_with(".apk");
             if source == "lyra" {
                 if !low.starts_with("dol-") || !low.contains("-lyra-") {continue;}
@@ -217,7 +204,7 @@ fn release_catalog(source:&str, releases:&V, android:bool)->Result<V> {
             assets.push(a);
         }
         if android {assets.sort_by_key(|a|a["is_apk"]!=true);}
-        if !assets.is_empty() {out.push(json!({"tag":rel["tag_name"],"published":rel["published_at"],"assets":assets}));}
+        if !assets.is_empty() {out.push(json!({"tag":rel["tag_name"],"published":rel["published_at"],"catalog_source":rel["catalog_source"],"assets":assets}));}
     }
     let mut games=GAMES.lock();
     games.retain(|_,x|text(x,"source")!=source); games.extend(cache);
@@ -311,10 +298,11 @@ fn progress(id: &str, patch: V) {
 }
 fn spawn(key: String, work: impl FnOnce(&str)->Result<V> + Send + 'static) -> Result<V> {
     let task=Uuid::new_v4().simple().to_string();
+    let limit=network::config()?["limit"].as_u64().unwrap_or(4) as usize;
     {
         let mut tasks=TASKS.lock();
         ensure!(!tasks.values().any(|t| running(t) && text(t,"job")==key),"该任务已经在进行中");
-        ensure!(tasks.values().filter(|t| running(t)).count()<4,"已有四个任务，请稍后重试");
+        ensure!(tasks.values().filter(|t| running(t)).count()<limit,"已达到并发上限（{limit}），请稍后重试");
         if tasks.len()>=256 {
             if let Some(old)=tasks.iter().filter(|(_,v)|!running(v)).min_by_key(|(_,v)|v["created"].as_i64().unwrap_or_default()).map(|(id,_)|id.clone()) {tasks.remove(&old);}
         }
@@ -334,39 +322,11 @@ fn spawn(key: String, work: impl FnOnce(&str)->Result<V> + Send + 'static) -> Re
     Ok(json!({"task":task}))
 }
 
-fn download(id: &str, a: &V, repo: &str, is_mod: bool, dst: &Path) -> Result<()> {
+fn scoped_download(scope:&str,id: &str, a: &V, repo: &str, is_mod: bool, dst: &Path) -> Result<()> {
+    policy::authorize(scope,a)?;
     ensure!(valid_asset(a,repo,is_mod),"未核准的下载附件");
-    let size=a["size"].as_u64().context("无效的附件大小")?;
-    progress(id,json!({"status":"connecting","total":size,"name":a["file"]}));
-    let mut resp=client()?.get(text(a,"url")).send()?.error_for_status()?;
-    #[cfg(test)]
-    eprintln!("asset host={:?}, transport peer={:?}",resp.url().host_str(),resp.remote_addr());
-    ensure!(resp.status().as_u16()==200 && resp.content_length().map_or(true,|n|n==size),"服务器返回的附件大小或状态不符");
-    let start=Instant::now();
-    let mut file=File::create_new(dst)?;
-    let mut digest=Sha256::new();
-    let mut buf=vec![0u8;256<<10];
-    let mut done=0u64;
-    let mut last=Instant::now();
-    progress(id,json!({"status":"downloading"}));
-    loop {
-        let n=resp.read(&mut buf)?;
-        if n==0 {break;}
-        done+=n as u64;
-        ensure!(done<=size,"附件超过发行大小，已中止");
-        digest.update(&buf[..n]);
-        file.write_all(&buf[..n])?;
-        if last.elapsed()>=Duration::from_millis(120) || done==size {
-            progress(id,json!({"done":done,"percent":100*done/size,"speed":done as f64/start.elapsed().as_secs_f64().max(0.001)}));
-            last=Instant::now();
-        }
-    }
-    progress(id,json!({"status":"verifying","message":"校验发行附件"}));
-    ensure!(done==size,"下载不完整：{done}/{size}");
-    let expected=text(a,"sha256");
-    ensure!(expected.is_empty() || hex::encode(digest.finalize()).eq_ignore_ascii_case(expected),"SHA-256 校验失败");
-    file.sync_all()?;
-    Ok(())
+    network::transfer(id,a,dst)?;
+    policy::authorize(scope,a)
 }
 
 // zip 2.x may collapse duplicate central-directory names. Check the original
@@ -448,18 +408,19 @@ fn inspect_zip(id: &str, path: &Path, dest: Option<&Path>) -> Result<Option<Path
     }
     Ok(roots.pop())
 }
-fn prepare_chs(id:&str,parts:&[V],tmp:&Path,existing:Option<&V>)->Result<Vec<PathBuf>> {
+fn prepare_chs(scope:&str,id:&str,parts:&[V],tmp:&Path,existing:Option<&V>)->Result<Vec<PathBuf>> {
     ensure!(parts.len()==2,"缺少汉化或图片组件");
     let installed=existing.map(crate::game::files).unwrap_or_default();
     let mut paths=Vec::new();
     for (a,(_,name)) in parts.iter().zip(CHS_PARTS) {
+        policy::authorize(scope,a)?;
         ensure!(valid_asset(a,CHS,true) && a["boot"]==name,"非法汉化组件");
         let hash=text(a,"sha256");
         let mut path=tmp.join(text(a,"file"));
         let cached=installed.iter().find(|(_,p,_)|p.file_name().and_then(|s|s.to_str()).is_some_and(|s|s.starts_with(&hash[..16])) && fs::metadata(p).is_ok_and(|m|Some(m.len())==a["size"].as_u64()) && fs::read(p).is_ok_and(|bytes|hex::encode(Sha256::digest(bytes))==hash));
         if let Some((_,p,_))=cached {path=p.clone();} else {
             progress(id,json!({"done":0,"percent":0,"message":format!("下载 {name}")}));
-            download(id,a,CHS,true,&path).with_context(||format!("下载 {name} 失败"))?;
+            scoped_download(scope,id,a,CHS,true,&path).with_context(||format!("下载 {name} 失败"))?;
         }
         inspect_zip(id,&path,None)?;
         ensure!(crate::game::boot(File::open(&path)?)?["name"]==name,"{name} 元数据不符");
@@ -490,7 +451,7 @@ fn repair_chs(b:&V)->Result<V> {
             Ok(p)=>p, Err(_)=>{let rels=releases(CHS)?;companions(tag,game,rows(&rels).iter().find(|r|r["tag_name"]==tag))?}
         };
         let tmp=tempfile::tempdir_in(crate::data())?;
-        let paths=prepare_chs(id,&parts,tmp.path(),Some(&v))?;
+        let paths=prepare_chs("repair",id,&parts,tmp.path(),Some(&v))?;
         let current=crate::version(&vid)?;
         ensure!(current["path"]==v["path"],"游戏路径已变化");
         apply_chs(&current,&parts,&paths)?;
@@ -510,7 +471,7 @@ fn install_game(id: &str, zip: &Path, name: &str, source: &str, tag: &str, varia
         _=>inspect_zip(id,zip,Some(&root))?.context("未找到游戏根目录")?,
     };
     let tmp=tempfile::tempdir_in(crate::data())?;
-    let paths=if source=="chs" {prepare_chs(id,parts,tmp.path(),None)?} else {vec![]};
+    let paths=if source=="chs" {prepare_chs("games",id,parts,tmp.path(),None)?} else {vec![]};
     progress(id,json!({"status":"registering","message":"登记版本"}));
     let entry=crate::register_prepared(&staging.path().join(wrapper),name,source,tag,variant,|v|{
         if source=="chs" {apply_chs(v,parts,&paths)?;} Ok(())
@@ -523,11 +484,13 @@ fn start_game(b: &V) -> Result<V> {
     let token=text(b,"token");
     if !token.is_empty() {
         let asset=GAMES.lock().get(token).cloned().context("无效的游戏发行令牌，请刷新目录")?;
+        policy::authorize("games",&asset)?;
+        for part in rows(&asset["parts"]) {policy::authorize("games",part)?;}
         return spawn(format!("game:{token}"),move |id| {
             let tmp=tempfile::tempdir_in(crate::data())?;
             let path=tmp.path().join(if asset["is_apk"]==true {"game.apk"} else {"game.zip"});
             let source=text(&asset,"source");
-            download(id,&asset,game_repo(source)?,false,&path)?;
+            scoped_download("games",id,&asset,game_repo(source)?,false,&path)?;
             let name=Path::new(text(&asset,"file")).file_stem().and_then(|s|s.to_str()).context("无效的发行文件名")?;
             install_game(id,&path,name,source,text(&asset,"tag"),text(&asset,"variant"),rows(&asset["parts"]))
         });
@@ -557,10 +520,11 @@ fn start_mod(b: &V) -> Result<V> {
     ensure!(valid_hash(token),"无效的模组令牌");
     let list=market(text(&v,"game_version"),Vec::new());
     let asset=rows(&list["items"]).iter().find(|a|text(a,"token")==token).cloned().context("模组与目标游戏版本不符或目录已更新")?;
+    policy::authorize("mods",&asset)?;
     spawn(format!("mod:{vid}:{token}"),move |id| {
         let tmp=tempfile::tempdir_in(crate::data())?;
         let path=tmp.path().join(text(&asset,"file"));
-        download(id,&asset,text(&asset,"repo"),true,&path)?;
+        scoped_download("mods",id,&asset,text(&asset,"repo"),true,&path)?;
         inspect_zip(id,&path,None)?;
         let boot=crate::game::boot(File::open(&path)?)?;
         let label=text(&boot,"name");
@@ -575,6 +539,9 @@ fn start_mod(b: &V) -> Result<V> {
 pub fn handle(op: &str,b: &V) -> Result<V> {
     ensure!(b.get("url").is_none(),"只接受已登记的发行令牌");
     match op {
+        "policyCheck"=>policy::check(),
+        "network_test"=>bail!("此版本暂停外部测速"),
+        "network_get"|"network_set"=>network::handle(op,b),
         "market"=>{
             let vid=text(b,"id");
             let (v,files)=if vid.is_empty() {(V::Null,Vec::new())} else {
@@ -582,22 +549,38 @@ pub fn handle(op: &str,b: &V) -> Result<V> {
                 let files=crate::game::files(&v);
                 (v,files)
             };
-            let warnings=if b["refresh"]==true {refresh()?} else {vec![]};
+            if !policy::enabled("mods") {return Ok(json!({"items":[],"missing":[],"wikiCount":0,"warnings":[],"revision":0}));}
+            let warnings=refresh()?;
             let mut result=market(text(&v,"game_version"),files);
             result["warnings"]=json!(warnings);
             if let Some(items)=result["items"].as_array_mut() {
-                for a in items {if let Some(fields)=a.as_object_mut(){fields.remove("url");}}
+                items.retain(|a|policy::permits("mods",a));
+                for a in items {if let Some(fields)=a.as_object_mut(){fields.remove("url");fields.remove("link");}}
             }
             Ok(result)
         }
-        "catalog"=>catalog(text(b,"source")),
-        "repairChs"=>repair_chs(b),
-        "install"=>start_game(b),
+        "catalog"=>{
+            ensure!(policy::enabled("games") || policy::enabled("apk"),"在线发行目录暂停");
+            let mut listing=catalog(text(b,"source"))?;
+            if let Some(groups)=listing.as_array_mut(){
+                let cache=GAMES.lock();
+                for group in groups.iter_mut(){if let Some(assets)=group["assets"].as_array_mut(){
+                    assets.retain(|a|cache.get(text(a,"token")).is_some_and(|item|{
+                        (policy::permits("games",item) && rows(&item["parts"]).iter().all(|part|policy::permits("games",part))) || (item["is_apk"]==true && policy::permits("apk",item))
+                    }));
+                    for a in assets{if let Some(m)=a.as_object_mut(){m.remove("url");}}
+                }}
+                groups.retain(|g|!rows(&g["assets"]).is_empty());
+            }
+            Ok(listing)
+        },
+        "repairChs"=>{policy::require("repair")?;repair_chs(b)},
+        "install"=>{if !text(b,"token").is_empty(){policy::require("games")?;}start_game(b)},
         #[cfg(target_os="android")]
-        "downloadApk"=>apk::start_download(b),
+        "downloadApk"=>{policy::require("apk")?;apk::start_download(b)},
         #[cfg(target_os="android")]
-        "openInstaller"=>apk::installer(b),
-        "downloadMod"=>start_mod(b),
+        "openInstaller"=>{policy::require("apk")?;apk::installer(b)},
+        "downloadMod"=>{policy::require("mods")?;start_mod(b)},
         "task"=>TASKS.lock().get(text(b,"task")).cloned().context("任务不存在或已过期"),
         _=>bail!("不支持的市场操作"),
     }
@@ -654,7 +637,7 @@ mod tests {
             assert_eq!(hex::encode(Sha256::digest(&bytes)),text(asset,"sha256"));
             eprintln!("served {}: {} bytes",asset["boot"],bytes.len());
         }
-        let cache=prepare_chs("reuse",&parts,temp.path(),Some(&v))?;
+        let cache=prepare_chs("repair","reuse",&parts,temp.path(),Some(&v))?;
         apply_chs(&v,&parts,&cache)?;
         assert_eq!(manifest()?,list);assert_eq!(crate::game::files(&v).len(),2);
         let fresh=temp.path().join("fresh");fs::create_dir(&fresh)?;fs::copy(root.join(HTML),fresh.join(HTML))?;
@@ -679,7 +662,7 @@ mod tests {
             "sha256":"2d4636840220cd4ca8cd4c7a1104fb5483f207a44383b9d56cc77a6d2b033917"});
         let temp=tempfile::tempdir()?;
         let dst=temp.path().join(name);
-        download("transport-test",&a,CHS,false,&dst)?;
+        scoped_download("games","transport-test",&a,CHS,false,&dst)?;
         let bytes=fs::read(dst)?;
         assert_eq!(hex::encode(Sha256::digest(&bytes)),text(&a,"sha256"));
         eprintln!("verified {} bytes, SHA-256 {}",bytes.len(),text(&a,"sha256"));

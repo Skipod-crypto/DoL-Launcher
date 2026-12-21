@@ -1,0 +1,41 @@
+{
+  "DoL-Lyra/Lyra": [
+    {
+      "tag_name": "test-only",
+      "assets": [
+        {
+          "name": "fixture.zip",
+          "size": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/test-only/fixture.zip"
+        }
+      ]
+    }
+  ],
+  "Lyoko-Jeremie/DoLModLoaderBuild": [
+    {
+      "tag_name": "test-only",
+      "assets": [
+        {
+          "name": "fixture.zip",
+          "size": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/test-only/fixture.zip"
+        }
+      ]
+    }
+  ],
+  "Eltirosto/Degrees-of-Lewdity-Chinese-Localization": [
+    {
+      "tag_name": "test-only",
+      "assets": [
+        {
+          "name": "fixture.zip",
+          "size": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/test-only/fixture.zip"
+        }
+      ]
+    }
+  ]
+}

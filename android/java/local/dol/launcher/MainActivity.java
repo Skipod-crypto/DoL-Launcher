@@ -70,7 +70,12 @@ public final class MainActivity extends Activity {
                 root.removeView(status);
                 manager = webView();
                 manager.setWebViewClient(new AssetClient());
-                manager.setWebChromeClient(new WebChromeClient());
+                manager.setWebChromeClient(new WebChromeClient(){
+                    @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params){
+                        if(v!=manager || !trusted() || game!=null || pending!=null || params.getMode()!=FileChooserParams.MODE_OPEN)return false;
+                        Pending p=new Pending(15,-1);p.upload=cb;startDocument(p,"png");return true;
+                    }
+                });
                 manager.addJavascriptInterface(new LauncherBridge(), "AndroidLauncher");
                 root.addView(manager);
                 manager.loadUrl(INDEX);
@@ -263,6 +268,15 @@ public final class MainActivity extends Activity {
                     !op.equals("mods") && !op.equals("backups")) throw new IOException("请先关闭游戏");
             switch (op) {
                 case "scan": case "register": throw new IOException("不支持扫描或注册目录");
+                case "network_test": throw new IOException("外部测速已暂停");
+                case "policyCheck":
+                    // A full probe must not block the serial task/installer queue.
+                    if (!probing.compareAndSet(false, true)) throw new IOException("正在检查更新");
+                    new Thread(() -> {
+                        try { nativeRequest(id, op, "{}"); }
+                        finally { probing.set(false); }
+                    }, "dol-policy-check").start();
+                    return;
                 case "pick":
                     String kind = body.getString("kind");
                     if (!kind.equals("zip") && !kind.equals("save") && !kind.equals("game"))
@@ -274,19 +288,13 @@ public final class MainActivity extends Activity {
                             !body.getString("task").matches("[0-9a-f]{32}")) throw new IOException("无效的 APK 下载任务");
                     CORE.execute(() -> nativeRequest(id, op, body.toString()));
                     return;
-                case "openLink":
-                    String link = body.getString("url");
-                    URI uri = URI.create(link);
-                    if (!"https".equals(uri.getScheme()) || !("github.com".equals(uri.getRawAuthority()) ||
-                            "degreesoflewditycn.miraheze.org".equals(uri.getRawAuthority())))
-                        throw new IOException("只允许 GitHub 或中文 Wiki 的 HTTPS 链接");
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE));
-                    done(id, null);
-                    return;
+                case "openLink": throw new IOException("外部跳转已暂停");
                 default: CORE.execute(() -> nativeRequest(id, op, body.toString()));
             }
         } catch (Exception e) { fail(id, message(e)); }
     }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean probing = new java.util.concurrent.atomic.AtomicBoolean();
 
     private void nativeRequest(long id, String op, String body) {
         try {
@@ -343,7 +351,7 @@ public final class MainActivity extends Activity {
         pending = p;
         boolean output = p.code == EXPORT || p.code == GAME_SAVE;
         Intent intent = new Intent(output ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE).setType(output ? "application/octet-stream" : "*/*");
+                .addCategory(Intent.CATEGORY_OPENABLE).setType(kind.equals("png")?"image/png":output ? "application/octet-stream" : "*/*");
         if (output) intent.putExtra(Intent.EXTRA_TITLE, "DoL.save");
         try { startActivityForResult(intent, p.code); }
         catch (RuntimeException e) { finishDocument(p, null, null, "无法打开系统文件选择器"); }
@@ -384,7 +392,7 @@ public final class MainActivity extends Activity {
             }
             return null;
         }
-        long limit = p.kind.equals("save") ? MAX_SAVE : MAX_ZIP;
+        long limit = p.kind.equals("png") ? (4L<<20) : p.kind.equals("save") ? MAX_SAVE : MAX_ZIP;
         String name;
         try (Cursor c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME,
                 OpenableColumns.SIZE}, null, null, null)) {
@@ -397,7 +405,7 @@ public final class MainActivity extends Activity {
         if (p.kind.equals("game")) {
             if (!lower.endsWith(".zip") && !lower.endsWith(".apk")) throw new IOException("请选择 .apk 或 .zip 文件");
         } else if (!lower.endsWith("." + p.kind)) throw new IOException("请选择 ." + p.kind + " 文件");
-        if (p.code == GAME_PICK) return null;
+        if (p.code == GAME_PICK || p.code == 15) return null;
         name = name.replaceAll("[\\p{Cc}\\p{Cf}/\\\\:*?\"<>|]", "_").replaceFirst("^[. ]+", "_");
         if (name.getBytes("UTF-8").length > 240) throw new IOException("文件名过长");
         File parent = new File(getFilesDir().getCanonicalFile(), "imports");

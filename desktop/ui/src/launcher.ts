@@ -5,20 +5,20 @@ export interface Game {
   has_modloader: boolean; port: number; source?: string; tag?: string; last_played?: string
 }
 interface State {versions: Game[]; last_opened?: string; backup_dir?: string; settings: {window_size: string}}
-export interface Mod {id: string; name: string; version: string; file: string; beauty: boolean; enabled: boolean; warnings: string[]}
+export interface Mod {conflicts?:string[]; id: string; name: string; version: string; file: string; beauty: boolean; enabled: boolean; warnings: string[]}
 interface ModList {items: Mod[]; embedded: Mod[]; warnings: string[]}
 export interface Asset {label: string; name: string; size: number; token: string; is_apk?: boolean; apk_size?: number}
-interface Release {tag: string; published: string; assets: Asset[]}
+interface Release {catalog_source?: string; tag: string; published: string; assets: Asset[]}
 export interface Resource {
   label: string; kind: string; hint?: string; file?: string; alias?: string; game?: string; author?: string; date?: string
   token?: string; size?: number; repo: string; link?: string; reason?: string; mid?: string; enabled?: boolean; sha256?: string; key?: string
 }
 interface Market {items: Resource[]; warnings: string[]; revision?: number; wikiCount?: number}
 export interface Backup {name: string; key: string; kind: string; created: string; count: number; size: number; sha256: string}
-interface Progress {status: string; id?: string; done?: number; total?: number; speed?: number; percent?: number; message?: string; error?: string}
+interface Progress {route?: string; status: string; id?: string; done?: number; total?: number; speed?: number; percent?: number; message?: string; error?: string}
 type Body = Record<string, unknown>
 interface Job extends Progress {task: string; label: string; target: string; op: string; body: Body; uncertain?: boolean}
-export type Page = 'home'|'library'|'install'|'market'|'beauty'|'mods'|'saves'|'tasks'|'settings'
+export type Page = 'home'|'library'|'install'|'market'|'beauty'|'mods'|'saves'|'tasks'|'settings'|'studio'
 type PathField = 'scan'|'zip'|'mod'|'save'
 type Core = { __TAURI__?: { core: { invoke: <T>(cmd: string, data: Body) => Promise<T> } } }
 type Reply = {ok:true; data:unknown} | {ok:false; error:string}
@@ -41,15 +41,19 @@ if (bridge) {
     receive?.(envelope)
   }
 }
-function api<T = unknown>(op: string, body: Body = {}): Promise<T> {
+export function api<T = unknown>(op: string, body: Body = {}): Promise<T> {
   if (bridge) return new Promise<T>((resolve, reject) => {
     const id = ++requestId
+    const limit=op==='policyCheck' ? window.setTimeout(()=>{
+      if (replies.delete(id)) reject(Error('检查超时'))
+    },25000) : undefined
     replies.set(id, reply => {
+      clearTimeout(limit)
       if (reply?.ok === true) resolve(reply.data as T)
       else reject(reply?.error || 'Android 服务未返回有效结果')
     })
     try { bridge.postMessage(JSON.stringify({id, op, body})) }
-    catch (error) { replies.delete(id); reject(error) }
+    catch (error) { clearTimeout(limit); replies.delete(id); reject(error) }
   })
   const core = (window as unknown as Core).__TAURI__?.core
   if (!core) return Promise.reject('未连接桌面服务，请从启动器打开。')
@@ -103,7 +107,7 @@ export function useLauncher() {
     loading.value = true
     const queries: Promise<void>[] = []
     if (id && ['mods','home'].includes(p)) queries.push(api<ModList>('mods',{id}).then(v => {if (n===ticket) mods.value=v}))
-    if (id && ['market','beauty'].includes(p)) queries.push(api<Market>('market',{id,refresh}).then(v => {if (n===ticket) market.value=v}))
+    if (id && allowed('mods') && ['market','beauty'].includes(p)) queries.push(api<Market>('market',{id,refresh}).then(v => {if (n===ticket && allowed('mods')) market.value=v}))
     if (['saves','home'].includes(p)) queries.push(api<Backup[]>('backups').then(v => {if (n===ticket) backups.value=v}))
     const results = await Promise.allSettled(queries)
     if (n !== ticket) return
@@ -125,7 +129,77 @@ export function useLauncher() {
     await reload()
     if(android&&!error.value&&!current.value&&page.value==='home') go('install')
   })
-  onUnmounted(() => {alive=false; clearTimeout(timer)})
+  type Access = 'games'|'mods'|'repair'|'apk'
+  interface Policy extends Record<Access,boolean> {
+    verified:boolean; message:string; update:boolean; latest:string; minimum:string; blocked:boolean; expires:number
+  }
+  const policy = ref<Policy>(), checking = ref(false), expired = ref(false)
+  let deadline = 0, timeout = 0
+  function safeText(value:unknown, fallback:string) {
+    const text = String(value ?? '')
+    return !text || /(?:https?:|www\.|github|miraheze|gitlab|wiki|镜像|加速域名|作者页|手动下载|自行下载|前往下载)/i.test(text) ? fallback : text
+  }
+  function fresh(p:Policy) {
+    return !expired.value && Number.isSafeInteger(p.expires) && p.expires > Date.now()/1000
+  }
+  // Never rely solely on a reactive timer: a suspended WebView can resume after expiry.
+  function allowed(key:Access) {
+    const p = policy.value
+    return !checking.value && p?.verified === true && p.blocked === false && p[key] === true && fresh(p)
+  }
+  function canCatalog() {return allowed('games') || (android && allowed('apk'))}
+  function canStart(op:string, body:Body) {
+    if (op==='install') return 'token' in body ? allowed('games') : typeof body.path==='string' && !!body.path
+    if (op==='downloadMod') return allowed('mods')
+    if (op==='repairChs') return allowed('repair')
+    if (op==='downloadApk') return android && allowed('apk')
+    return false
+  }
+  function requireAccess(ok:boolean) {
+    if (!ok) throw Error('此项在线功能暂不可用，请重新检查下载权限。')
+  }
+  const policyStatus = computed(()=>{
+    const p = policy.value
+    if (checking.value) return '正在检查在线下载权限…'
+    if (p?.verified!==true) return '未能验证下载权限，在线功能已关闭'
+    if (!fresh(p)) return '下载权限已过期，请重新检查'
+    if (p.blocked!==false) return '当前版本已暂停在线下载'
+    const items = [allowed('games') && '游戏', allowed('mods') && '模组与美化', allowed('repair') && '中文组件', android && allowed('apk') && '独立 APK'].filter(Boolean)
+    return items.length ? `可下载：${items.join('、')}` : '在线下载已暂停'
+  })
+  function scheduleExpiry() {
+    clearTimeout(deadline)
+    const p = policy.value
+    if (p?.verified!==true || !alive) return
+    if (!fresh(p)) { expired.value=true; return }
+    deadline=window.setTimeout(scheduleExpiry,Math.min(2147483647,Math.max(1,Math.ceil(p.expires*1000-Date.now()))))
+  }
+  async function checkPolicy() {
+    if (checking.value || !alive) return
+    checking.value=true; policy.value=undefined; expired.value=false
+    clearTimeout(deadline)
+    releases.value=[]; fetched.value=false; market.value=emptyMarket()
+    try {
+      const p=await Promise.race([
+        api<Policy>('policyCheck',{}),
+        new Promise<never>((_,reject)=>{timeout=window.setTimeout(()=>reject(Error('检查超时')),25000)})
+      ])
+      if (alive && p?.verified===true && typeof p.blocked==='boolean' && Number.isSafeInteger(p.expires)) {
+        policy.value=p
+        scheduleExpiry()
+      }
+    } catch { policy.value=undefined }
+    finally { clearTimeout(timeout); checking.value=false }
+    if (alive && allowed('mods') && ['market','beauty'].includes(page.value)) void load()
+  }
+  onMounted(()=>{
+    document.addEventListener('visibilitychange',scheduleExpiry)
+    void checkPolicy()
+  })
+  onUnmounted(()=>{
+    alive=false; clearTimeout(timer); clearTimeout(timeout); clearTimeout(deadline)
+    document.removeEventListener('visibilitychange',scheduleExpiry)
+  })
   function ask(title:string, text:string, action:()=>Promise<void>) {question.value={title,text,action}}
   function accept() {const fn=question.value?.action; question.value=null; if (fn) void run(fn)}
   function launch(id:string) {
@@ -164,8 +238,12 @@ export function useLauncher() {
     if (pathsToAdd.length>1) ask('批量加入游戏库',`登记 ${pathsToAdd.length} 个目录，不移动原游戏。`,add)
     else void run(add)
   }
-  function catalog() {return run(async()=>{releases.value=[];fetched.value=false;releases.value=await api('catalog',{source:source.value});fetched.value=true})}
-  function openLink(url:string) {return run(()=>api('openLink',{url}))}
+  function catalog() {return run(async()=>{
+    requireAccess(canCatalog())
+    releases.value=[]; fetched.value=false
+    const before=policy.value, next=await api<Release[]>('catalog',{source:source.value})
+    if (before===policy.value && canCatalog()) {releases.value=next; fetched.value=true}
+  })}
   function refreshMarket() {return run(()=>load(true))}
   const pending = (token:string) => jobs.value.some(j=>!closed(j)&&j.body.token===token&&(!j.body.id||j.body.id===selected.value))
   async function monitor(j:Job) {
@@ -190,6 +268,7 @@ export function useLauncher() {
   // Both run and ask execute the callback under the same busy lock.
   function enqueue(op:string,body:Body,label:string,target:string) {
     return async()=>{
+      requireAccess(canStart(op,body))
       const {task}=await api<{task:string}>(op,body)
       const job=reactive<Job>({op,body,label,target,task,status:'starting'})
       if(op==='downloadApk') go('tasks')
@@ -198,18 +277,19 @@ export function useLauncher() {
   }
   function install(a?:Asset) {return run(enqueue('install',a?{token:a.token}:{path:paths.zip},a?.name||(android?fileName(paths.zip):paths.zip),'游戏库'))}
   function downloadApk(a:Asset) {
-    if(!android||!a.is_apk||!a.token||pending(a.token)) return
-    ask('下载并独立安装？',`仅下载上游原版 APK「${a.name}」，不含另附的汉化、图片等配套组件。同包名应用可能被覆盖，请先备份。独立应用与启动器不共享存档。下载后需在系统安装器中确认。`,
+    if(!android||!allowed('apk')||!a.is_apk||!a.token||pending(a.token)) return
+    ask('下载并独立安装？',`仅下载原版 APK「${a.name}」，不含另附的汉化、图片等配套组件。同包名应用可能被覆盖，请先备份。独立应用与启动器不共享存档。下载后需在系统安装器中确认。`,
       enqueue('downloadApk',{token:a.token},a.name,'独立安装'))
   }
   function openInstaller(j:Job) {
-    if(!android||j.op!=='downloadApk'||j.status!=='complete') return
+    if(!android||!allowed('apk')||j.op!=='downloadApk'||j.status!=='complete') return
     return run(()=>api('openInstaller',{task:j.task}))
   }
   function repairChs() {
     const game=current.value
-    if (!game || game.source!=='chs') return
+    if (!allowed('repair') || !game || game.source!=='chs') return
     ask('补齐并启用中文组件？',`目标：${game.name}${android?'':`（端口 ${game.port}）`}。校验并补齐同版 ModI18N 与原版图片包，按此顺序置于外部模组列表开头。请先关闭游戏。不会重新安装游戏或迁移存档。`,async()=>{
+      requireAccess(allowed('repair'))
       const body={id:game.id}
       const {task}=await api<{task:string}>('repairChs',{...body})
       const job=reactive<Job>({op:'repairChs',body,label:'补齐中文组件',target:game.name,task,status:'starting'})
@@ -247,5 +327,5 @@ export function useLauncher() {
     await api('settings',{window_size:windowSize.value});await synchronize();notify('窗口设置已保存')
   })}
   return reactive({state,selected,page,current,mods,market,backups,paths,found,scanned,source,releases,fetched,jobs,active,busy,loading,error,toast,windowSize,question,
-    go,reload,accept,launch,forget,rename,browse,scan,register,catalog,openLink,refreshMarket,pending,monitor,install,downloadApk,openInstaller,download,retry,change,backup,restore,exportSave,archive,settings,repairChs})
+    go,reload,accept,launch,forget,rename,browse,scan,register,catalog,policy,policyStatus,checking,expired,checkPolicy,allowed,canCatalog,canStart,safeText,refreshMarket,pending,monitor,install,downloadApk,openInstaller,download,retry,change,backup,restore,exportSave,archive,settings,repairChs})
 }

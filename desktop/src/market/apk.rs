@@ -73,7 +73,7 @@ pub(super) fn start_download(body: &V) -> Result<V> {
         ensure!(folder.canonicalize()? == folder, "安装包目录异常");
         let staging = tempfile::tempdir_in(&folder)?;
         let tmp = staging.path().join("package.apk");
-        download(task,&asset,repo,false,&tmp)?;
+        scoped_download("apk",task,&asset,repo,false,&tmp)?;
         let dst = folder.join(format!("{task}.apk"));
         ensure!(!dst.try_exists()?, "安装包编号冲突");
         fs::rename(tmp,dst)?;
@@ -87,6 +87,7 @@ pub(super) fn installer(body: &V) -> Result<V> {
     ensure!(task.len()==32 && task.bytes().all(|b| b.is_ascii_hexdigit()), "无效的安装任务");
     let result = TASKS.lock().get(task).cloned().context("下载记录已失效，请重新下载")?;
     ensure!(result["status"]=="complete" && result["apk"]==true && valid_hash(text(&result,"sha256")), "APK 尚未校验完成");
+    ensure!(GAMES.lock().values().any(|a|a["is_apk"]==true && a["sha256"]==result["sha256"] && policy::permits("apk",a)),"安装授权已过期，请重新获取目录");
     let path = crate::data().join("apk-downloads").join(format!("{task}.apk"));
     ensure!(path.canonicalize()?==path && path.is_file(), "安装包路径异常");
     let mut file=File::open(&path)?;

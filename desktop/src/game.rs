@@ -1,4 +1,6 @@
 //! Isolated DoL origins. The external WebViews never need native commands.
+pub(crate) mod studio;
+mod conflicts;
 use anyhow::{anyhow, bail, ensure, Context, Result};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use parking_lot::Mutex;
@@ -124,7 +126,7 @@ fn info(b:&V,file:&str)->V {
     let name=b["name"].as_str().unwrap_or(file);
     let aliases:Vec<_>=b["alias"].as_array().into_iter().flatten()
         .filter_map(V::as_str).filter(|s|!s.trim().is_empty()).collect();
-    json!({"name":name,"alias":aliases,"version":b["version"].as_str().unwrap_or("?"),"beauty":VIS.is_match(&format!("{} {} {}",name,file,b["nickName"]))})
+    json!({"_boot":{"imgFileList":b["imgFileList"],"conflicts":b["conflicts"],"conflictInfo":b["conflictInfo"],"dependenceInfo":b["dependenceInfo"]},"name":name,"alias":aliases,"version":b["version"].as_str().unwrap_or("?"),"beauty":VIS.is_match(&format!("{} {} {}",name,file,b["nickName"]))})
 }
 
 // ModLoader resolves dependencies through nameRefWithAlias, not display nickNames.
@@ -191,7 +193,7 @@ fn inspect(v:&V)->Result<V>{
     let packages={let _g=MODS.lock(); list(v,&state(v)?)?};
     let mut warnings=vec![];
     if v["has_modloader"]!=true {warnings.push("未检测到 ModLoader，外部模组可能不会生效。".to_string())}
-    let built=embedded(v).unwrap_or_else(|e|{warnings.push(format!("内嵌包读取失败：{e}"));vec![]});
+    let mut built=embedded(v).unwrap_or_else(|e|{warnings.push(format!("内嵌包读取失败：{e}"));vec![]});
     let mut active=Providers::default();
     for item in &built {active.add(item);}
     let mut items=vec![];
@@ -199,10 +201,10 @@ fn inspect(v:&V)->Result<V>{
         let file=path.file_name().unwrap_or_default().to_string_lossy();
         let b=File::open(&path).ok().and_then(|f|boot(f).ok()).unwrap_or(V::Null);
         let mut item=info(&b,&file);let mut notes:Vec<String>=vec![];
-        let name=item["name"].as_str().unwrap_or_default();
         if b.is_null(){notes.push("缺少有效的根目录 boot.json，不能启用".into())}
-        if active.versions.contains_key(name){notes.push("与内嵌或已启用模组同名，可能覆盖".into())}
+        if !enabled{item.as_object_mut().unwrap().remove("_boot");}
         for dep in b["dependenceInfo"].as_array().into_iter().flatten(){
+            if conflicts::is_exclusion(dep){continue;}
             let Some(n)=dep["modName"].as_str() else {continue};
             if matches!(n,"ModLoader"|"Game"|"SugarCube"){continue}
             let need=dep["version"].as_str().unwrap_or("*");
@@ -223,6 +225,7 @@ fn inspect(v:&V)->Result<V>{
             if let Some(notes)=item["warnings"].as_array_mut(){notes.push(json!(note));}
         }
     }
+    conflicts::annotate(&mut items,&mut built);
     Ok(json!({"items":items,"embedded":built,"warnings":warnings}))
 }
 pub fn install(v:&V,path:&Path)->Result<String>{
@@ -348,9 +351,11 @@ fn serve(v:&V,host:&str,req:Request){
     if matches!(rel.as_str(), "cordova.js" | "custom_cordova_additions.js") {
         return reply(req,Response::from_string("/* browser mode */"),"text/javascript");
     }
+    if rel.starts_with("img/"){if let Some(png)=studio::overlay(v,&rel){return reply(req,Response::from_data(png),"image/png")}}
+    if rel=="mods/studio.zip"{return match studio::package(v){Some(data)=>reply(req,Response::from_data(data),"application/zip"),None=>reject(req)}}
     let path=if rel=="modList.json" || rel.starts_with("mods/"){
         let active=files(v).into_iter().filter(|x|x.2).map(|(k,p,_)|(format!("mods/{k}.zip"),p));
-        if rel=="modList.json"{let names:Vec<_>=active.map(|x|x.0).collect();return reply(req,Response::from_string(json!(names).to_string()),"application/json")}
+        if rel=="modList.json"{let mut names:Vec<_>=active.map(|x|x.0).collect();if studio::active(v){names.push("mods/studio.zip".to_string());}return reply(req,Response::from_string(json!(names).to_string()),"application/json")}
         active.filter(|(k,_)|*k==rel).map(|x|x.1).next()
     }else{
         let root=Path::new(v["path"].as_str().unwrap_or(""));

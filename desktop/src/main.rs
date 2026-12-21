@@ -168,9 +168,7 @@ fn dispatch(app:&AppHandle,op:&str,b:&Value)->Result<Value>{
             "folder"=>dialog.pick_folder(),"zip"=>dialog.add_filter("ZIP",&["zip"]).pick_file(),"save"=>dialog.add_filter("SAVE",&["save"]).pick_file(),_=>bail!("未知文件类型")};
             Ok(json!({"path":path.unwrap_or_default()}))},
         #[cfg(not(target_os="android"))]
-        "openLink"=>{let url=url::Url::parse(field(b,"url")?)?;
-            ensure!(url.scheme()=="https"&&matches!(url.host_str(),Some("github.com"|"degreesoflewditycn.miraheze.org"))&&url.username().is_empty()&&url.password().is_none()&&url.port().is_none(),"只允许作者仓库或中文 Wiki 链接");
-            open::that_detached(url.as_str())?;Ok(Value::Null)},
+        "openLink"=>bail!("此版本不提供外部资源跳转"),
         "rename"|"forget"|"launch"=>{
             let id=field(b,"id")?;
             let mut result=Value::Null;
@@ -191,7 +189,9 @@ fn dispatch(app:&AppHandle,op:&str,b:&Value)->Result<Value>{
         },
         #[cfg(target_os="android")]
         "downloadApk"|"openInstaller"=>market::handle(op,b),
+        "policyCheck"|"network_get"|"network_set"|"network_test"|
         "market"|"catalog"|"downloadMod"|"task"|"install"|"repairChs"=>market::handle(op,b),
+        "studioList"|"studioRead"|"studioSave"|"studioRestore"=>game::studio::handle(op,b),
         "mods"|"mod"|"backups"|"backup"|"restore"|"importSave"|"exportSave"=>game::handle(app,op,b),
         _=>bail!("未知操作")
     }
@@ -236,6 +236,13 @@ mod tests {
         let t=tempfile::tempdir()?;let root=t.path().canonicalize()?;
         let root=PathBuf::from(root.to_string_lossy().trim_start_matches(r"\\?\"));
         init(root.join("db"))?;
+        let defaults=market::handle("network_get",&json!({}))?;
+        assert_eq!(defaults["mode"],"auto");
+        let saved=market::handle("network_set",&json!({"config":{"mode":"gh-proxy.org","limit":2,"proxy":false,"fallback":false}}))?;
+        assert_eq!(saved["limit"],2);
+        assert!(market::handle("network_set",&json!({"config":{"mode":"custom","custom":"http://127.0.0.1"}})).is_err());
+        assert_eq!(market::handle("network_get",&json!({}))?,saved);
+        market::handle("network_set",&json!({"config":defaults}))?;
         for name in ["A","游戏 B"]{let p=root.join(name);fs::create_dir(&p)?;fs::write(p.join(HTML),"StartConfig.version = '0.5.12.13'; window.modDataValueZipList=[]")?;}
         assert_eq!(scan(&root)?.as_array().unwrap().len(),2);
         let add=|name:&str|register(&root.join(name),name,"external","","");
@@ -255,7 +262,8 @@ mod tests {
         assert_eq!(game::install(&a,&path)?,mid);
         assert_eq!(game::files(&a).len(),1);
         assert!(!game::files(&a)[0].2 && game::files(&b).is_empty());
-        assert_eq!(market::handle("market",&json!({"id":a["id"]}))?["wikiCount"],107);
+        game::studio::smoke(&a,&b)?;
+        assert_eq!(market::handle("market",&json!({"id":a["id"]}))?["items"],json!([]));
         Ok(())
     }
 }
