@@ -5,7 +5,7 @@ use semver::Version;
 static ACTIVE:Mutex<Option<V>>=Mutex::new(None);
 static CHECK:Mutex<()>=Mutex::new(());
 const PLATFORM:&str=if cfg!(target_os="android"){"android"}else{"windows"};
-const FLAGS:[&str;4]=["games","mods","apk","repair"];
+const FLAGS:[&str;5]=["games","beauty","mods","apk","repair"];
 const MAX:u64=1_048_576;
 fn now()->i64{chrono::Utc::now().timestamp()}
 fn available(p:&V,k:&str,t:i64)->bool{
@@ -30,10 +30,11 @@ fn validate(raw:&[u8],key:&[u8],time:i64,prior:&V)->Result<V>{
     let latest=Version::parse(text(&p,"latest"))?;
     let current=Version::parse(env!("CARGO_PKG_VERSION"))?;
     ensure!(min<=latest && p["catalog"].is_object() && FLAGS.iter().all(|k|p["features"][*k].is_boolean()),"无效的版本或开关");
-    let blocked=current<min;
+    ensure!(p["master"].is_boolean() && p["maintenance"].is_boolean() && p["announcement"].as_str().is_some_and(|s|s.chars().count()<=300),"缺少管理策略");
+    let blocked=current<min || p["maintenance"]==true || p["master"]!=true;
     for k in FLAGS {p[k]=json!(!blocked && p["features"][k]==true && (k!="apk" || PLATFORM=="android"));}
     p["verified"]=json!(true); p["blocked"]=json!(blocked); p["update"]=json!(latest>current); p["digest"]=json!(fingerprint);
-    p["message"]=json!(if blocked{"当前版本仅支持本地使用，请更新启动器"}else if latest>current{"有新版启动器，请先备份存档再更新"}else if FLAGS.iter().all(|k|p[*k]!=true){"在线资源暂停，已安装版本和本地导入不受影响"}else{"仅显示签名目录中核准的附件"});
+    p["message"]=json!(if current<min{"请更新启动器，本地功能仍可使用"}else if p["maintenance"]==true{"在线服务维护中"}else if blocked{"管理员已暂停在线下载"}else if latest>current{"有新版启动器，请先备份存档再更新"}else if FLAGS.iter().all(|k|p[*k]!=true){"在线资源暂停，已安装版本和本地导入不受影响"}else{"仅显示签名目录中核准的附件"});
     Ok(p)
 }
 fn fetch()->Result<V>{
@@ -53,11 +54,10 @@ fn fetch()->Result<V>{
 }
 pub(super) fn check()->Result<V>{
     let _guard=CHECK.try_lock().context("正在检查更新")?;
-    *ACTIVE.lock()=None;
-    GAMES.lock().clear();
+
     match fetch(){
-        Ok(mut p)=>{*ACTIVE.lock()=Some(p.clone());p.as_object_mut().unwrap().remove("catalog");Ok(p)},
-        Err(_)=>Ok(json!({"verified":false,"blocked":true,"update":false,"minimum":"","latest":"","expires":0,"games":false,"mods":false,"repair":false,"apk":false,"message":if option_env!("DOL_POLICY_PUBLIC_HEX").is_none(){"本地审核版未配置发布公钥，仅启用本地功能"}else{"更新目录不可用、已过期或未通过验证，仅启用本地功能"}}))
+        Ok(mut p)=>{let mut guard=ACTIVE.lock();let changed=guard.as_ref().is_none_or(|old|old["digest"]!=p["digest"]);*guard=Some(p.clone());drop(guard);if changed{GAMES.lock().clear();}p.as_object_mut().unwrap().remove("catalog");Ok(p)},
+        Err(_)=>{*ACTIVE.lock()=None;GAMES.lock().clear();Ok(json!({"verified":false,"blocked":true,"update":false,"minimum":"","latest":"","expires":0,"games":false,"beauty":false,"mods":false,"repair":false,"apk":false,"message":if option_env!("DOL_POLICY_PUBLIC_HEX").is_none(){"本地审核版未配置发布公钥，仅启用本地功能"}else{"更新目录不可用、已过期或未通过验证，仅启用本地功能"}}))}
     }
 }
 pub(super) fn enabled(k:&str)->bool{ACTIVE.lock().as_ref().is_some_and(|p|available(p,k,now()))}
@@ -86,7 +86,7 @@ pub(super) fn authorize(k:&str,a:&V)->Result<()>{ensure!(permits(k,a),"附件未
         let signer=Ed25519KeyPair::from_pkcs8(pair.as_ref()).unwrap();
         let key=signer.public_key().as_ref();
         let sign=|p:&V|{let s=p.to_string(); json!({"payload":s,"signature":hex::encode(signer.sign(s.as_bytes()))}).to_string().into_bytes()};
-        let mut p=json!({"product":"dol-launcher","schema":1,"serial":2,"platform":PLATFORM,"issued":100,"expires":200,"minimum":"0.0.1","latest":"5.0.0","features":{"games":false,"mods":true,"repair":false,"apk":false},"catalog":{"sample":[{"tag_name":"a","assets":[{"name":"sample.zip","size":12,"browser_download_url":"https://example.org/a","digest":format!("sha256:{}","a".repeat(64)),"scopes":["mods"]}]}]}});
+        let mut p=json!({"product":"dol-launcher","schema":1,"serial":2,"platform":PLATFORM,"issued":100,"expires":200,"minimum":"0.0.1","latest":"5.0.0","master":true,"maintenance":false,"announcement":"","features":{"beauty":false,"games":false,"mods":true,"repair":false,"apk":false},"catalog":{"sample":[{"tag_name":"a","assets":[{"name":"sample.zip","size":12,"browser_download_url":"https://example.org/a","digest":format!("sha256:{}","a".repeat(64)),"scopes":["mods"]}]}]}});
         let old=json!({"serial":1});let good=sign(&p);let checked=validate(&good,key,150,&old).unwrap();
         assert_eq!(checked["update"],true);assert_eq!(checked["blocked"],false);
         let mut a=json!({"tag":"a","file":"sample.zip","url":"https://example.org/a","size":12,"sha256":"a".repeat(64)});
@@ -96,6 +96,7 @@ pub(super) fn authorize(k:&str,a:&V)->Result<()>{ensure!(permits(k,a),"附件未
         for prior in [json!({"serial":3}),json!({"serial":2,"digest":"other"})]{assert!(validate(&good,key,150,&prior).is_err());}
         assert!(validate(&good,&[0;32],150,&old).is_err());
         let bad=String::from_utf8(good).unwrap().replace("sample.zip","sample.bin");assert!(validate(bad.as_bytes(),key,150,&old).is_err());
+        for (field,off) in [("master",false),("maintenance",true)]{let mut x=p.clone();x[field]=json!(off);let locked=validate(&sign(&x),key,150,&old).unwrap();assert!(locked["blocked"]==true && locked["mods"]==false);}
         p["minimum"]=json!("4.0.0");let blocked=validate(&sign(&p),key,150,&old).unwrap();assert_eq!(blocked["blocked"],true);assert_eq!(blocked["mods"],false);
         p["platform"]=json!("wrong");assert!(validate(&sign(&p),key,150,&old).is_err());
     }

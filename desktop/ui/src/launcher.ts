@@ -107,7 +107,7 @@ export function useLauncher() {
     loading.value = true
     const queries: Promise<void>[] = []
     if (id && ['mods','home'].includes(p)) queries.push(api<ModList>('mods',{id}).then(v => {if (n===ticket) mods.value=v}))
-    if (id && allowed('mods') && ['market','beauty'].includes(p)) queries.push(api<Market>('market',{id,refresh}).then(v => {if (n===ticket && allowed('mods')) market.value=v}))
+    if (id && (allowed('mods')||allowed('beauty')) && ['market','beauty'].includes(p)) queries.push(api<Market>('market',{id,refresh}).then(v => {if (n===ticket && (allowed('mods')||allowed('beauty'))) market.value=v}))
     if (['saves','home'].includes(p)) queries.push(api<Backup[]>('backups').then(v => {if (n===ticket) backups.value=v}))
     const results = await Promise.allSettled(queries)
     if (n !== ticket) return
@@ -129,8 +129,9 @@ export function useLauncher() {
     await reload()
     if(android&&!error.value&&!current.value&&page.value==='home') go('install')
   })
-  type Access = 'games'|'mods'|'repair'|'apk'
+  type Access = 'beauty'|'games'|'mods'|'repair'|'apk'
   interface Policy extends Record<Access,boolean> {
+    announcement?:string; maintenance?:boolean; master?:boolean; serial?:number;
     verified:boolean; message:string; update:boolean; latest:string; minimum:string; blocked:boolean; expires:number
   }
   const policy = ref<Policy>(), checking = ref(false), expired = ref(false)
@@ -150,7 +151,7 @@ export function useLauncher() {
   function canCatalog() {return allowed('games') || (android && allowed('apk'))}
   function canStart(op:string, body:Body) {
     if (op==='install') return 'token' in body ? allowed('games') : typeof body.path==='string' && !!body.path
-    if (op==='downloadMod') return allowed('mods')
+    if (op==='downloadMod') return allowed('mods')||allowed('beauty')
     if (op==='repairChs') return allowed('repair')
     if (op==='downloadApk') return android && allowed('apk')
     return false
@@ -163,8 +164,10 @@ export function useLauncher() {
     if (checking.value) return '正在检查在线下载权限…'
     if (p?.verified!==true) return '未能验证下载权限，在线功能已关闭'
     if (!fresh(p)) return '下载权限已过期，请重新检查'
+    if(p.maintenance) return '在线下载维护中'
+    if(p.master===false) return '在线下载已暂停'
     if (p.blocked!==false) return '当前版本已暂停在线下载'
-    const items = [allowed('games') && '游戏', allowed('mods') && '模组与美化', allowed('repair') && '中文组件', android && allowed('apk') && '独立 APK'].filter(Boolean)
+    const items = [allowed('games') && '游戏', allowed('mods') && '模组', allowed('beauty') && '美化', allowed('repair') && '中文组件', android && allowed('apk') && '独立 APK'].filter(Boolean)
     return items.length ? `可下载：${items.join('、')}` : '在线下载已暂停'
   })
   function scheduleExpiry() {
@@ -174,11 +177,13 @@ export function useLauncher() {
     if (!fresh(p)) { expired.value=true; return }
     deadline=window.setTimeout(scheduleExpiry,Math.min(2147483647,Math.max(1,Math.ceil(p.expires*1000-Date.now()))))
   }
+  let periodic=0, lastCheck=0
+  function periodicCheck(){scheduleExpiry(); if(!document.hidden && Date.now()-lastCheck>=295000 && !busy.value)void checkPolicy()}
   async function checkPolicy() {
     if (checking.value || !alive) return
-    checking.value=true; policy.value=undefined; expired.value=false
+    const old=policy.value;lastCheck=Date.now();checking.value=true; policy.value=undefined; expired.value=false
     clearTimeout(deadline)
-    releases.value=[]; fetched.value=false; market.value=emptyMarket()
+
     try {
       const p=await Promise.race([
         api<Policy>('policyCheck',{}),
@@ -189,16 +194,16 @@ export function useLauncher() {
         scheduleExpiry()
       }
     } catch { policy.value=undefined }
-    finally { clearTimeout(timeout); checking.value=false }
-    if (alive && allowed('mods') && ['market','beauty'].includes(page.value)) void load()
+    finally { clearTimeout(timeout); checking.value=false; if(!policy.value || old?.serial!==policy.value.serial){releases.value=[];fetched.value=false;market.value=emptyMarket()} }
+    if (alive && (allowed('mods')||allowed('beauty')) && ['market','beauty'].includes(page.value)) void load()
   }
   onMounted(()=>{
-    document.addEventListener('visibilitychange',scheduleExpiry)
+    periodic=window.setInterval(periodicCheck,300000);document.addEventListener('visibilitychange',periodicCheck)
     void checkPolicy()
   })
   onUnmounted(()=>{
     alive=false; clearTimeout(timer); clearTimeout(timeout); clearTimeout(deadline)
-    document.removeEventListener('visibilitychange',scheduleExpiry)
+    clearInterval(periodic);document.removeEventListener('visibilitychange',periodicCheck)
   })
   function ask(title:string, text:string, action:()=>Promise<void>) {question.value={title,text,action}}
   function accept() {const fn=question.value?.action; question.value=null; if (fn) void run(fn)}

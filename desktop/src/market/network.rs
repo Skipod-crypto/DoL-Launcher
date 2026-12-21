@@ -8,7 +8,7 @@ const ALT: &str = "https://gh-proxy.org/";
 const WORKER: &str = "";
 static BEST: Mutex<Option<(Instant, bool, &'static str)>> = Mutex::new(None);
 #[cfg(test)]
-static SEED: LazyLock<V> = LazyLock::new(|| serde_json::from_str(include_str!("../../../app/release-seed.json")).expect("release seed"));
+static SEED: LazyLock<V> = LazyLock::new(|| serde_json::from_str(include_str!("../../tests/fixtures/release-seed.json")).expect("release seed"));
 
 fn normalize(v: &V) -> Result<V> {
     let mut cfg = json!({"mode":"auto","proxy":cfg!(windows),"limit":4,"custom":"",

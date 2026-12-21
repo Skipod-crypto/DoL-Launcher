@@ -1,0 +1,173 @@
+{
+  "ucb": [
+    {
+      "file": "default.zip",
+      "url": "https://github.com/site098/mysterious/releases/download/%E9%A2%84%E5%8F%91%E5%B8%83/default.zip",
+      "sha256": "8e93d93f6a8ef2a7a59cf9a1f138c14d82a9706dccaf281a1cf4a7d132b49247",
+      "size": 4484716,
+      "game": "",
+      "tag": "预发布",
+      "date": "2024-07-20"
+    }
+  ],
+  "images": [
+    {
+      "file": "GameOriginalImagePack-0.5.12.13.mod.zip",
+      "url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.12.13-chs-1.0.1a/GameOriginalImagePack-0.5.12.13.mod.zip",
+      "sha256": "2281b8784f034ab8eb027cdca77019b626fbc50905bc2b18229f5e40ef152076",
+      "size": 13722798,
+      "game": "0.5.12.13",
+      "tag": "v0.5.12.13-chs-1.0.1a",
+      "date": "2026-10-02"
+    },
+    {
+      "file": "GameOriginalImagePack-0.5.11.9.mod.zip",
+      "url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.11.9-chs-1.0.0a/GameOriginalImagePack-0.5.11.9.mod.zip",
+      "sha256": "23f2ed879ec7a476b6a42d015b955da7aa2d4d2ada62983701968e7c5625090c",
+      "size": 13132611,
+      "game": "0.5.11.9",
+      "tag": "v0.5.11.9-chs-1.0.0a",
+      "date": "2026-08-14"
+    },
+    {
+      "file": "GameOriginalImagePack-0.5.10.12.mod.zip",
+      "url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.8a/GameOriginalImagePack-0.5.10.12.mod.zip",
+      "sha256": "e026cc46142cdf7611841b06d43393f07a0b6df8d5ab4d63e5302ed7d5cf683d",
+      "size": 12326333,
+      "game": "0.5.10.12",
+      "tag": "v0.5.10.12-chs-1.0.8a",
+      "date": "2026-06-28"
+    },
+    {
+      "file": "GameOriginalImagePack-0.5.8.10.mod.zip",
+      "url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.8.10-chs-3.1.3a/GameOriginalImagePack-0.5.8.10.mod.zip",
+      "sha256": "eee444d99f3a90ae227c80be60352bfb3409797e730e71e4597816dcf22868db",
+      "size": 11036667,
+      "game": "0.5.8.10",
+      "tag": "v0.5.8.10-chs-3.1.3a",
+      "date": "2026-04-01"
+    }
+  ],
+  "switch": [
+    {
+      "file": "DoL-BSA-Beauty-Switcher-v0.5.1.mod.zip",
+      "url": "https://github.com/chris81605/DoL-BSA-Beauty-Switcher/releases/download/v0.5/DoL-BSA-Beauty-Switcher-v0.5.1.mod.zip",
+      "sha256": "06bb12d361c7d674ee0363853b51b692b52592ba5a315192d23fcf16c0d92661",
+      "size": 13618,
+      "game": "",
+      "tag": "v0.5",
+      "date": "2026-10-18"
+    }
+  ],
+  "quest": [
+    {
+      "file": "DoLQuestAssistant-v0.3.5.mod.zip",
+      "url": "https://github.com/JohnLiao501/DoL-Quest-Assistant/releases/download/v0.3.5/DoLQuestAssistant-v0.3.5.mod.zip",
+      "sha256": "df55f97c1d4efd12d9cc49fa8f7078d8ee30b5cad5f254eb95a403eaf429215d",
+      "size": 103043,
+      "game": "",
+      "tag": "v0.3.5",
+      "date": "2026-10-03"
+    }
+  ],
+  "keys": [
+    {
+      "file": "DoL-Hotkeys-v1.1.1.mod.zip",
+      "url": "https://github.com/Quqooo/DoL-Hotkeys/releases/download/v1.1.1/DoL-Hotkeys-v1.1.1.mod.zip",
+      "sha256": "e64f0b7ca7389aa89c8c8007a52628ad161d3b3865b89395e06bbc9aea870961",
+      "size": 18569,
+      "game": "",
+      "tag": "v1.1.1",
+      "date": "2026-11-06"
+    }
+  ],
+  "backup": [
+    {
+      "file": "AdvancedBackup-v1.2.1.mod.zip",
+      "url": "https://github.com/Quqooo/DoL-Advanced-Backup/releases/download/v1.2.1/AdvancedBackup-v1.2.1.mod.zip",
+      "sha256": "711c262c082c89eb037d646e732bf505885d71470f7bb380af30298de86cdfed",
+      "size": 221878,
+      "game": "",
+      "tag": "v1.2.1",
+      "date": "2026-12-11"
+    }
+  ],
+  "trace": [
+    {
+      "file": "Traceability-ModSourceDisplay-v1.4.0.mod.zip",
+      "url": "https://github.com/ANLINSTUDIO/Degrees-of-Lewdity-Traceability-ModSourceDisplay/releases/download/v1.4.0/Traceability-ModSourceDisplay-v1.4.0.mod.zip",
+      "sha256": "0fc4b9491917aeea377153e22ca8f34d5adef2d9fe312547c64a50fadade2602",
+      "size": 116647,
+      "game": "",
+      "tag": "v1.4.0",
+      "date": "2026-10-23"
+    }
+  ],
+  "maple": [
+    {
+      "file": "maplebirch-0.5.14.0-v5.7.3.mod.zip",
+      "url": "https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases/download/maplebirch-release-v5.7.3/maplebirch-0.5.14.0-v5.7.3.mod.zip",
+      "sha256": "55689b22919dda57ff014ee9647ad01cc609ef39d015ecb3c62b9b55b42f3d17",
+      "size": 222028,
+      "game": "0.5.14.0",
+      "tag": "maplebirch-release-v5.7.3",
+      "date": "2026-12-17"
+    },
+    {
+      "file": "maplebirch-0.5.13.8-v5.6.7.mod.zip",
+      "url": "https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases/download/maplebirch-release-v5.6.7/maplebirch-0.5.13.8-v5.6.7.mod.zip",
+      "sha256": "ba2349ef09d26645403f316f229dc61947b1fd10ad30f1a93dab1114af5fea94",
+      "size": 395749,
+      "game": "0.5.13.8",
+      "tag": "maplebirch-release-v5.6.7",
+      "date": "2026-12-07"
+    },
+    {
+      "file": "maplebirch-0.5.12.13-v5.6.1.mod.zip",
+      "url": "https://github.com/MaplebirchLeaf/SCML-DOL-maplebirchFramework/releases/download/maplebirch-release-v5.6.1/maplebirch-0.5.12.13-v5.6.1.mod.zip",
+      "sha256": "9eba0e2dc1ddb45fbeba33553d3fccf4d5b21f28a4f82c0fbc6efafa50045fb7",
+      "size": 388558,
+      "game": "0.5.12.13",
+      "tag": "maplebirch-release-v5.6.1",
+      "date": "2026-10-30"
+    }
+  ],
+  "chs": [
+    {
+      "file": "ModI18N-0.5.12.13-chs-1.0.1a.mod.zip",
+      "url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.12.13-chs-1.0.1a/ModI18N-0.5.12.13-chs-1.0.1a.mod.zip",
+      "sha256": "af3950ec751442dbf6af5dac42ae3cee0fea67fc1944a836ffc8c3a8e5407be3",
+      "size": 13917526,
+      "game": "0.5.12.13",
+      "tag": "v0.5.12.13-chs-1.0.1a",
+      "date": "2026-10-02"
+    },
+    {
+      "file": "ModI18N-0.5.11.9-chs-1.0.0a.mod.zip",
+      "url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.11.9-chs-1.0.0a/ModI18N-0.5.11.9-chs-1.0.0a.mod.zip",
+      "sha256": "90439d4bbb917249d953ada643b512c34e95097cddd9765921ac6a030ebfd1fa",
+      "size": 13553425,
+      "game": "0.5.11.9",
+      "tag": "v0.5.11.9-chs-1.0.0a",
+      "date": "2026-08-14"
+    },
+    {
+      "file": "ModI18N-0.5.10.12-chs-1.0.8a.mod.zip",
+      "url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.8a/ModI18N-0.5.10.12-chs-1.0.8a.mod.zip",
+      "sha256": "355d770b5c7ab746856d6b3eb5770438fe3f1f5bd61545d0c9d25e9f666e1578",
+      "size": 13389481,
+      "game": "0.5.10.12",
+      "tag": "v0.5.10.12-chs-1.0.8a",
+      "date": "2026-06-28"
+    },
+    {
+      "file": "ModI18N-0.5.8.10-chs-3.1.3a.mod.zip",
+      "url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.8.10-chs-3.1.3a/ModI18N-0.5.8.10-chs-3.1.3a.mod.zip",
+      "sha256": "17ce2a62d488c8f822091711ae7128f511d39218e5a2757fa2e60aab415f8487",
+      "size": 12984371,
+      "game": "0.5.8.10",
+      "tag": "v0.5.8.10-chs-3.1.3a",
+      "date": "2026-04-01"
+    }
+  ]
+}

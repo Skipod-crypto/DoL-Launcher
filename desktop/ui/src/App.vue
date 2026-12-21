@@ -53,7 +53,7 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
 <template>
   <div class="shell" @keydown.esc="l.question=null;more=false">
     <aside v-if="!android" :inert="l.busy||!!l.question">
-      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.2.0</small></div></div>
+      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.2.1</small></div></div>
       <nav>
         <template v-for="([key,label,glyph],i) in nav" :key="key">
           <h5 v-if="i===0||i===3||i===7">{{i===0?'游戏':i===3?'内容与数据':'系统'}}</h5>
@@ -76,7 +76,7 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
           </div>
           <template v-if="l.policy && !l.expired">
             <p><strong v-if="l.policy.update===true">启动器有新版本 · </strong>最新版本 {{l.safeText(l.policy.latest,'—')}} · 最低支持版本 {{l.safeText(l.policy.minimum,'—')}}</p>
-            <p v-if="l.policy.message">{{l.safeText(l.policy.message,'请以当前下载权限为准。')}}</p>
+            <p v-if="l.policy.announcement" style="white-space:pre-wrap;overflow-wrap:anywhere"><strong>公告 · </strong>{{l.policy.announcement}}</p><p v-if="l.policy.message">{{l.safeText(l.policy.message,'请以当前下载权限为准。')}}</p>
           </template>
           <p v-if="!l.checking && (!l.policy || l.expired || l.policy.blocked)">本地导入、已有游戏和存档管理仍可使用。</p>
         </section>
@@ -153,14 +153,14 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
           <button v-if="l.page==='beauty'" class="primary" @click="l.go('studio')"><Paintbrush/>打开像素画板</button>
           <div class="line"><div><h3>{{l.page==='beauty'?'外观与界面':'全部资源'}} · {{resources.length}}</h3><p>仅导入当前版本，不自动启用。请核对前置与兼容性。</p></div><button class="secondary" @click="l.go('mods')"><Boxes/>管理模组</button></div>
           <div class="filters"><label class="search"><Search/><input v-model="q" type="search" placeholder="搜索名称、作者、文件名"></label><select v-model="format" aria-label="分类"><option value="all">全部分类</option><option v-for="k in categories" :key="k">{{k}}</option></select><select v-model="filter" aria-label="获取方式"><option value="all">全部方式</option><option value="direct">可直装</option><option value="owned">已下载</option></select></div>
-          <div class="line small"><span>匹配 {{results.length}} 项 · 可直装 {{results.filter(r=>r.token).length}} 项</span><div class="actions"><button class="link" :disabled="!l.allowed('mods')||l.loading" @click="l.refreshMarket"><RefreshCw/>刷新目录</button></div></div>
+          <div class="line small"><span>匹配 {{results.length}} 项 · 可直装 {{results.filter(r=>r.token).length}} 项</span><div class="actions"><button class="link" :disabled="!(l.allowed('mods')||l.allowed('beauty'))||l.loading" @click="l.refreshMarket"><RefreshCw/>刷新目录</button></div></div>
           <p v-if="l.market.warnings.length" class="warning">部分资源信息暂不可用。</p>
           <div class="grid"><article v-for="a in results" :key="a.token||a.repo+a.label" class="card resource" :class="{rose:visual(a)}">
             <div class="actions"><i><component :is="icon(a)"/></i><div class="grow"><strong>{{a.label}}</strong><p>{{a.kind}} <span v-if="a.game">· {{a.game}}</span></p></div></div>
             <p class="cut" v-if="a.author">{{l.safeText(a.author,'')}}</p>
             <p class="cut" :title="a.file">{{l.safeText(a.file,'')}}</p><p v-if="a.key==='images'||a.key==='ucb'" class="warning">{{(a.key==='images'?'启用可能覆盖 Lyra 美化':'预发布版本')}}</p>
-            <div class="actions bottom"><small :title="a.sha256">{{bytes(a.size)}}<br>{{a.date}}</small><div class="push"></div><button v-if="a.mid" @click="l.go('mods')"><Check/>{{a.enabled?'已启用':'已下载'}} · 管理</button><button v-else-if="a.token" class="secondary" :disabled="!l.allowed('mods')||l.pending(a.token)" @click="l.download(a)"><Download/>{{l.pending(a.token)?'下载中':'一键下载'}}</button></div>
-          </article></div><p v-if="l.allowed('mods')&&!l.loading&&!results.length" class="empty">没有匹配的资源，试试其他关键词或分类。</p>
+            <div class="actions bottom"><small :title="a.sha256">{{bytes(a.size)}}<br>{{a.date}}</small><div class="push"></div><button v-if="a.mid" @click="l.go('mods')"><Check/>{{a.enabled?'已启用':'已下载'}} · 管理</button><button v-else-if="a.token" class="secondary" :disabled="!l.allowed(visual(a)?'beauty':'mods')||l.pending(a.token)" @click="l.download(a)"><Download/>{{l.pending(a.token)?'下载中':'一键下载'}}</button></div>
+          </article></div><p v-if="(l.allowed('mods')||l.allowed('beauty'))&&!l.loading&&!results.length" class="empty">没有匹配的资源，试试其他关键词或分类。</p>
         </template>
         <template v-else-if="l.page==='studio'"><Studio v-if="l.current?.exists" :key="l.selected" :version-id="l.selected" :version-name="l.current.name"/><p class="empty" v-else>请先选择有效的本地版本。</p></template>
         <template v-else-if="l.page==='mods'">
@@ -201,13 +201,13 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
         <template v-else-if="l.page==='settings'&&android">
           <NetworkSettings mobile/>
           <section class="card pad"><h3>数据与备份</h3><p class="warning">{{storageWarning}}</p><button @click="l.go('saves')"><Database/>管理存档</button></section>
-          <section class="card pad"><h3>DoL Launcher · Android ARM64 · v0.2.0 安全增强版</h3><p>本地可导入游戏 APK / ZIP 和模组 ZIP。独立安装仅适用于在线 APK。模组可以执行脚本，请只启用信任的资源。</p></section>
+          <section class="card pad"><h3>DoL Launcher · Android ARM64 · v0.2.1 安全增强版</h3><p>本地可导入游戏 APK / ZIP 和模组 ZIP。独立安装仅适用于在线 APK。模组可以执行脚本，请只启用信任的资源。</p></section>
         </template>
         <template v-else-if="l.page==='settings'">
           <NetworkSettings/>
           <section class="card pad"><h3>游戏窗口大小</h3><p>以像素为单位，用英文逗号分隔宽度和高度。</p><form class="actions" @submit.prevent="l.settings"><input v-model.trim="l.windowSize" placeholder="1440,900" aria-label="宽度和高度"><button class="primary">保存设置</button></form></section>
           <section v-if="l.state.backup_dir" class="card pad"><h3>备份目录</h3><p>{{l.state.backup_dir}}</p></section>
-          <section class="card pad"><h3>DoL Launcher · v0.2.0 安全增强版</h3><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
+          <section class="card pad"><h3>DoL Launcher · v0.2.1 安全增强版</h3><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
         </template>
       </div></main>
     </div>
