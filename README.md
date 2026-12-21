@@ -1,31 +1,27 @@
 [![DoL Launcher · 旧档照玩，新版另开。· MIT](docs/screenshots/banner.png)](https://dol-launcher.pages.dev/)
 
-# DoL Launcher v0.2.1 · 安全增强版
+# DoL Launcher v0.2.1-fix · 自动源修复版
 
-**[Windows x64 · EXE · 14.77 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.1/DoL-Launcher-v0.2.1-Windows.exe)　｜　[Android ARM64 · APK · 8.58 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.1/DoL-Launcher-v0.2.1-Android-arm64-v8a.apk)**
+**[Windows x64 · EXE · 14.86 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.1-fix/DoL-Launcher-v0.2.1-fix-Windows.exe)　｜　[Android ARM64 · APK · 8.73 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.1-fix/DoL-Launcher-v0.2.1-fix-Android-arm64-v8a.apk)**
 
-[项目官网](https://dol-launcher.pages.dev/) · [版本说明](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.2.1) · [反馈问题](https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose) · [参与贡献](CONTRIBUTING.md)
+[项目官网](https://dol-launcher.pages.dev/) · [版本说明](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.2.1-fix) · [反馈问题](https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose) · [参与贡献](CONTRIBUTING.md)
 
 非官方本地启动器，仅供成年玩家使用。请遵守原作者授权和所在平台规则。GitHub 的 Source code 是源码，不是安装包。
 
-## 有什么变化？
+## 本次修复
 
-- **Windows 深色窗口栏**：移除白色系统标题栏，支持拖动、双击最大化、还原、最小化和关闭。游戏窗口保持原样。
-- **签名下载目录**：启动时、回到前台及前台约每 5 分钟检查分平台公告和策略。验证失败、过期或维护时暂停在线获取，不限制本地游戏与存档。初始目录为空，资源须经审核后单独开放。
-- **源码整理**：移除旧版 Python 启动器、旧界面和相关测试，保留独立的前端测试工具。
+- 修复了 v0.2.1 中「权限已开，但获取版本仍为空」的问题。在线功能开启时，启动器从预设上游查询版本，不再要求每个文件都在后台逐个登记。旧版不会自动变成修复版，请下载带 `-fix` 的安装包。
+- 恢复模组索引和「可直装」筛选。没有可校验附件或不匹配当前游戏版本的条目显示为「仅索引」，不会当作可安装文件。
+- 保留签名开关、维护模式、公告、模组冲突提示和像素画板。策略无效或过期时关闭在线功能，本地游戏和存档仍可用。
 
-- **模组冲突提示**：在「模组管理」点「只看冲突」，查看同名、别名、互斥声明和图片路径重叠。红色标记会指出涉及的模组和原因，不会自动停用或删除文件。图片覆盖有时是有意的，静态检查也不能识别所有脚本冲突。
-- **像素画板**：电脑从侧栏进入，安卓在「更多」里打开。支持 PNG 画层、参考底图、取色、撤销及实时叠图预览。按已有路径保存为当前版本的独立覆盖层，重启游戏后查看，可撤下覆盖。预览不模拟全部游戏染色与动画，新路径不会自动注册装备。
-- **本地优先**：保留多版本、模组排序和存档管理。当前在线下载默认暂停。请从本地导入你有权使用的文件。启动器不包含游戏、第三方模组或玩家存档。
+**下载来源与隐私**：安装包不含游戏本体或第三方模组。在线查询和下载可能连接 GitHub 和第三方下载服务，对方可见 IP 和请求路径。自动来源并非逐项人工审核；SHA-256 校验用于确认文件一致性，不能保证脚本安全或授权。仅使用可信且有权使用的内容。
 
-## 安装与升级
+## 升级前请先导出重要存档
 
-请先把重要存档导出到应用外并确认能读取。
+- **Windows x64**：退出旧版，备份整个 `data-alpha`，再将新 EXE 放到旧版旁边。不要同时运行两个版本。
+- **Android 7.0+ · ARM64**：APK 沿用 v0.2.1 的包名和签名，内部版本编号从 5 升至 6。直接打开 APK 并确认系统提示更新，**不要先卸载或清除应用数据**。通常不能直接降级。
 
-- **Windows x64**：首次使用请将 EXE 放在可写的独立文件夹。升级时先退出旧版并备份整个 `data-alpha`，再把新 EXE 放到旧版旁边，不要同时运行两个版本。
-- **Android 7.0+ · ARM64**：选择已签名 APK。包名和证书与 Alpha 2 相同，版本编号为 5。直接打开并确认系统提示更新，**不要先卸载旧版或清除数据**。如安装冲突，请先保留旧应用和存档。
-
-已完成离线测试和模拟界面检查；安卓真机覆盖升级、不同美化组合的实际显示仍待验证。请仅加载可信文件，模组可执行脚本。
+已验证公开版本目录、文件摘要和 APK 签名。安卓真机覆盖升级、所有第三方附件的下载及运行兼容性未逐项验证。
 
 ## 添加已有游戏和模组
 
@@ -49,14 +45,14 @@
 ## 安装包 SHA-256
 
 ```text
-f24925c68c347da7d9e7eb62e851bdeff5e630010a404b404703d8581ee94ba4  DoL-Launcher-v0.2.1-Windows.exe
-ae8ccd96952a4e42eaf6dc3ab6eee02a1bc979e9a29db05b883d4f4366a27f4f  DoL-Launcher-v0.2.1-Android-arm64-v8a.apk
+0e01b13970bae0f54261e0e33fda7e31acd5c5b08223fc8849b180a6ad9f1b95  DoL-Launcher-v0.2.1-fix-Windows.exe
+91928531ea5dfe8d1e5d04ab55592bb1ef2d54175f70b39ddc1733ac3602ea4c  DoL-Launcher-v0.2.1-fix-Android-arm64-v8a.apk
 ```
 
 ## 源码与许可
 
-[Windows 0.2.1](https://github.com/Skipod-crypto/DoL-Launcher/tree/v0.2.1/desktop) · [Android 0.2.1](https://github.com/Skipod-crypto/DoL-Launcher/tree/eb364a1370ca46f01852987cbb37c9f9f4a84b13/android) · [MIT 许可证](LICENSE)
+[Windows 0.2.1-fix](https://github.com/Skipod-crypto/DoL-Launcher/tree/v0.2.1-fix/desktop) · [Android 0.2.1-fix](https://github.com/Skipod-crypto/DoL-Launcher/tree/aab7ca1b4278146d197864c3b23392dcdeff5e04/android) · [MIT 许可证](LICENSE)
 
 DoL Launcher 的原创代码及配套文档采用 [MIT 许可证](LICENSE)。使用、修改或分发时，请在软件副本或实质性部分中保留版权和许可声明。第三方依赖、游戏、模组及 Wiki 内容不因本项目采用 MIT 而改变原有许可。
 
-历史索引仅作测试资料。索引取自 [Degrees of Lewdity CN《模组列表》修订 16777](https://degreesoflewditycn.miraheze.org/wiki/模组列表?oldid=16777)，整理后的名称、作者和跳转索引沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。游戏与模组遵循各自的许可。
+索引取自 [Degrees of Lewdity CN《模组列表》修订 16777](https://degreesoflewditycn.miraheze.org/wiki/模组列表?oldid=16777)，整理后的名称、作者和跳转索引沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。游戏与模组遵循各自的许可。

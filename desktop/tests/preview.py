@@ -21,7 +21,7 @@ window.__TAURI__={core:{invoke: async (cmd,{op})=>{
 window.addEventListener('load',async()=>{
   const wait=()=>new Promise(r=>setTimeout(r,120));await wait();
   try {
-    if(!document.querySelector('.hero')||document.querySelector('.brand small')?.textContent!=='v0.2.1')throw Error('mount');
+    if(!document.querySelector('.hero')||document.querySelector('.brand small')?.textContent!=='v0.2.1-fix')throw Error('mount');
     const nav=document.querySelectorAll('nav button');if(nav.length!==10)throw Error('nav');
     for(const n of [1,2,3,4,5,6,7,8,9,0]){
       nav[n].click();await wait();

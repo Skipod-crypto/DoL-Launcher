@@ -1,10 +1,10 @@
-# DoL Launcher · v0.2.1 开发说明
+# DoL Launcher · v0.2.1-fix 开发说明
 
-安装、更新和故障排除请看[项目首页](../README.md)。本目录是 Rust / Tauri 2 / Vue 3 的桌面版工程。版本号为 `0.2.1`，发行标签为 `v0.2.1`。
+安装、更新和故障排除请看[项目首页](../README.md)。本目录是 Rust / Tauri 2 / Vue 3 的桌面版工程。版本号为 `0.2.1-fix`，发行标签为 `v0.2.1-fix`。
 
 ## 构建
 
-Windows x64，Visual Studio C++ Build Tools、Windows SDK、WebView2 Runtime、Node.js。工具链使用此目录下的 `.tools/cargo` 和 `.tools/rustup`，按项目配置，不要求修改系统 PATH。资源快照只供离线测试；发行构建不使用旧目录，当前版本不配置在线资源公钥。
+Windows x64，Visual Studio C++ Build Tools、Windows SDK、WebView2 Runtime、Node.js。工具链使用此目录下的 `.tools/cargo` 和 `.tools/rustup`，按项目配置，不要求修改系统 PATH。构建时通过 `DOL_POLICY_PUBLIC_HEX` 配置与策略服务匹配的 Ed25519 验签公钥；未配置时仅开放本地功能。发行版使用 `desktop/resources` 中的索引和发行信息快照，非游戏文件。
 
 常规开发环境中使用稳定版 Rust MSVC 与 Node.js 22.12+，在 `desktop` 目录执行：
 

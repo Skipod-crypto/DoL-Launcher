@@ -1,4 +1,4 @@
-//! Only the signed policy can supply a resource for transfer.
+//! Metadata is fetched from a fixed upstream. Downloads must match the expected size and hash.
 use super::*;
 use reqwest::header::{CONTENT_RANGE, RANGE};
 
@@ -58,7 +58,7 @@ pub(super) fn handle(op:&str,b:&V)->Result<V> {
     }
 }
 
-fn http(cfg:&V)->Result<Client> {
+pub(super) fn http(cfg:&V)->Result<Client> {
     let mut builder=Client::builder().user_agent(concat!("DoL-Launcher/",env!("CARGO_PKG_VERSION"))).https_only(true)
         .connect_timeout(Duration::from_secs(7)).timeout(Duration::from_secs(18))
         .redirect(Policy::custom(|r| {
