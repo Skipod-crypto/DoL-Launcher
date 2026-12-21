@@ -1,6 +1,6 @@
-# DoL Launcher 0.2.0 · Android ARM64
+# DoL Launcher 0.2.1-fix · Android ARM64
 
-仅支持 Android 7.0 以上 ARM64 设备。见[安装与备份](../README.md)。本版使用本地导入，不配置在线资源公钥。生产 APK 使用原证书签名，开发者自签版本不能覆盖已发布的 APK。
+仅支持 Android 7.0 以上 ARM64 设备。见[安装与备份](../README.md)。构建时通过 `DOL_POLICY_PUBLIC_HEX` 配置与策略服务匹配的 Ed25519 验签公钥；未配置时仅开放本地功能。发行版使用 `desktop/resources` 中的索引和发行信息快照，非游戏文件。生产 APK 使用原证书签名，开发者自签版本不能覆盖已发布的 APK。
 
 ## 构建（Windows，PowerShell 7.4+）
 

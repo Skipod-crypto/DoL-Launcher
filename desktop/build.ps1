@@ -13,7 +13,7 @@ try {
     if ($LASTEXITCODE) { throw 'Rust tests failed.' }
     cargo build --release --locked --quiet
     if ($LASTEXITCODE) { throw 'Rust build failed.' }
-    $out = Join-Path $PSScriptRoot 'DoL-Launcher-v0.2.1-Windows.exe'
+    $out = Join-Path $PSScriptRoot 'DoL-Launcher-v0.2.1-fix-Windows.exe'
     if (Test-Path $out) { throw 'An earlier executable exists; refusing to overwrite.' }
     Copy-Item "$env:CARGO_TARGET_DIR\release\dol-launcher.exe" $out
     Get-FileHash $out | Format-List

@@ -194,7 +194,7 @@ export function useLauncher() {
         scheduleExpiry()
       }
     } catch { policy.value=undefined }
-    finally { clearTimeout(timeout); checking.value=false; if(!policy.value || old?.serial!==policy.value.serial){releases.value=[];fetched.value=false;market.value=emptyMarket()} }
+    finally { clearTimeout(timeout); checking.value=false; if(!policy.value || policy.value.blocked || old?.serial!==policy.value.serial){releases.value=[];fetched.value=false;market.value=emptyMarket()} }
     if (alive && (allowed('mods')||allowed('beauty')) && ['market','beauty'].includes(page.value)) void load()
   }
   onMounted(()=>{
@@ -246,8 +246,8 @@ export function useLauncher() {
   function catalog() {return run(async()=>{
     requireAccess(canCatalog())
     releases.value=[]; fetched.value=false
-    const before=policy.value, next=await api<Release[]>('catalog',{source:source.value})
-    if (before===policy.value && canCatalog()) {releases.value=next; fetched.value=true}
+    const before=policy.value, previousSource=source.value, next=await api<Release[]>('catalog',{source:source.value})
+    if (before?.serial===policy.value?.serial && previousSource===source.value && canCatalog()) {releases.value=next; fetched.value=true}
   })}
   function refreshMarket() {return run(()=>load(true))}
   const pending = (token:string) => jobs.value.some(j=>!closed(j)&&j.body.token===token&&(!j.body.id||j.body.id===selected.value))

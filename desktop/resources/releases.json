@@ -1,0 +1,1448 @@
+{
+  "Lyoko-Jeremie/DoLModLoaderBuild": [
+    {
+      "tag_name": "v2.101.1-dol-0.5.12.13-update-submodule-210d837b351ae70dc58ff2b5393aa5fd0c1a2cf3",
+      "published_at": "2026-10-02T20:20:58Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-2.101.1-dol-0.5.12.13-update-submodule-210d837b351ae70dc58ff2b5393aa5fd0c1a2cf3.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.13-update-submodule-210d837b351ae70dc58ff2b5393aa5fd0c1a2cf3/DoL-ModLoader-2.101.1-dol-0.5.12.13-update-submodule-210d837b351ae70dc58ff2b5393aa5fd0c1a2cf3.zip",
+          "size": 51766596,
+          "digest": "sha256:c7c1039c3a380e2608fa3366e431791174e45f064004b9dcb6ec0fdcc6091f72"
+        },
+        {
+          "name": "GameOriginalImagePack.mod.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.13-update-submodule-210d837b351ae70dc58ff2b5393aa5fd0c1a2cf3/GameOriginalImagePack.mod.zip",
+          "size": 13722798,
+          "digest": "sha256:2281b8784f034ab8eb027cdca77019b626fbc50905bc2b18229f5e40ef152076"
+        }
+      ]
+    },
+    {
+      "tag_name": "v2.101.1-dol-0.5.12.13-562a6be9f8e60c97e022ecce3483412ca2e2081e",
+      "published_at": "2026-09-22T18:38:47Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-2.101.1-dol-0.5.12.13-562a6be9f8e60c97e022ecce3483412ca2e2081e.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.13-562a6be9f8e60c97e022ecce3483412ca2e2081e/DoL-ModLoader-2.101.1-dol-0.5.12.13-562a6be9f8e60c97e022ecce3483412ca2e2081e.zip",
+          "size": 51766258,
+          "digest": "sha256:1c9427a3103ac19ccc9bb0ee37dd9d9fbd98dc05782fe74ca1f2cbb3ea83d1bb"
+        },
+        {
+          "name": "GameOriginalImagePack.mod.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.13-562a6be9f8e60c97e022ecce3483412ca2e2081e/GameOriginalImagePack.mod.zip",
+          "size": 13722798,
+          "digest": "sha256:a3e1f763e41d1879cf2b0e0d72ef24d2cd45315804931e493079516943c5da57"
+        }
+      ]
+    },
+    {
+      "tag_name": "v2.101.1-dol-0.5.12.11-240b837588c6f6ee6b07df0b161aa28f844834b0",
+      "published_at": "2026-09-11T07:34:03Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-2.101.1-dol-0.5.12.11-240b837588c6f6ee6b07df0b161aa28f844834b0.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.11-240b837588c6f6ee6b07df0b161aa28f844834b0/DoL-ModLoader-2.101.1-dol-0.5.12.11-240b837588c6f6ee6b07df0b161aa28f844834b0.zip",
+          "size": 51768561,
+          "digest": "sha256:5f02311487aa0acbaa834f1c8a284328861c9e464a4d39a8ea56efe2cefddfdc"
+        },
+        {
+          "name": "GameOriginalImagePack.mod.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.11-240b837588c6f6ee6b07df0b161aa28f844834b0/GameOriginalImagePack.mod.zip",
+          "size": 13722798,
+          "digest": "sha256:d19c2bcea11f72180cb930644ae4f4088e27f719e74d880deba13947c2aab03f"
+        }
+      ]
+    },
+    {
+      "tag_name": "v2.101.1-dol-0.5.12.10-7404e3290104ef401c2d4be9cb23a7badc032321",
+      "published_at": "2026-09-09T04:45:45Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-2.101.1-dol-0.5.12.10-7404e3290104ef401c2d4be9cb23a7badc032321.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.10-7404e3290104ef401c2d4be9cb23a7badc032321/DoL-ModLoader-2.101.1-dol-0.5.12.10-7404e3290104ef401c2d4be9cb23a7badc032321.zip",
+          "size": 51765349,
+          "digest": "sha256:99e1707638d23167daccf6ac88011733c4f75822fe5cc74b2e0b4b33831f3a13"
+        },
+        {
+          "name": "GameOriginalImagePack.mod.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.10-7404e3290104ef401c2d4be9cb23a7badc032321/GameOriginalImagePack.mod.zip",
+          "size": 13722123,
+          "digest": "sha256:5c5ee66c735b376a48da050cdb827763257b118aa85fa8d5de466bb02c352e07"
+        }
+      ]
+    },
+    {
+      "tag_name": "v2.101.11-dol-0.5.12.9-e5f3e499abe872ae72b53b5bd399a08b7b60b28f",
+      "published_at": "2026-09-06T09:40:14Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-2.101.11-dol-0.5.12.9-e5f3e499abe872ae72b53b5bd399a08b7b60b28f.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.11-dol-0.5.12.9-e5f3e499abe872ae72b53b5bd399a08b7b60b28f/DoL-ModLoader-2.101.11-dol-0.5.12.9-e5f3e499abe872ae72b53b5bd399a08b7b60b28f.zip",
+          "size": 51766044,
+          "digest": "sha256:b36401dc7036ce608645d099cb450dd40ef0befa36b9efd23a2e0d3920f64b68"
+        },
+        {
+          "name": "GameOriginalImagePack.mod.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.11-dol-0.5.12.9-e5f3e499abe872ae72b53b5bd399a08b7b60b28f/GameOriginalImagePack.mod.zip",
+          "size": 13722124,
+          "digest": "sha256:427df38032c1880b7a8a69e07227b2c9acdd2e819c123537db6f721e0d2e27cd"
+        }
+      ]
+    },
+    {
+      "tag_name": "v2.101.1-dol-0.5.12.8-b7f4708f8e3e16cc7b8d54cf49997d72bfd48d24",
+      "published_at": "2026-09-04T16:04:57Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-2.101.1-dol-0.5.12.8-b7f4708f8e3e16cc7b8d54cf49997d72bfd48d24.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.8-b7f4708f8e3e16cc7b8d54cf49997d72bfd48d24/DoL-ModLoader-2.101.1-dol-0.5.12.8-b7f4708f8e3e16cc7b8d54cf49997d72bfd48d24.zip",
+          "size": 51721150,
+          "digest": "sha256:1c3904b0b658241424917b8ac350580ad037a2a7443c12a46c00e5be773a3570"
+        },
+        {
+          "name": "GameOriginalImagePack.mod.zip",
+          "browser_download_url": "https://github.com/Lyoko-Jeremie/DoLModLoaderBuild/releases/download/v2.101.1-dol-0.5.12.8-b7f4708f8e3e16cc7b8d54cf49997d72bfd48d24/GameOriginalImagePack.mod.zip",
+          "size": 13676411,
+          "digest": "sha256:0d2fdb12cdce553dc4fb081542fccb569f4131912444a82cff7d9ad43eef999b"
+        }
+      ]
+    }
+  ],
+  "Eltirosto/Degrees-of-Lewdity-Chinese-Localization": [
+    {
+      "tag_name": "v0.5.12.13-chs-1.0.1a",
+      "published_at": "2026-10-02T20:53:42Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-0.5.12.13-v2.101.1-polyfill.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.12.13-chs-1.0.1a/DoL-ModLoader-0.5.12.13-v2.101.1-polyfill.APK",
+          "size": 23018137,
+          "digest": "sha256:afb35c4019be87b2852238b2cde08054df935f4852557142762a29c3f7eba449"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.12.13-v2.101.1-polyfill.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.12.13-chs-1.0.1a/DoL-ModLoader-0.5.12.13-v2.101.1-polyfill.zip",
+          "size": 20748709,
+          "digest": "sha256:df5e1c9af5de38148fb01eac878abe8ff4411d8bcecd90f121ca059b303b17c3"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.12.13-v2.101.1.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.12.13-chs-1.0.1a/DoL-ModLoader-0.5.12.13-v2.101.1.APK",
+          "size": 19435667,
+          "digest": "sha256:991aa228fb07b0b63c565edda81ddf55f2f17a3db4520341cfd9f2c735405cd4"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.12.13-v2.101.1.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.12.13-chs-1.0.1a/DoL-ModLoader-0.5.12.13-v2.101.1.zip",
+          "size": 17224792,
+          "digest": "sha256:2d4636840220cd4ca8cd4c7a1104fb5483f207a44383b9d56cc77a6d2b033917"
+        },
+        {
+          "name": "GameOriginalImagePack-0.5.12.13.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.12.13-chs-1.0.1a/GameOriginalImagePack-0.5.12.13.mod.zip",
+          "size": 13722798,
+          "digest": "sha256:2281b8784f034ab8eb027cdca77019b626fbc50905bc2b18229f5e40ef152076"
+        },
+        {
+          "name": "ModI18N-0.5.12.13-chs-1.0.1a.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.12.13-chs-1.0.1a/ModI18N-0.5.12.13-chs-1.0.1a.mod.zip",
+          "size": 13917526,
+          "digest": "sha256:af3950ec751442dbf6af5dac42ae3cee0fea67fc1944a836ffc8c3a8e5407be3"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.11.9-chs-1.0.0a",
+      "published_at": "2026-08-14T18:22:48Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-0.5.11.9-v2.101.1-polyfill.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.11.9-chs-1.0.0a/DoL-ModLoader-0.5.11.9-v2.101.1-polyfill.APK",
+          "size": 27207480,
+          "digest": "sha256:a05696f68f4622af7e716f19bc7a7f2789370768c339049fbc5064980623622b"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.11.9-v2.101.1-polyfill.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.11.9-chs-1.0.0a/DoL-ModLoader-0.5.11.9-v2.101.1-polyfill.zip",
+          "size": 20515187,
+          "digest": "sha256:b0cc3fd48af48a692beebe817954dc458fa534623f0790507613274522a9666f"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.11.9-v2.101.1.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.11.9-chs-1.0.0a/DoL-ModLoader-0.5.11.9-v2.101.1.APK",
+          "size": 22592640,
+          "digest": "sha256:08a148da3eef3af052e91173ffa9637fff10f13f4d8688efc77b01f891ce2cd8"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.11.9-v2.101.1.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.11.9-chs-1.0.0a/DoL-ModLoader-0.5.11.9-v2.101.1.zip",
+          "size": 16991618,
+          "digest": "sha256:928a1940a8dc5198ffb1c600b6f39e8e9b52f46f27017d46040e7569157de7f6"
+        },
+        {
+          "name": "GameOriginalImagePack-0.5.11.9.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.11.9-chs-1.0.0a/GameOriginalImagePack-0.5.11.9.mod.zip",
+          "size": 13132611,
+          "digest": "sha256:23f2ed879ec7a476b6a42d015b955da7aa2d4d2ada62983701968e7c5625090c"
+        },
+        {
+          "name": "ModI18N-0.5.11.9-chs-1.0.0a.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.11.9-chs-1.0.0a/ModI18N-0.5.11.9-chs-1.0.0a.mod.zip",
+          "size": 13553425,
+          "digest": "sha256:90439d4bbb917249d953ada643b512c34e95097cddd9765921ac6a030ebfd1fa"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.10.12-chs-1.0.8a",
+      "published_at": "2026-06-28T07:44:37Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.8a/DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.APK",
+          "size": 27067606,
+          "digest": "sha256:eea899b96c3105058696ed2cfb62ef3ae4c6659197093b9569956d84d4f50a5f"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.8a/DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.zip",
+          "size": 20406544,
+          "digest": "sha256:94aec901b574f60f4571d7f610bdb7cc2c67e304096f145d069dbea7a1e3a8de"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.8a/DoL-ModLoader-0.5.10.12-v2.101.1.APK",
+          "size": 27067606,
+          "digest": "sha256:eea899b96c3105058696ed2cfb62ef3ae4c6659197093b9569956d84d4f50a5f"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.8a/DoL-ModLoader-0.5.10.12-v2.101.1.zip",
+          "size": 16883451,
+          "digest": "sha256:a6d0d558712cac63d67c57836b0f14b0925c5b1b103290245361c0f81669a9d8"
+        },
+        {
+          "name": "GameOriginalImagePack-0.5.10.12.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.8a/GameOriginalImagePack-0.5.10.12.mod.zip",
+          "size": 12326333,
+          "digest": "sha256:e026cc46142cdf7611841b06d43393f07a0b6df8d5ab4d63e5302ed7d5cf683d"
+        },
+        {
+          "name": "ModI18N-0.5.10.12-chs-1.0.8a.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.8a/ModI18N-0.5.10.12-chs-1.0.8a.mod.zip",
+          "size": 13389481,
+          "digest": "sha256:355d770b5c7ab746856d6b3eb5770438fe3f1f5bd61545d0c9d25e9f666e1578"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.10.12-chs-1.0.7a",
+      "published_at": "2026-06-25T14:37:47Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.7a/DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.APK",
+          "size": 27067606,
+          "digest": "sha256:eea899b96c3105058696ed2cfb62ef3ae4c6659197093b9569956d84d4f50a5f"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.7a/DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.zip",
+          "size": 20406195,
+          "digest": "sha256:1a8c9a87adc8d937772c6cf7bee1a3b7c28ab57f9fe8b1d711df64b59253cc33"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.7a/DoL-ModLoader-0.5.10.12-v2.101.1.APK",
+          "size": 22453103,
+          "digest": "sha256:cfc264737ec62ecb52af3926aee2bbfc662445c52b672d2473edc8d3332ca0ee"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.7a/DoL-ModLoader-0.5.10.12-v2.101.1.zip",
+          "size": 16883102,
+          "digest": "sha256:dd0e599642d08103be4931781292abd5a5969f3f040f5febfa190ee2c7f0e920"
+        },
+        {
+          "name": "GameOriginalImagePack-0.5.10.12.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.7a/GameOriginalImagePack-0.5.10.12.mod.zip",
+          "size": 12326333,
+          "digest": "sha256:e026cc46142cdf7611841b06d43393f07a0b6df8d5ab4d63e5302ed7d5cf683d"
+        },
+        {
+          "name": "ModI18N-0.5.10.12-chs-1.0.7a.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.7a/ModI18N-0.5.10.12-chs-1.0.7a.mod.zip",
+          "size": 13282083,
+          "digest": "sha256:d20969034a8fb329500d9d2c4277b4519f2e50cfdd63865c5297ae3545d4325f"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.10.12-chs-1.0.6a",
+      "published_at": "2026-06-25T13:20:28Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.6a/DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.APK",
+          "size": 27067606,
+          "digest": "sha256:eea899b96c3105058696ed2cfb62ef3ae4c6659197093b9569956d84d4f50a5f"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.6a/DoL-ModLoader-0.5.10.12-v2.101.1-polyfill.zip",
+          "size": 20406195,
+          "digest": "sha256:1a8c9a87adc8d937772c6cf7bee1a3b7c28ab57f9fe8b1d711df64b59253cc33"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.6a/DoL-ModLoader-0.5.10.12-v2.101.1.APK",
+          "size": 22453103,
+          "digest": "sha256:cfc264737ec62ecb52af3926aee2bbfc662445c52b672d2473edc8d3332ca0ee"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.10.12-v2.101.1.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.6a/DoL-ModLoader-0.5.10.12-v2.101.1.zip",
+          "size": 16883102,
+          "digest": "sha256:dd0e599642d08103be4931781292abd5a5969f3f040f5febfa190ee2c7f0e920"
+        },
+        {
+          "name": "GameOriginalImagePack-0.5.10.12.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.6a/GameOriginalImagePack-0.5.10.12.mod.zip",
+          "size": 12326333,
+          "digest": "sha256:e026cc46142cdf7611841b06d43393f07a0b6df8d5ab4d63e5302ed7d5cf683d"
+        },
+        {
+          "name": "ModI18N-0.5.10.12-chs-1.0.6a.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.10.12-chs-1.0.6a/ModI18N-0.5.10.12-chs-1.0.6a.mod.zip",
+          "size": 13282082,
+          "digest": "sha256:804f8ddfab84492140fccbbfe64bae50766afb160cfca05bc8f9a474b6d2117b"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.8.10-chs-3.1.3a",
+      "published_at": "2026-04-01T12:13:56Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-ModLoader-0.5.8.10-v2.101.1-polyfill.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.8.10-chs-3.1.3a/DoL-ModLoader-0.5.8.10-v2.101.1-polyfill.APK",
+          "size": 22291968,
+          "digest": "sha256:0aafd2de796ccecfdaf80d4a15bf84b84182759bb4eb19b1af221678e63d093c"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.8.10-v2.101.1-polyfill.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.8.10-chs-3.1.3a/DoL-ModLoader-0.5.8.10-v2.101.1-polyfill.zip",
+          "size": 20034488,
+          "digest": "sha256:39ce97b59909618709498e27694cda7fdc6ec199af0581b5461e0de28f9a0f6d"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.8.10-v2.101.1.APK",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.8.10-chs-3.1.3a/DoL-ModLoader-0.5.8.10-v2.101.1.APK",
+          "size": 18710682,
+          "digest": "sha256:748b75e87acb0fd5dc639f082416b58b5c8d36e75ffef5719fdf63c2abe50905"
+        },
+        {
+          "name": "DoL-ModLoader-0.5.8.10-v2.101.1.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.8.10-chs-3.1.3a/DoL-ModLoader-0.5.8.10-v2.101.1.zip",
+          "size": 16510455,
+          "digest": "sha256:befcf2536e55894f66b7696ffbf5d4e6e750cb99ae9a80caecbb5c68a715c387"
+        },
+        {
+          "name": "GameOriginalImagePack-0.5.8.10.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.8.10-chs-3.1.3a/GameOriginalImagePack-0.5.8.10.mod.zip",
+          "size": 11036667,
+          "digest": "sha256:eee444d99f3a90ae227c80be60352bfb3409797e730e71e4597816dcf22868db"
+        },
+        {
+          "name": "ModI18N-0.5.8.10-chs-3.1.3a.mod.zip",
+          "browser_download_url": "https://github.com/Eltirosto/Degrees-of-Lewdity-Chinese-Localization/releases/download/v0.5.8.10-chs-3.1.3a/ModI18N-0.5.8.10-chs-3.1.3a.mod.zip",
+          "size": 12984371,
+          "digest": "sha256:17ce2a62d488c8f822091711ae7128f511d39218e5a2757fa2e60aab415f8487"
+        }
+      ]
+    }
+  ],
+  "DoL-Lyra/Lyra": [
+    {
+      "tag_name": "v0.5.12.13-1.0.1a-1207",
+      "published_at": "2026-12-07T05:18:02Z",
+      "draft": false,
+      "prerelease": true,
+      "assets": [
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-1207.apk",
+          "size": 51869130,
+          "digest": "sha256:90fc4915dd49a0cad859b0ba0635111d1198645b97c9d5508a3507c9da4e943c"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-1207.zip",
+          "size": 44383943,
+          "digest": "sha256:a137971bd3e112557b796aa0d0599df63bbc6d03169e6ffcc2ddae3ffa107614"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-a-1207.apk",
+          "size": 98850250,
+          "digest": "sha256:5a16e83e71c8c9787cbef6c8fd7b3e68303d5d1aca30e0b2cb8464d6ec9defb4"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-a-1207.zip",
+          "size": 91367543,
+          "digest": "sha256:0501a596423cbed78e79093dfb692eeee49f54d35fa7a345f557d0877a83e741"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1207.apk",
+          "size": 114459428,
+          "digest": "sha256:afc054c76610426618548786105010c0ec6026f77dbcf00e9efdf0f90dced231"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1207.zip",
+          "size": 100358469,
+          "digest": "sha256:7595452a97724c71a22b41aa8531c9ea02d27c495592ba894803400f989be3df"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-f-1207.apk",
+          "size": 100750794,
+          "digest": "sha256:b9ae4832ea3425005679492b75028c49f193129dc7ee16fa2ade825da9ddb45b"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-f-1207.zip",
+          "size": 93266789,
+          "digest": "sha256:5f5445fd3fdd7d74d9480797ed3ae51b2236f9e4f615c20bbc477ef254ef8545"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1207.apk",
+          "size": 116359972,
+          "digest": "sha256:02d342f0e87439581afdf27ed31aa397f905baaa039d0d0d6a492dfb9885e4fe"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1207.zip",
+          "size": 102257686,
+          "digest": "sha256:9d869454f9cbdfb86e6e26f63dba6c4af1671cfc251c9f556f050f4f15be4c76"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-m-1207.apk",
+          "size": 92898762,
+          "digest": "sha256:a4bfb53564adcd05144ba994c9838f9c04ef9d8b42054e71f0c289fd1dce7e97"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-m-1207.zip",
+          "size": 85414682,
+          "digest": "sha256:85d6e90ef3e50632f4e9398de6e06ec7f42b9667852a3a573d27ef43294db8a2"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1207.apk",
+          "size": 108507940,
+          "digest": "sha256:6a06d3b7154f41b83dadfba1853d4c009971b0e2b94ca33ac855e944d00a6c51"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1207.zip",
+          "size": 94405602,
+          "digest": "sha256:641a4ec5a675eb445e0c65c08b6b666ac9184b02baed04f23ec1e4cddd8ce770"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-besc-1207.apk",
+          "size": 141563995,
+          "digest": "sha256:de7f06077a9ba7d82b73a49387fd62ed55ae2f35abf7def5883488c2cdaec789"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-besc-1207.zip",
+          "size": 102822770,
+          "digest": "sha256:dbd911e7c4e968e611e3c202a6626dae563b213d7fe9fa1feebf851a0b71eb77"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1207.apk",
+          "size": 150604537,
+          "digest": "sha256:46e86638451ea8e2f114aeab28a008469eac1a18fbacf89884c09e5c4feda238"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1207.zip",
+          "size": 111835403,
+          "digest": "sha256:5abfeae2e81fbb92a3c1c26f8831ef1a7f784900ba4a3009dd5df19c2a038eff"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1207.apk",
+          "size": 166200511,
+          "digest": "sha256:1f98841fdc09f52d2a087b368fc9e9db40d5b915b32d7e4aed542095bcec2dec"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1207.zip",
+          "size": 120816779,
+          "digest": "sha256:77263043ce781f2353e778de1ecf1d42e47793915b89fc4a555272cd66f15ffc"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1207.apk",
+          "size": 157173173,
+          "digest": "sha256:b20907dbc048f16359fa0bbfdb6cd1a2ca072fbdfeeb248b25b477fae4b67409"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1207.zip",
+          "size": 111813721,
+          "digest": "sha256:34e1acc1d60a318a3b8e757c3c37b43450e24354d43b253e7f03cca7d75b697a"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-goose-1207.apk",
+          "size": 176906556,
+          "digest": "sha256:31ffe56309481bbd27e68e42144442844c7eccc0f53dffae413a2aaad4927ea1"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-goose-1207.zip",
+          "size": 138225482,
+          "digest": "sha256:177a4f75412efac67df9fff6ce85120706434af9d45f2abb1c5e8eee115c5cab"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1207.apk",
+          "size": 192511638,
+          "digest": "sha256:f8243ba4ca6efa41a1be75809069d5da097e79e67b31a4819e6c89b854201651"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1207.zip",
+          "size": 147216429,
+          "digest": "sha256:bd0184de2560cbb70e2cf21beea691b30e819983de498f701e998b79f72f4045"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1207.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1207.apk",
+          "size": 141563995,
+          "digest": "sha256:e6f2d8da808930da7f2e2d88e73eaaf4966725a921f553cdfe5164b1817b09df"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1207.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1207/DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1207.zip",
+          "size": 106403439,
+          "digest": "sha256:dedf30c09b10964dfcc670da0f7a70a6a9649e393779ab8fafe4ec729ea5f9d1"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.12.13-1.0.1a-1004.1",
+      "published_at": "2026-10-04T01:16:39Z",
+      "draft": false,
+      "prerelease": true,
+      "assets": [
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-1004.1.apk",
+          "size": 51869130,
+          "digest": "sha256:83182fb53b65a059d0b4522797866af3292b0ca0a2459bb5e694ce53f74c8706"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-1004.1.zip",
+          "size": 44383935,
+          "digest": "sha256:20cfc23caab3fca425615e1ab95bb22d2dbe1b588a9895b4c58e30caaf4aa83e"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-a-1004.1.apk",
+          "size": 98850250,
+          "digest": "sha256:9d845f067043e4c173afee874dc4f69a3df08319cf879fdd0f390d9ade1baf1c"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-a-1004.1.zip",
+          "size": 91367522,
+          "digest": "sha256:a3406d345999249e8af4dac36ac01d18830de1e3016ad7d9379cc3b79f2c790a"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1004.1.apk",
+          "size": 114459428,
+          "digest": "sha256:32bc8499e2dd63ee49c92dd94d9e5b8bad4164e5403db051a16db2d96bc47cdb"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1004.1.zip",
+          "size": 100358460,
+          "digest": "sha256:43db47a429fae604f80c60e6fb64c0c819f3132112192edcf3a20e8ce74c0d68"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-f-1004.1.apk",
+          "size": 100750794,
+          "digest": "sha256:76491ea8403576f36e1b8ce5ed56b2a5397cd220d216c154b338ab46256a44f3"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-f-1004.1.zip",
+          "size": 93266796,
+          "digest": "sha256:969cc53e19d35e7a6613ad46e70c45c54f21da99dfd716db00cd9aa22bf9d151"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1004.1.apk",
+          "size": 116359972,
+          "digest": "sha256:2dd184e7f4cecac8985742982e9b679d466fbe6a4fd3bef2dd5404906ca05b98"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1004.1.zip",
+          "size": 102257699,
+          "digest": "sha256:9339c518b3ea5e12962950b7eca37842827c96baa764791c9d9f2237881e2f6b"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-m-1004.1.apk",
+          "size": 92898762,
+          "digest": "sha256:767d5ab727baa6d61469739e3027f0f714389b646c2c2a2f285c34184e9e5d31"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-m-1004.1.zip",
+          "size": 85414698,
+          "digest": "sha256:9e550dccfe1429f28e84cf6b7488f2bca3ac65d0b94296e7c7b9168c384f6165"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1004.1.apk",
+          "size": 108507940,
+          "digest": "sha256:49cb14b6a91223d35c957bf759a1c133512f066e5aac566aee7163c342044add"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1004.1.zip",
+          "size": 94405611,
+          "digest": "sha256:29adb81a35b4abeeb177e124d7ecbe5591c41c3a67d248a7580031ac0839a881"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-besc-1004.1.apk",
+          "size": 141568187,
+          "digest": "sha256:3aff884b038cb251125eaa23ad3058fea846530f14cd4139445cea92c8136593"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-besc-1004.1.zip",
+          "size": 102824262,
+          "digest": "sha256:269456c63c14d3f4acf628e88cc376910b7fa2accfa8667831007b69f64135aa"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1004.1.apk",
+          "size": 150608729,
+          "digest": "sha256:27a35c540f8846441562906c5d16be387aaf813ba15a2b03a4389d9fe0795db2"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1004.1.zip",
+          "size": 111836894,
+          "digest": "sha256:d7ea9656b7ebb43380ea87114040a2c65bfb0e2399af0e0aa76f0c8b46811307"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1004.1.apk",
+          "size": 166200607,
+          "digest": "sha256:d990f7d9930b16d099bc667c4674ed1e6c5fff372f6042d4ace8032f05ad6c10"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1004.1.zip",
+          "size": 120818277,
+          "digest": "sha256:8df668d3f28a54a55fd074efd60a736b7758b99e1140514e21611f8589bb31a9"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1004.1.apk",
+          "size": 157173269,
+          "digest": "sha256:9daa8fd3b51b338eaf64e484ffd38a6ed00faa5211805cb04fa4973547e3a831"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1004.1.zip",
+          "size": 111815149,
+          "digest": "sha256:47a793b1c06c36aea5388d9743d50f1ab2557deae6c4155f92cded5a237b7b70"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-goose-1004.1.apk",
+          "size": 176906556,
+          "digest": "sha256:56d918958bf05cb0ac57dd60f5219c2f381526c91ddb3f41ece18986b0cdace2"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-goose-1004.1.zip",
+          "size": 138225492,
+          "digest": "sha256:61396588583c5b032bad06e848c898317c22f9c0847dcba4b51b1ca91e0fbbd7"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1004.1.apk",
+          "size": 192511638,
+          "digest": "sha256:bf2d56801fcae816e1a4c882b3c18f46e2b07059eec7299b00bd0d6f3cb3baca"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1004.1.zip",
+          "size": 147216441,
+          "digest": "sha256:783f3784b5fd8ecbc2f710b7984644cd3218b01ddeb2d1c24cd86f93e7ff0d6a"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1004.1.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1004.1.apk",
+          "size": 141568187,
+          "digest": "sha256:eeb529df5d0b9316a3adc4cbab984f289265c1c6cb86b2bead8e539593cc721d"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1004.1.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004.1/DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1004.1.zip",
+          "size": 106404872,
+          "digest": "sha256:0fc0123d68bafc5c2825c9bcb025e707282305ca7b1fd01a56e50bf1f8f12fbe"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.12.13-1.0.1a-1004",
+      "published_at": "2026-10-03T23:36:16Z",
+      "draft": false,
+      "prerelease": true,
+      "assets": [
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-1004.apk",
+          "size": 51865034,
+          "digest": "sha256:db5a187ac37f11321a2fce5509af73fb90311f0ab054011d3d3019385d3926ed"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-1004.zip",
+          "size": 44382935,
+          "digest": "sha256:8c60d90b50db1b1ecd1a04abc051159aa21b332c05532cfbeb76349a076dfbe0"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-a-1004.apk",
+          "size": 98850250,
+          "digest": "sha256:ab94643f908a1338c7ada643e33d0615ebe469c062b763608964ecef8c2387f2"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-a-1004.zip",
+          "size": 91366238,
+          "digest": "sha256:dba5cbdf1a95e698fc828b11a31b2fd35fdab550c7a9dc378d01d723ec8b81d2"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1004.apk",
+          "size": 114459428,
+          "digest": "sha256:63b789669e35e49887c198c82428e4747d32eb6da9267bb2fd3ffab77ed07838"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-a-ucb-1004.zip",
+          "size": 100357146,
+          "digest": "sha256:882a570a9395f3ee674718a11532658e80ab4d85fd08366ae1afc0a24056aa2b"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-f-1004.apk",
+          "size": 100750794,
+          "digest": "sha256:cfcb57a0849a15e868318a6319768ef5c8a85c8b68ba8307f108709995b6118a"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-f-1004.zip",
+          "size": 93266438,
+          "digest": "sha256:d812d40d08368e55a2cf56d120621124ba8fcfdd88f6193a35a67b7fc63f5a9d"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1004.apk",
+          "size": 116359972,
+          "digest": "sha256:de590f83c37959ca8c26e9d3f7445386cc0c8c4ffd278996d08880f62a6ce46b"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-f-ucb-1004.zip",
+          "size": 102257328,
+          "digest": "sha256:9aa54452d3eacef3de610fdbb562c765c3931f0415cd9c56432b3407282e89c0"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-m-1004.apk",
+          "size": 92898762,
+          "digest": "sha256:57a1a6c8a763f4c292d60d0029bf965442cd8bd15a0e2c32f911c4c36969d8fb"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-m-1004.zip",
+          "size": 85414341,
+          "digest": "sha256:75434d78074c4026cf76a0864643574171387c723038e371cf438a94a156a92b"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1004.apk",
+          "size": 108507940,
+          "digest": "sha256:cef31b8b8fc7d89cdf3e568ea0958b30825c965b6a0be25d9df44eb1e5943588"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-au-m-ucb-1004.zip",
+          "size": 94405268,
+          "digest": "sha256:07e2f3fd644ff6f8b46860d1e645200e00b020c80b53906b331210c61abac9da"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-besc-1004.apk",
+          "size": 141564091,
+          "digest": "sha256:9c116b86a055ae5eb5243bb340bee35dfedc4de333ea0f8f680da33c1e2f1799"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-besc-1004.zip",
+          "size": 102823184,
+          "digest": "sha256:b9295e71a5ccd323637b3b3b4ac766f0f54c377c2e5a4967fa76852ed0d53514"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1004.apk",
+          "size": 150604633,
+          "digest": "sha256:7f4718f4f1607c7075c85743cf0bff322fbe5f532fffe70f0efa2474e1a1cbf2"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-1004.zip",
+          "size": 111835814,
+          "digest": "sha256:5941661f85f7332130dd08e38557d31ca4db1d766926c53066f0b9ebe6cde48f"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1004.apk",
+          "size": 166200607,
+          "digest": "sha256:34c0b8958471e3b49a6c0d7d416ac8ad79f36c3ace4eeadd36992a20e733e70e"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-besc-hikari-ucb-1004.zip",
+          "size": 120817194,
+          "digest": "sha256:468ef4e952d9aff3bc5e78be66ee5e26839f755839ec32dd0d12f49b0146f93f"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1004.apk",
+          "size": 157173269,
+          "digest": "sha256:f3eb20bce848360634d191f13df0d5498f2bab28432ec922540586a108b2f669"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-besc-ucb-1004.zip",
+          "size": 111814094,
+          "digest": "sha256:62171efa644e91c1a4b8eec796cb96c546cc378318c144c7b22a750a4e410268"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-goose-1004.apk",
+          "size": 176902460,
+          "digest": "sha256:3ebee1e08df9ad219f07cd4fd93dcfb64dae1596f6f5e53694259feab1d49d88"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-goose-1004.zip",
+          "size": 138224461,
+          "digest": "sha256:17be55cbf27d2b339f89755d1f4f764835c402b53ee9b24d4df2592e4953fca5"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1004.apk",
+          "size": 192511638,
+          "digest": "sha256:26ab95f41bd5f6dfe8de0a639c29ff206110cc5e0cd7f20352eaa25cff3c538a"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-goose-ucb-1004.zip",
+          "size": 147215366,
+          "digest": "sha256:398edddd3ec1d5792c9bee5278528701923635da3640c2e8dd78c603ad0029b1"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1004.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1004.apk",
+          "size": 141564091,
+          "digest": "sha256:0a3b020cb3398a66529b4b15915ab9c2b94144949aacfb0b20fedb852221e8fc"
+        },
+        {
+          "name": "DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1004.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.12.13-1.0.1a-1004/DoL-0.5.12.13-Lyra-1.0.1a-polyfill-besc-1004.zip",
+          "size": 106404569,
+          "digest": "sha256:2722c00ce41aee86c0620efea2baade13aa7825f2a067e3b0eb161d39d39ddc4"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.11.9-1.0.0a-0815",
+      "published_at": "2026-08-15T03:35:34Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-0815.apk",
+          "size": 50766854,
+          "digest": "sha256:3a3f980b238d4dfde1741ec142908cf2cc7a9632f82f93fbbc0c655c6e50c11f"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-0815.zip",
+          "size": 43194547,
+          "digest": "sha256:dc2a59175b94044400cb216740c279524c24392598ab292d916765661e3b497c"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-a-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-a-0815.apk",
+          "size": 97752070,
+          "digest": "sha256:97e462667fc524fc6b4e306b242c97bddd3d5369ee9479c9aa3decfe278f8554"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-a-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-a-0815.zip",
+          "size": 90177727,
+          "digest": "sha256:0411f70a65acf03b3ad210a2ba3c8e0b5644ade8311be7115465e6aa4d4faff3"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-a-ucb-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-a-ucb-0815.apk",
+          "size": 113357152,
+          "digest": "sha256:ae53b4fd1e877b42ee962c27d361d460f13be9a7734e4e4258f5b57bdc40b983"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-a-ucb-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-a-ucb-0815.zip",
+          "size": 99168623,
+          "digest": "sha256:22ce02e8977d1af078eb8541248cac2e011a6e2299e58095efa2ca64fbd336dd"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-f-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-f-0815.apk",
+          "size": 99648518,
+          "digest": "sha256:b6e271bce94280df585c244c2cb10d77a12e88456663716b6772ad8e8848bdd2"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-f-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-f-0815.zip",
+          "size": 92077234,
+          "digest": "sha256:e40a752b5d8875a393469ab2749669fe8864368228a514c31f6a1bd082de1de9"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-f-ucb-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-f-ucb-0815.apk",
+          "size": 115257696,
+          "digest": "sha256:f372c8bbc50d53b18273a83434722c3d92da11648433b2f8a2aece9a15615884"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-f-ucb-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-f-ucb-0815.zip",
+          "size": 101068152,
+          "digest": "sha256:3b62dea4d698a27e2d552eb5e3ad5d2d1c118738ea5b18559e957a0541d16860"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-m-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-m-0815.apk",
+          "size": 91800582,
+          "digest": "sha256:eaa24450dac2c78ba701701798bae5605f2120c464e627ae64b0e92636aa1aa3"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-m-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-m-0815.zip",
+          "size": 84225680,
+          "digest": "sha256:149861ee2a1dc641124ae6ad55d55c16c2bdeba6c0abd7f055b3f90668cdf706"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-m-ucb-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-m-ucb-0815.apk",
+          "size": 107405664,
+          "digest": "sha256:12c3110d2f3eac6dc6c1e1d698daab85b22fc9d27ed01aa35fe5eb95415670ca"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-au-m-ucb-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-au-m-ucb-0815.zip",
+          "size": 93216617,
+          "digest": "sha256:561f3256224fb5b79675cac7ed85728c45a081a80f4c8f5b218db29a263922e1"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-besc-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-besc-0815.apk",
+          "size": 137631427,
+          "digest": "sha256:944bc79fb6cba48c53ac92670c7ec188c76562854af115275089171cbf33974c"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-besc-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-besc-0815.zip",
+          "size": 99212193,
+          "digest": "sha256:858a80e0ee68558ac8b31ad55b3fb67ba438e8d06c4845742408636aa3ed7145"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-besc-hikari-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-besc-hikari-0815.apk",
+          "size": 146630424,
+          "digest": "sha256:03c94f907269a25bd0649b46f51ac4e7136ea7d09dc440cdb33c590f08dd8d6b"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-besc-hikari-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-besc-hikari-0815.zip",
+          "size": 108181910,
+          "digest": "sha256:0516554e98017d703ba3f10d8180c0e915e1852ae1834dfb7fb9fb06b87d4f1e"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-besc-hikari-ucb-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-besc-hikari-ucb-0815.apk",
+          "size": 162073460,
+          "digest": "sha256:1054d3016e8b2362791478e60a7421e43c98dbd650271f52d0fac27347c5c05c"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-besc-hikari-ucb-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-besc-hikari-ucb-0815.zip",
+          "size": 117031895,
+          "digest": "sha256:4dd2f2c3d705b894bda563e81a888cf2c761fe9bf9be4f4dc94a48df2799a405"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-besc-ucb-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-besc-ucb-0815.apk",
+          "size": 153091763,
+          "digest": "sha256:82c26770763b0b7c076e08268f3765b5c568b76dcd19040185f15ae276b0feec"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-besc-ucb-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-besc-ucb-0815.zip",
+          "size": 108071696,
+          "digest": "sha256:dc3c9857004b685060d5b373cdc0f780f4975c3b5bc6023654d2eea4ff365a2f"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-goose-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-goose-0815.apk",
+          "size": 172521897,
+          "digest": "sha256:98a4af9429c88636a76c85ceee196a684b29af70a12c16668d62e8d7865c146d"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-goose-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-goose-0815.zip",
+          "size": 134092159,
+          "digest": "sha256:7c33052619b58437a500813f5993e1078cf56f08f420477b49e8d3e3dc0bfa40"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-goose-ucb-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-goose-ucb-0815.apk",
+          "size": 187982233,
+          "digest": "sha256:bc2cece241947421bfcfb3027fc38497477ebbed0a7402c18b5b497e107abdfe"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-goose-ucb-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-goose-ucb-0815.zip",
+          "size": 142951664,
+          "digest": "sha256:19f6e240d0e198a7e43bbdc91e4a07ae63f63c89af84878a29a97941b0600e8d"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-polyfill-besc-0815.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-polyfill-besc-0815.apk",
+          "size": 137631427,
+          "digest": "sha256:2af6d39c31830358dc44a332b1e5f89f2eac5afad40c59e1158f0615292dabe3"
+        },
+        {
+          "name": "DoL-0.5.11.9-Lyra-1.0.0a-polyfill-besc-0815.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.11.9-1.0.0a-0815/DoL-0.5.11.9-Lyra-1.0.0a-polyfill-besc-0815.zip",
+          "size": 102792361,
+          "digest": "sha256:f62299345f7fd04db83bcf6e523d7b0c8c51780b88febea345cac45d09105aea"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.10.12-1.0.8a-0628",
+      "published_at": "2026-06-28T09:51:16Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-0628.apk",
+          "size": 53061247,
+          "digest": "sha256:e684a374662faab7f57f3ac78dda29b3366874235ef082617586b5881404d991"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-0628.zip",
+          "size": 42117959,
+          "digest": "sha256:b3b0ffcd9f06b540d80b3dba337cbf469e332f0c5bc2dfd78a9fb2360467b6b7"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-a-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-a-0628.apk",
+          "size": 100046463,
+          "digest": "sha256:04270b393cf311043513f712ad5a7ead207193711e450062b3f72bc0f7e00f8e"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-a-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-a-0628.zip",
+          "size": 89100672,
+          "digest": "sha256:dfe229fe4dec37f61ca8b9a14b30fbfc3b4fa71c119754baa006f31b6222ccf9"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-a-ucb-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-a-ucb-0628.apk",
+          "size": 120113868,
+          "digest": "sha256:4f6ad67cbd82efc69377841296b8cc38fec97c878f21db229d927af77b29fd68"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-a-ucb-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-a-ucb-0628.zip",
+          "size": 101351542,
+          "digest": "sha256:b5d80a72fd0c28a09398b1aafd8daa6c33e569d93d4773fa36e750c046c923e0"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-f-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-f-0628.apk",
+          "size": 101947007,
+          "digest": "sha256:e630b1922afe7115f3d3a014ba7d81f1cc257f068be7dd387e3cda06cddc165d"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-f-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-f-0628.zip",
+          "size": 91001085,
+          "digest": "sha256:f00fd1a2c3b24db0dc8eeaef03f2cee597b6d97f70a31435f9c59877aa7bd412"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-f-ucb-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-f-ucb-0628.apk",
+          "size": 122018508,
+          "digest": "sha256:3c9d12e9de0cdc0f7b5fd6fb68609fd393e2726f5851b3587d0b4eccb5568228"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-f-ucb-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-f-ucb-0628.zip",
+          "size": 103251931,
+          "digest": "sha256:bf7a52b62c2c4c0a22db5bb87074ce99a00eb5ee9364276ac3b7eb1befe003f8"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-m-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-m-0628.apk",
+          "size": 94094975,
+          "digest": "sha256:979d4af83fcda1433b6335296426919182c91bcf4ac83bb75d90a5ba99a6d28c"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-m-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-m-0628.zip",
+          "size": 83149465,
+          "digest": "sha256:fc62c71a66dd09c4e871b91897af4eada5ba0ebfa9fdcefe566a85c93da6681d"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-m-ucb-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-m-ucb-0628.apk",
+          "size": 114166476,
+          "digest": "sha256:f89b838f58f18281a77f7d3c050ecec8b23eba5b17fc6cb75bfced99ce8f7b7b"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-au-m-ucb-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-au-m-ucb-0628.zip",
+          "size": 95400310,
+          "digest": "sha256:9e6b85bbcbe789465645c7a7c9f36ab0b9d0052c904d6e276638ffa9d83adc82"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-besc-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-besc-0628.apk",
+          "size": 180294062,
+          "digest": "sha256:8f86ff4191a998dacb1a46d36b1741e94559ca27dd1bc0f791ceb0b00b4a21d2"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-besc-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-besc-0628.zip",
+          "size": 114293388,
+          "digest": "sha256:73fc0a2578db165e0050c0ea01cb75945f577c65ae60d173f75dd9ba3407f923"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-besc-hikari-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-besc-hikari-0628.apk",
+          "size": 197905842,
+          "digest": "sha256:f51f93e1671ceea35f8e5abfca8ff52c29655852f368ab40a5eb83932d9f27df"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-besc-hikari-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-besc-hikari-0628.zip",
+          "size": 130212355,
+          "digest": "sha256:1805599a906c9d459524a5aeab2455f080f078ee445798fde4c450986a63bd4b"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-besc-hikari-ucb-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-besc-hikari-ucb-0628.apk",
+          "size": 212434376,
+          "digest": "sha256:d29bed963f728c13caad2b37b3af211411f014e66090d20994e66af9e1544289"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-besc-hikari-ucb-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-besc-hikari-ucb-0628.zip",
+          "size": 139231578,
+          "digest": "sha256:8359bfa05c0fa80597b01f9bb0a2fe7630d864996402430b979c315d4dc85585"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-besc-ucb-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-besc-ucb-0628.apk",
+          "size": 200312780,
+          "digest": "sha256:cd80bc30965b0db073c2e816e8b5346397f486af494953e48f86f97621259850"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-besc-ucb-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-besc-ucb-0628.zip",
+          "size": 126508332,
+          "digest": "sha256:643222e3f46b40098db694a3dd029b01cacc58ea1e48051426b08e9d7a6bfcc7"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-goose-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-goose-0628.apk",
+          "size": 159940497,
+          "digest": "sha256:001f346061982052b5512b13c698b826b554e0d1d7bf087a6c95220d7d7b75ac"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-goose-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-goose-0628.zip",
+          "size": 122761107,
+          "digest": "sha256:0f99a9215618a997b7b74756a1260849b183a5a5008610d793451878997dcfcb"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-goose-ucb-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-goose-ucb-0628.apk",
+          "size": 179989785,
+          "digest": "sha256:5b0aedb2337403c94eac63e36b1f560d38aa9ca5c17c31eaf4e6a3a4f6fb7859"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-goose-ucb-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-goose-ucb-0628.zip",
+          "size": 134997504,
+          "digest": "sha256:9b201a708b15c4c420916aa8c24b145fc71decd3211e5858fdd2ebc29463c918"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-polyfill-besc-0628.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-polyfill-besc-0628.apk",
+          "size": 180294062,
+          "digest": "sha256:3a445f6517a3b93c3aa9c59ce91aff47e3d954b7151a0d74aadb7b54a26a5e99"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.8a-polyfill-besc-0628.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.8a-0628/DoL-0.5.10.12-Lyra-1.0.8a-polyfill-besc-0628.zip",
+          "size": 117873901,
+          "digest": "sha256:6b7c71caa3044f63f5cfc1202540c6eb3838eab7d709c15343aa91f5a970a8b9"
+        }
+      ]
+    },
+    {
+      "tag_name": "v0.5.10.12-1.0.7a-0625",
+      "published_at": "2026-06-25T15:02:32Z",
+      "draft": false,
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-0625.apk",
+          "size": 49374847,
+          "digest": "sha256:a475892ced8fbcdf6c87fc8720da825cefbbfe688372ba97ada6301f4972671b"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-0625.zip",
+          "size": 42008806,
+          "digest": "sha256:a303fc1bd87fc4ac5f89e75154a4727bed9c7913cf714c68218537b31fdc9caf"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-a-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-a-0625.apk",
+          "size": 96355967,
+          "digest": "sha256:cf917066bf5509ff8d5276e0fdd827816a320ff06b61e08581ba330815c755e1"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-a-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-a-0625.zip",
+          "size": 88991143,
+          "digest": "sha256:444286d3acd67a7da1a5b91f45deeb30593e2b7520129f3907b955dcf997c0c2"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-a-ucb-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-a-ucb-0625.apk",
+          "size": 116427468,
+          "digest": "sha256:198cfff5d9e164e3c1aa09861db8efeeb39d566f950f94b1762a8d215847aefc"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-a-ucb-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-a-ucb-0625.zip",
+          "size": 101242024,
+          "digest": "sha256:3baf024a9dc2e64c9840ea1c42209002af39ed23dc78d70f3b2850ee543ea91b"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-f-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-f-0625.apk",
+          "size": 98256511,
+          "digest": "sha256:d54c02875397dc0e33a04f42b84998da71e57f7e8e6bed17b1e60d6320a60065"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-f-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-f-0625.zip",
+          "size": 90892052,
+          "digest": "sha256:12097f5c92d2afe92bb03140bce258cfacda6cd58f6df06883392c38eaaaffec"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-f-ucb-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-f-ucb-0625.apk",
+          "size": 118328012,
+          "digest": "sha256:4857b9cb5cba1e98760f057723cef1584d24c3a4cffdcf175cd24cfe29fd3e87"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-f-ucb-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-f-ucb-0625.zip",
+          "size": 103142927,
+          "digest": "sha256:ccf0a9bc734f2c7ee3a7521d739ada87018ac92e236c0ce21bc8b626de74254e"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-m-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-m-0625.apk",
+          "size": 90404479,
+          "digest": "sha256:9b9bd09981286b58b938ab4f4ad74fd0d9c250feb911b7cae3a584d11929110e"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-m-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-m-0625.zip",
+          "size": 83040605,
+          "digest": "sha256:d86fb287e7ea072e12ac4e033f7d080dae5a58e9ed6b778b2a669ef6a635a987"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-m-ucb-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-m-ucb-0625.apk",
+          "size": 110475980,
+          "digest": "sha256:7a7cbda4e307315d00e464fae8c1e9009242a43749046f77c099838d2a769644"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-au-m-ucb-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-au-m-ucb-0625.zip",
+          "size": 95291470,
+          "digest": "sha256:0ce0fc0bd8cd2d5e54b6a3355006cd0ae1ef9ec277c1724faf68d50f7199a379"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-besc-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-besc-0625.apk",
+          "size": 176603566,
+          "digest": "sha256:c25b08f104c3327f5edf0989c947c3b89d29c08b0d22dd149ac7608c0728898a"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-besc-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-besc-0625.zip",
+          "size": 114184216,
+          "digest": "sha256:be758d7b0c5fda689f74b7d3e5ccfceba4786aa715186fad6f5e1848783db899"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-besc-hikari-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-besc-hikari-0625.apk",
+          "size": 194215346,
+          "digest": "sha256:55a8fb054e73d964b24c9f6212fb96a33e63c6927e3f67371c2a836a75234927"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-besc-hikari-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-besc-hikari-0625.zip",
+          "size": 130103172,
+          "digest": "sha256:aae0ca6baa7582a9e4f1a8ed3d219c1e472bea15231b551f920f41cbe1c08b6d"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-besc-hikari-ucb-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-besc-hikari-ucb-0625.apk",
+          "size": 208743880,
+          "digest": "sha256:a390319dc7be6fe5f53d293b79644c3677dc3fd01ca276604ba4e486a757900f"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-besc-hikari-ucb-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-besc-hikari-ucb-0625.zip",
+          "size": 139122372,
+          "digest": "sha256:1369c70d9560180de3bddab022e2c5d069a4f8524e43fc487c5cb0fa212af192"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-besc-ucb-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-besc-ucb-0625.apk",
+          "size": 196622284,
+          "digest": "sha256:9c05d2cc6ec25ae809d3575d03cb34c051c148c9702e7f48f7615cad7afe185c"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-besc-ucb-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-besc-ucb-0625.zip",
+          "size": 126399145,
+          "digest": "sha256:38db39f5a3eb936878430ade5cc8e53980f9bc4410d8ca50eddbde827e111722"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-goose-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-goose-0625.apk",
+          "size": 156254097,
+          "digest": "sha256:ab93c9025951fc148212bdac29549a15f315ed63915eaa0c66b78e9073a1a736"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-goose-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-goose-0625.zip",
+          "size": 122651944,
+          "digest": "sha256:72edfaf81992870a4a1133c6bc02a159df63b85459f5922e857a023fab95a4e4"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-goose-ucb-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-goose-ucb-0625.apk",
+          "size": 176299289,
+          "digest": "sha256:4b52394726fbd4bbe1fc82cd37461263049cf98a751f3af4212ae93bba2aafa3"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-goose-ucb-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-goose-ucb-0625.zip",
+          "size": 134888287,
+          "digest": "sha256:5daf38d2cbed680673f1f1509ed6ac71a44d4ce11eb212c4f32cc30c7cf9a8a6"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-polyfill-besc-0625.apk",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-polyfill-besc-0625.apk",
+          "size": 176603566,
+          "digest": "sha256:4079f1ff2630feacc26aa2b92deda101cc3883aa53a6a751933220e73badbcec"
+        },
+        {
+          "name": "DoL-0.5.10.12-Lyra-1.0.7a-polyfill-besc-0625.zip",
+          "browser_download_url": "https://github.com/DoL-Lyra/Lyra/releases/download/v0.5.10.12-1.0.7a-0625/DoL-0.5.10.12-Lyra-1.0.7a-polyfill-besc-0625.zip",
+          "size": 117765117,
+          "digest": "sha256:fa5a5ef88fee01e4885839ff6a86a8f6477b1b811084604eb8bf02e34dc6c243"
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-//! Signed catalogue only; no remote commands, file operations, or client identity.
+//! Signed feature switches; no remote commands, file operations, or client identity.
 use super::*;
 use ring::signature::{UnparsedPublicKey,ED25519};
 use semver::Version;
@@ -28,13 +28,15 @@ fn validate(raw:&[u8],key:&[u8],time:i64,prior:&V)->Result<V>{
     ensure!(serial>0 && (serial>old || (serial==old && prior["digest"]==fingerprint)),"拒绝旧目录或同序号变更");
     let min=Version::parse(text(&p,"minimum"))?;
     let latest=Version::parse(text(&p,"latest"))?;
-    let current=Version::parse(env!("CARGO_PKG_VERSION"))?;
+    // The fix suffix is a local build label, not an older prerelease for policy purposes.
+    let app=env!("CARGO_PKG_VERSION");
+    let current=Version::parse(app.strip_suffix("-fix").unwrap_or(app))?;
     ensure!(min<=latest && p["catalog"].is_object() && FLAGS.iter().all(|k|p["features"][*k].is_boolean()),"无效的版本或开关");
     ensure!(p["master"].is_boolean() && p["maintenance"].is_boolean() && p["announcement"].as_str().is_some_and(|s|s.chars().count()<=300),"缺少管理策略");
     let blocked=current<min || p["maintenance"]==true || p["master"]!=true;
     for k in FLAGS {p[k]=json!(!blocked && p["features"][k]==true && (k!="apk" || PLATFORM=="android"));}
     p["verified"]=json!(true); p["blocked"]=json!(blocked); p["update"]=json!(latest>current); p["digest"]=json!(fingerprint);
-    p["message"]=json!(if current<min{"请更新启动器，本地功能仍可使用"}else if p["maintenance"]==true{"在线服务维护中"}else if blocked{"管理员已暂停在线下载"}else if latest>current{"有新版启动器，请先备份存档再更新"}else if FLAGS.iter().all(|k|p[*k]!=true){"在线资源暂停，已安装版本和本地导入不受影响"}else{"仅显示签名目录中核准的附件"});
+    p["message"]=json!(if current<min{"请更新启动器，本地功能仍可使用"}else if p["maintenance"]==true{"在线服务维护中"}else if blocked{"管理员已暂停在线下载"}else if latest>current{"有新版启动器，请先备份存档再更新"}else if FLAGS.iter().all(|k|p[*k]!=true){"在线资源暂停，已安装版本和本地导入不受影响"}else{"自动获取上游版本，按分类开关控制。安装前请核对来源与授权。"});
     Ok(p)
 }
 fn fetch()->Result<V>{
@@ -62,22 +64,21 @@ pub(super) fn check()->Result<V>{
 }
 pub(super) fn enabled(k:&str)->bool{ACTIVE.lock().as_ref().is_some_and(|p|available(p,k,now()))}
 pub(super) fn require(k:&str)->Result<()>{ensure!(enabled(k),"该在线功能暂停，请检查更新；本地功能不受影响");Ok(())}
-pub(super) fn releases(repo:&str)->Result<V>{
-    let guard=ACTIVE.lock();let p=guard.as_ref().context("请先检查更新")?;
-    ensure!(FLAGS.iter().any(|k|available(p,k,now())),"在线目录暂停");
-    let mut rels=rows(&p["catalog"][repo]).to_vec();
-    for rel in &mut rels{ensure!(rel.is_object(),"目录格式无效");rel["catalog_source"]=json!("已签名");}
-    Ok(V::Array(rels))
-}
 fn matches(p:&V,k:&str,a:&V,t:i64)->bool{
     if !available(p,k,t) || !valid_hash(text(a,"sha256")){return false;}
-    let Some(map)=p["catalog"].as_object() else{return false};
-    map.values().flat_map(rows).filter(|r|r["tag_name"]==a["tag"]).flat_map(|r|rows(&r["assets"])).any(|item|{
-        rows(&item["scopes"]).iter().any(|v|v==k) && item["browser_download_url"]==a["url"] && item["name"]==a["file"] && item["size"]==a["size"] && item["digest"]==format!("sha256:{}",text(a,"sha256"))
-    })
+    // Never accept a URL from the webview. Only allow a native-built asset from a known
+    // repository or an exact pinned record. A signed record for the same URL pins its bytes.
+    if !upstream::permitted(k,a){return false}
+    let Some(map)=p["catalog"].as_object()else{return false};
+    for item in map.values().flat_map(rows).flat_map(|r|rows(&r["assets"])) {
+        if item["browser_download_url"]==a["url"] {
+            return item["name"]==a["file"] && item["size"]==a["size"] && item["digest"]==format!("sha256:{}",text(a,"sha256"));
+        }
+    }
+    true
 }
 pub(super) fn permits(k:&str,a:&V)->bool{ACTIVE.lock().as_ref().is_some_and(|p|matches(p,k,a,now()))}
-pub(super) fn authorize(k:&str,a:&V)->Result<()>{ensure!(permits(k,a),"附件未经审核、已撤回或已过期");Ok(())}
+pub(super) fn authorize(k:&str,a:&V)->Result<()>{ensure!(permits(k,a),"该类别已暂停、权限已过期或附件校验信息不符");Ok(())}
 #[cfg(test)] mod tests{
     use super::*;
     use ring::signature::{Ed25519KeyPair,KeyPair};
@@ -86,16 +87,20 @@ pub(super) fn authorize(k:&str,a:&V)->Result<()>{ensure!(permits(k,a),"附件未
         let signer=Ed25519KeyPair::from_pkcs8(pair.as_ref()).unwrap();
         let key=signer.public_key().as_ref();
         let sign=|p:&V|{let s=p.to_string(); json!({"payload":s,"signature":hex::encode(signer.sign(s.as_bytes()))}).to_string().into_bytes()};
-        let mut p=json!({"product":"dol-launcher","schema":1,"serial":2,"platform":PLATFORM,"issued":100,"expires":200,"minimum":"0.0.1","latest":"5.0.0","master":true,"maintenance":false,"announcement":"","features":{"beauty":false,"games":false,"mods":true,"repair":false,"apk":false},"catalog":{"sample":[{"tag_name":"a","assets":[{"name":"sample.zip","size":12,"browser_download_url":"https://example.org/a","digest":format!("sha256:{}","a".repeat(64)),"scopes":["mods"]}]}]}});
+        let mut p=json!({"product":"dol-launcher","schema":1,"serial":2,"platform":PLATFORM,"issued":100,"expires":200,"minimum":"0.0.1","latest":"5.0.0","master":true,"maintenance":false,"announcement":"","features":{"beauty":false,"games":false,"mods":true,"repair":false,"apk":false},"catalog":{"sample":[{"tag_name":"a","assets":[{"name":"DoL-Hotkeys-demo.mod.zip","size":12,"browser_download_url":"https://github.com/Quqooo/DoL-Hotkeys/releases/download/a/DoL-Hotkeys-demo.mod.zip","digest":format!("sha256:{}","a".repeat(64)),"scopes":["mods"]}]}]}});
         let old=json!({"serial":1});let good=sign(&p);let checked=validate(&good,key,150,&old).unwrap();
         assert_eq!(checked["update"],true);assert_eq!(checked["blocked"],false);
-        let mut a=json!({"tag":"a","file":"sample.zip","url":"https://example.org/a","size":12,"sha256":"a".repeat(64)});
+        let mut a=json!({"tag":"a","file":"DoL-Hotkeys-demo.mod.zip","url":"https://github.com/Quqooo/DoL-Hotkeys/releases/download/a/DoL-Hotkeys-demo.mod.zip","size":12,"sha256":"a".repeat(64)});
         assert!(matches(&checked,"mods",&a,150));assert!(!matches(&checked,"games",&a,150));assert!(!matches(&checked,"mods",&a,200));
+        let mut auto=p.clone();auto["catalog"]=json!({});auto["minimum"]=json!("0.2.1");auto["latest"]=json!("0.2.1");
+        let allow=validate(&sign(&auto),key,150,&old).unwrap();assert_eq!(allow["update"],false);assert!(!allow["blocked"].as_bool().unwrap());
+        assert!(matches(&allow,"mods",&a,150));assert!(!matches(&allow,"beauty",&a,150));assert!(!matches(&allow,"mods",&a,201));
+        let mut rogue=a.clone();rogue["url"]=json!("https://example.org/evil");assert!(!matches(&allow,"mods",&rogue,150));
         a["sha256"]=json!("b".repeat(64));assert!(!matches(&checked,"mods",&a,150));
         for t in [99,200]{assert!(validate(&good,key,t,&old).is_err());}
         for prior in [json!({"serial":3}),json!({"serial":2,"digest":"other"})]{assert!(validate(&good,key,150,&prior).is_err());}
         assert!(validate(&good,&[0;32],150,&old).is_err());
-        let bad=String::from_utf8(good).unwrap().replace("sample.zip","sample.bin");assert!(validate(bad.as_bytes(),key,150,&old).is_err());
+        let bad=String::from_utf8(good).unwrap().replace("DoL-Hotkeys-demo.mod.zip","DoL-Hotkeys-demo.mod.bin");assert!(validate(bad.as_bytes(),key,150,&old).is_err());
         for (field,off) in [("master",false),("maintenance",true)]{let mut x=p.clone();x[field]=json!(off);let locked=validate(&sign(&x),key,150,&old).unwrap();assert!(locked["blocked"]==true && locked["mods"]==false);}
         p["minimum"]=json!("4.0.0");let blocked=validate(&sign(&p),key,150,&old).unwrap();assert_eq!(blocked["blocked"],true);assert_eq!(blocked["mods"],false);
         p["platform"]=json!("wrong");assert!(validate(&sign(&p),key,150,&old).is_err());

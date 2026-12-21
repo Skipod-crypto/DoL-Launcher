@@ -38,9 +38,9 @@ const BASE: &[(&str, &str, &str, &str, &str, bool)] = &[
     ("maple", "MaplebirchLeaf/SCML-DOL-maplebirchFramework", "枫桦框架", "maplebirch-", "前置框架", true),
     ("chs", CHS, "中文汉化", "ModI18N-", "汉化", true),
 ];
-static SNAPSHOT: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../tests/fixtures/market.json"); #[cfg(not(test))] let data="{}"; data}).expect("market snapshot"));
-static WIKI: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../tests/fixtures/wiki-index.json"); #[cfg(not(test))] let data="{}"; data}).expect("wiki index"));
-static PINNED: LazyLock<V> = LazyLock::new(|| serde_json::from_str({#[cfg(test)] let data=include_str!("../tests/fixtures/wiki-downloads.json"); #[cfg(not(test))] let data="[]"; data}).expect("wiki attachments"));
+static SNAPSHOT: LazyLock<V> = LazyLock::new(|| serde_json::from_str(include_str!("../resources/market.json")).expect("market snapshot"));
+static WIKI: LazyLock<V> = LazyLock::new(|| serde_json::from_str(include_str!("../resources/wiki-index.json")).expect("wiki index"));
+static PINNED: LazyLock<V> = LazyLock::new(|| serde_json::from_str(include_str!("../resources/wiki-downloads.json")).expect("wiki attachments"));
 static LIVE: LazyLock<Mutex<V>> = LazyLock::new(|| Mutex::new((*SNAPSHOT).clone()));
 static REFRESH: Mutex<()> = Mutex::new(());
 static GAMES: LazyLock<Mutex<HashMap<String, V>>> = LazyLock::new(Default::default);
@@ -60,7 +60,8 @@ fn game_repo(key: &str) -> Result<&'static str> {
 
 mod network;
 mod policy;
-use policy::releases;
+mod upstream;
+use upstream::releases;
 
 fn file_part(part: &str) -> bool {
     if part.is_empty() || part.ends_with(['.', ' ']) || part.chars().any(|c| c.is_control() || "<>:\"/\\|?*".contains(c)) { return false; }
@@ -92,24 +93,30 @@ fn attachment(rel: &V, a: &V) -> V {
         "date":text(rel,"published_at").get(..10).unwrap_or_default(), "tag":rel["tag_name"],
         "sha256":digest.strip_prefix("sha256:").unwrap_or(digest), "game":""})
 }
-fn group(key:&str)->&'static str{match key{"images"|"switch"|"ucb"=>"beauty",_=>"mods"}}
+fn wiki_scope(i:usize)->&'static str{
+    if matches!(i,66|83) || WIKI["items"][i]["visual"]==true {"beauty"}else{"mods"}
+}
+fn group(key:&str)->&'static str{
+    if let Some(i)=key.strip_prefix("wiki-").and_then(|x|x.parse::<usize>().ok()){return wiki_scope(i)}
+    match key{"images"|"switch"|"ucb"=>"beauty",_=>"mods"}}
 fn refresh() -> Result<Vec<String>> {
     let _guard = REFRESH.try_lock().context("目录正在刷新")?;
-    let mut updated = json!({});
+    let mut updated = LIVE.lock().clone();
     let mut warnings = Vec::new();
-    let mut repos: Vec<_> = BASE.iter().map(|s|s.1).collect();
+    let mut repos: Vec<_> = BASE.iter().filter(|s|policy::enabled(group(s.0))).map(|s|s.1).collect();
     repos.sort_unstable(); repos.dedup();
     let mut fetched = HashMap::new();
     for chunk in repos.chunks(4) {
-        let jobs: Vec<_> = chunk.iter().map(|&r|(r,thread::spawn(move || releases(r)))).collect();
+        let jobs: Vec<_> = chunk.iter().map(|&r|(r,thread::spawn(move || releases(r,"market",true)))).collect();
         for (repo, job) in jobs { fetched.insert(repo,job.join().unwrap_or_else(|_|Err(anyhow!("获取发行目录失败")))); }
     }
     for &(key,repo,label,prefix,_,exact) in BASE {
-        let data = match &fetched[repo] {
+        let Some(answer)=fetched.get(repo)else{continue};
+        let data = match answer {
             Ok(v) => v, Err(e) => {warnings.push(format!("{label}：{e}")); continue;}
         };
         let source=text(&data[0],"catalog_source");
-        if source!="已签名" {warnings.push(format!("{label}：{source}"));}
+        if source!="实时发行源" {warnings.push(format!("{label}：{source}"));}
         let mut found = Vec::new();
         let mut seen = HashSet::new();
         for rel in rows(data) {
@@ -119,7 +126,7 @@ fn refresh() -> Result<Vec<String>> {
                 if key == "ucb" { if name != prefix { continue; } }
                 else if !name.starts_with(prefix) || !name.ends_with(".mod.zip") {continue;}
                 let mut a = attachment(rel,raw);
-                if key == "ucb" && text(&a,"sha256").is_empty() { a["sha256"] = SNAPSHOT[key][0]["sha256"].clone(); }
+                if key == "ucb" && text(&a,"sha256").is_empty() && SNAPSHOT[key][0]["url"]==a["url"] && SNAPSHOT[key][0]["size"]==a["size"] { a["sha256"] = SNAPSHOT[key][0]["sha256"].clone(); }
                 if !valid_asset(&a,repo,true) || !policy::permits(group(key), &a) {continue;}
                 let game = if exact { let Some(v)=VERSION.find(name) else {continue}; v.as_str() } else {""};
                 if seen.insert(game.to_owned()) {a["game"] = json!(game); found.push(a);}
@@ -154,14 +161,14 @@ fn companions(tag:&str,game:&str,rel:Option<&V>)->Result<Vec<V>> {
         let filename=if key=="chs" {format!("ModI18N-{}.mod.zip",&tag[1..])} else {format!("GameOriginalImagePack-{game}.mod.zip")};
         let pinned=rows(&SNAPSHOT[key]).iter().find(|a|a["tag"]==tag && a["game"]==game && a["file"]==filename);
         let live=rel.filter(|r|r["tag_name"]==tag).and_then(|r|rows(&r["assets"]).iter().find(|a|a["name"]==filename).map(|a|attachment(r,a)));
-        let mut a=pinned.cloned().or(live).with_context(||format!("发行版缺少 {filename}"))?;
+        let mut a=live.filter(|x|valid_asset(x,CHS,true)).or_else(||pinned.cloned()).with_context(||format!("发行版缺少 {filename}"))?;
         ensure!(valid_asset(&a,CHS,true),"{name} 未提供有效的同版 SHA-256，不能自动启用");
         a["boot"]=json!(name);a["game"]=json!(game);Ok(a)
     }).collect()
 }
 
 fn catalog(source: &str) -> Result<V> {
-    release_catalog(source,&releases(game_repo(source)?)?,cfg!(target_os="android"))
+    release_catalog(source,&releases(game_repo(source)?,"catalog",false)?,cfg!(target_os="android"))
 }
 fn release_catalog(source:&str, releases:&V, android:bool)->Result<V> {
     let repo = game_repo(source)?;
@@ -449,7 +456,7 @@ fn repair_chs(b:&V)->Result<V> {
     spawn(format!("repair:{vid}"),move |id| {
         let tag=text(&v,"tag");let game=text(&v,"game_version");
         let parts=match companions(tag,game,None) {
-            Ok(p)=>p, Err(_)=>{let rels=releases(CHS)?;companions(tag,game,rows(&rels).iter().find(|r|r["tag_name"]==tag))?}
+            Ok(p)=>p, Err(_)=>{let rels=releases(CHS,"repair",false)?;companions(tag,game,rows(&rels).iter().find(|r|r["tag_name"]==tag))?}
         };
         let tmp=tempfile::tempdir_in(crate::data())?;
         let paths=prepare_chs("repair",id,&parts,tmp.path(),Some(&v))?;
@@ -551,11 +558,13 @@ pub fn handle(op: &str,b: &V) -> Result<V> {
                 (v,files)
             };
             if !policy::enabled("mods") && !policy::enabled("beauty") {return Ok(json!({"items":[],"missing":[],"wikiCount":0,"warnings":[],"revision":0}));}
-            let warnings=refresh()?;
+            let warnings=if b["refresh"]==true {refresh()?}else{Vec::new()};
             let mut result=market(text(&v,"game_version"),files);
             result["warnings"]=json!(warnings);
             if let Some(items)=result["items"].as_array_mut() {
-                items.retain(|a|policy::permits(group(text(a,"key")),a));
+                items.retain(|a|if a["token"].is_string(){policy::permits(group(text(a,"key")),a)}else{
+                    a["index"].as_u64().is_some_and(|i|policy::enabled(wiki_scope(i as usize)))
+                });
                 for a in items {if let Some(fields)=a.as_object_mut(){fields.remove("url");fields.remove("link");}}
             }
             Ok(result)
