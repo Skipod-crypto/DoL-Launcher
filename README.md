@@ -1,27 +1,35 @@
 [![DoL Launcher · 旧档照玩，新版另开。· MIT](docs/screenshots/banner.png)](https://dol-launcher.pages.dev/)
 
-# DoL Launcher v0.2.1-fix · 自动源修复版
+# DoL Launcher v0.2.2 · 稳定性更新
 
-**[Windows x64 · EXE · 14.86 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.1-fix/DoL-Launcher-v0.2.1-fix-Windows.exe)　｜　[Android ARM64 · APK · 8.73 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.1-fix/DoL-Launcher-v0.2.1-fix-Android-arm64-v8a.apk)**
+**[Windows x64 · EXE · 14.95 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.2/DoL-Launcher-v0.2.2-Windows.exe)　｜　[Android ARM64 · APK · 8.76 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.2/DoL-Launcher-v0.2.2-Android-arm64-v8a.apk)**
 
-[项目官网](https://dol-launcher.pages.dev/) · [版本说明](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.2.1-fix) · [反馈问题](https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose) · [参与贡献](CONTRIBUTING.md)
+[项目官网](https://dol-launcher.pages.dev/) · [版本说明](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.2.2) · [反馈问题](https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose) · [参与贡献](CONTRIBUTING.md)
 
 非官方本地启动器，仅供成年玩家使用。请遵守原作者授权和所在平台规则。GitHub 的 Source code 是源码，不是安装包。
 
-## 本次修复
+## 更新内容
 
-- 修复了 v0.2.1 中「权限已开，但获取版本仍为空」的问题。在线功能开启时，启动器从预设上游查询版本，不再要求每个文件都在后台逐个登记。旧版不会自动变成修复版，请下载带 `-fix` 的安装包。
-- 恢复模组索引和「可直装」筛选。没有可校验附件或不匹配当前游戏版本的条目显示为「仅索引」，不会当作可安装文件。
-- 保留签名开关、维护模式、公告、模组冲突提示和像素画板。策略无效或过期时关闭在线功能，本地游戏和存档仍可用。
+- 启动时可以直接切换页面。游戏库读取超时后可点右上角刷新。修复部分旧 WebView 上点击无响应的问题。
+- Lyra 等整合包在首页只统计外部模组。打开「模组管理」时才解析内嵌包和检查冲突。汉化组版本保留首页组件检查。游戏启动后不再重复扫描。
+- Android 8 及以上增加渲染进程退出处理。若系统终止整个应用，需重新打开。没有保存的进度可能丢失。
+- 「设置」新增闪退排查和复制诊断信息。记录保存在设备上，不会自动上传。
+
+## 遇到闪退时
+
+1. 先在游戏内导出重要存档，保存到应用外并核对文件。不要通过卸载或清除应用数据排查。
+2. 更新系统 WebView 或 WebView2，重启设备，关闭其他占用大量内存的应用。
+3. 记录模组顺序，逐个停用最近添加的外部模组。用新游戏复测同一步骤，避免覆盖已有存档。
+4. 若仍能复现，打开「设置 → 复制诊断信息」。反馈时附上设备型号、系统、整合包完整版本、触发步骤和复现次数。只提供必要的诊断，不附存档或账号信息。
 
 **下载来源与隐私**：安装包不含游戏本体或第三方模组。在线查询和下载可能连接 GitHub 和第三方下载服务，对方可见 IP 和请求路径。自动来源并非逐项人工审核；SHA-256 校验用于确认文件一致性，不能保证脚本安全或授权。仅使用可信且有权使用的内容。
 
 ## 升级前请先导出重要存档
 
 - **Windows x64**：退出旧版，备份整个 `data-alpha`，再将新 EXE 放到旧版旁边。不要同时运行两个版本。
-- **Android 7.0+ · ARM64**：APK 沿用 v0.2.1 的包名和签名，内部版本编号从 5 升至 6。直接打开 APK 并确认系统提示更新，**不要先卸载或清除应用数据**。通常不能直接降级。
+- **Android 7.0+ · ARM64**：APK 沿用上一版的包名和签名，内部版本编号从 6 升至 7。直接打开 APK 并确认系统提示更新，**不要先卸载或清除应用数据**。通常不能直接降级。
 
-已验证公开版本目录、文件摘要和 APK 签名。安卓真机覆盖升级、所有第三方附件的下载及运行兼容性未逐项验证。
+已核对安装包摘要和 APK 签名。四个 Lyra 整合包在独立 WebView2 环境中进入了游戏首屏。安卓真机覆盖安装、iQOO 12 闪退和长时间游玩仍需验证。
 
 ## 添加已有游戏和模组
 
@@ -45,13 +53,13 @@
 ## 安装包 SHA-256
 
 ```text
-0e01b13970bae0f54261e0e33fda7e31acd5c5b08223fc8849b180a6ad9f1b95  DoL-Launcher-v0.2.1-fix-Windows.exe
-91928531ea5dfe8d1e5d04ab55592bb1ef2d54175f70b39ddc1733ac3602ea4c  DoL-Launcher-v0.2.1-fix-Android-arm64-v8a.apk
+f6d04cc4736e0b59236c66c4e33aeedd82155de9e2f273dde56dceecc4a6acae  DoL-Launcher-v0.2.2-Windows.exe
+4b71bd78aba7250c14215286fb53d920f80982b51a5a487447e170d53e5f4afa  DoL-Launcher-v0.2.2-Android-arm64-v8a.apk
 ```
 
 ## 源码与许可
 
-[Windows 0.2.1-fix](https://github.com/Skipod-crypto/DoL-Launcher/tree/v0.2.1-fix/desktop) · [Android 0.2.1-fix](https://github.com/Skipod-crypto/DoL-Launcher/tree/aab7ca1b4278146d197864c3b23392dcdeff5e04/android) · [MIT 许可证](LICENSE)
+[Windows 0.2.2](https://github.com/Skipod-crypto/DoL-Launcher/tree/v0.2.2/desktop) · [Android 0.2.2](https://github.com/Skipod-crypto/DoL-Launcher/tree/74bc1d2e3766ccb886a77242ba52d924ab7dc84b/android) · [MIT 许可证](LICENSE)
 
 DoL Launcher 的原创代码及配套文档采用 [MIT 许可证](LICENSE)。使用、修改或分发时，请在软件副本或实质性部分中保留版权和许可声明。第三方依赖、游戏、模组及 Wiki 内容不因本项目采用 MIT 而改变原有许可。
 

@@ -1,3 +1,4 @@
+import { record, timeoutFor, timedOut } from './health'
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 
 export interface Game {
@@ -24,7 +25,13 @@ type Core = { __TAURI__?: { core: { invoke: <T>(cmd: string, data: Body) => Prom
 export function api<T = unknown>(op: string, body: Body = {}): Promise<T> {
   const core = (window as unknown as Core).__TAURI__?.core
   if (!core) return Promise.reject('未连接桌面服务，请从启动器打开。')
-  return core.invoke<T>('request', {op, body})
+  const request = core.invoke<T>('request', {op, body})
+  const ms = timeoutFor(op)
+  if (!ms) return request
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(timedOut(op)), ms)
+    request.then(resolve, reject).finally(() => clearTimeout(timer))
+  })
 }
 export function bytes(n?: number) {
   if (!n) return '0 B'
@@ -59,7 +66,7 @@ export function useLauncher() {
     try { await fn() } catch (e) { error.value = String(e) } finally { busy.value = false }
   }
   async function synchronize(prefer = '') {
-    const n = ++stateTicket, next = await api<State>('state')
+    const n = ++stateTicket, next = await api<State>('state').catch(e => {record('state-error'); throw e})
     if (stateTicket !== n) return
     state.value = next
     selected.value = [prefer, selected.value, next.last_opened, next.versions[0]?.id].find(id => next.versions.some(g => g.id === id)) || ''
@@ -69,7 +76,14 @@ export function useLauncher() {
     const n = ++ticket, id = selected.value, p = page.value
     loading.value = true
     const queries: Promise<void>[] = []
-    if (id && ['mods','home'].includes(p)) queries.push(api<ModList>('mods',{id}).then(v => {if (n===ticket) mods.value=v}))
+    if (id && (p==='mods' || p==='home')) {
+      // Only CHS needs embedded dependency names for its repair prompt on home.
+      const summary = p === 'home' && current.value?.source !== 'chs'
+      if (p === 'mods') mods.value = emptyMods()
+      queries.push(api<ModList>('mods',{id,summary}).then(v => {
+        if (n===ticket && selected.value===id) mods.value=v
+      }))
+    }
     if (id && (allowed('mods')||allowed('beauty')) && ['market','beauty'].includes(p)) queries.push(api<Market>('market',{id,refresh}).then(v => {if (n===ticket && (allowed('mods')||allowed('beauty'))) market.value=v}))
     if (['saves','home'].includes(p)) queries.push(api<Backup[]>('backups').then(v => {if (n===ticket) backups.value=v}))
     const results = await Promise.allSettled(queries)
@@ -87,7 +101,14 @@ export function useLauncher() {
     document.querySelector('main')?.scrollTo(0,0)
     void load()
   }
-  function reload() { return run(async () => {await synchronize(); await load()}) }
+  async function reload() {
+    const pageAtStart = page.value
+    try {
+      error.value = ''
+      await synchronize()
+      if (page.value === pageAtStart || current.value) void load()
+    } catch (e) { error.value = String(e) }
+  }
   onMounted(reload)
   type Access = 'beauty'|'games'|'mods'|'repair'|'apk'
   interface Policy extends Record<Access,boolean> {
@@ -167,7 +188,15 @@ export function useLauncher() {
   function ask(title:string, text:string, action:()=>Promise<void>) {question.value={title,text,action}}
   function accept() {const fn=question.value?.action; question.value=null; if (fn) void run(fn)}
   function launch(id:string) {
-    return run(async () => {await api('launch',{id}); notify('已发送启动请求'); await synchronize(id); await load()})
+    return run(async () => {
+      record('launch-request')
+      try { await api('launch',{id}) }
+      catch (e) { record('launch-error'); throw e }
+      record('launch-open')
+      notify('已发送启动请求')
+      // Do not start another mod scan while the game is parsing its HTML.
+      await synchronize(id)
+    })
   }
   function forget(g:Game) {
     ask('从游戏库移除？',`仅移除「${g.name}」的登记，不删除游戏文件。`,async () => {

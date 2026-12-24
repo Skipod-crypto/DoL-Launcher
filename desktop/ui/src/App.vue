@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { MoonStar, House, Library, CloudDownload, ShoppingBag, Palette, Boxes, Database, ArrowDownToLine, Settings, Play, Plus, Search, FolderOpen, ArrowRight, ChevronRight, ChevronDown, RefreshCw, Layers, HardDrive, X, Check, CircleAlert, Archive, GripVertical, ArrowUp, ArrowDown, Trash2, FileUp, FileDown, RotateCcw, Pencil, Package, Clock3, Image, ShieldCheck, Download, LoaderCircle } from 'lucide-vue-next'
 import {useLauncher,visual,bytes,type Page,type Mod,type Resource} from './launcher'
 import NetworkSettings from './NetworkSettings.vue'
+import Health from './Health.vue'
 import Studio from './Studio.vue'
 import { Paintbrush } from 'lucide-vue-next'
 import TitleBar from './TitleBar.vue'
@@ -47,8 +48,8 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
 <template>
   <div class="shell" @keydown.esc="l.question=null">
     <TitleBar/>
-    <aside :inert="l.busy||!!l.question">
-      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.2.1-fix</small></div></div>
+    <aside :inert="(l.busy||!!l.question) || undefined">
+      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.2.2</small></div></div>
       <nav>
         <template v-for="([key,label,glyph],i) in nav" :key="key">
           <h5 v-if="i===0||i===3||i===7">{{i===0?'游戏':i===3?'内容与数据':'系统'}}</h5>
@@ -56,15 +57,15 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
         </template>
       </nav>
     </aside>
-    <div class="workspace" :inert="!!l.question">
-      <header :inert="l.busy"><h2>{{title}}</h2><div class="push"></div>
+    <div class="workspace" :inert="(!!l.question) || undefined">
+      <header :inert="(l.busy) || undefined"><h2>{{title}}</h2><div class="push"></div>
         <button v-if="l.active" class="subtle" @click="l.go('tasks')"><LoaderCircle class="spin"/>{{l.active}} 项进行中</button>
         <label v-if="l.current" class="selector"><Layers/><select aria-label="切换当前版本" :value="l.selected" @change="l.go(l.page,($event.target as HTMLSelectElement).value)"><option v-for="g in l.state.versions" :key="g.id" :value="g.id">{{g.name}}</option></select><ChevronDown/></label>
         <button v-else class="secondary" @click="add('scan')"><Plus/>添加版本</button>
         <button class="ghost" aria-label="刷新" title="刷新" @click="l.reload"><RefreshCw :class="{spin:l.loading||l.busy}"/></button>
       </header>
       <div v-if="l.error" class="alert" role="alert"><CircleAlert/>{{l.safeText(l.error,'操作失败，请稍后重试。')}}<button class="ghost" aria-label="关闭" @click="l.error='' "><X/></button></div>
-      <main :inert="l.busy"><div class="inner" :key="l.page">
+      <main :inert="(l.busy) || undefined"><div class="inner" :key="l.page">
         <section v-if="['home','settings','install','market','beauty','tasks','mods'].includes(l.page)" class="card pad" style="margin-bottom:16px;overflow-wrap:anywhere">
           <div class="actions"><strong class="grow" role="status">{{l.policyStatus}}</strong>
             <button class="secondary" :disabled="l.checking" @click="l.checkPolicy"><RefreshCw :class="{spin:l.checking}"/>重新检查</button>
@@ -167,10 +168,11 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
           <section v-if="!l.jobs.length" class="empty card"><Clock3/><h3>暂无下载任务</h3><button class="secondary" @click="add('online')">浏览游戏版本</button></section>
         </template>
         <template v-else-if="l.page==='settings'">
+          <Health/>
           <NetworkSettings/>
           <section class="card pad"><h3>游戏窗口大小</h3><p>以像素为单位，用英文逗号分隔宽度和高度。</p><form class="actions" @submit.prevent="l.settings"><input v-model.trim="l.windowSize" placeholder="1440,900" aria-label="宽度和高度"><button class="primary">保存设置</button></form></section>
           <section v-if="l.state.backup_dir" class="card pad"><h3>备份目录</h3><p>{{l.state.backup_dir}}</p></section>
-          <section class="card pad"><h3>DoL Launcher · v0.2.1-fix · 自动源修复版</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0</p><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
+          <section class="card pad"><h3>DoL Launcher · v0.2.2 · 稳定性更新</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0</p><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
         </template>
       </div></main>
     </div>

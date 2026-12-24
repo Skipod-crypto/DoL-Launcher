@@ -58,7 +58,7 @@ function endDrag(e: PointerEvent) {
     <div class="titlebar-drag" @pointerdown="beginDrag" @pointermove="moveDrag"
          @lostpointercapture="endDrag" @pointerup="endDrag" @pointercancel="endDrag"
          @dblclick.left="control('toggleMaximize')">
-      <MoonStar aria-hidden="true"/>DoL Launcher <small>v0.2.1-fix</small>
+      <MoonStar aria-hidden="true"/>DoL Launcher <small>v0.2.2</small>
     </div>
     <button type="button" class="titlebar-minimize" title="最小化" aria-label="最小化" @click="control('minimize')"><Minus/></button>
     <button type="button" class="titlebar-maximize" :title="toggleLabel" :aria-label="toggleLabel" @click="control('toggleMaximize')">
