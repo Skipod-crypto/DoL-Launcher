@@ -1,6 +1,7 @@
 //! Isolated DoL origins. The external WebViews never need native commands.
 pub(crate) mod studio;
 mod conflicts;
+mod embedded;
 use anyhow::{anyhow, bail, ensure, Context, Result};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use parking_lot::Mutex;
@@ -172,12 +173,7 @@ fn matches_version(got:&str,need:&str)->Option<bool> {
 fn embedded(v:&V)->Result<Vec<V>> {
     let path=Path::new(text(v,"path")?).join(GAME);
     if !path.is_file(){return Ok(vec![])}
-    let raw=limited(&path,512<<20)?;
-    let pat=regex::bytes::Regex::new(r"window\.modDataValueZipList\s*=\s*\[")?;
-    let Some(start)=pat.find(&raw) else {return Ok(vec![])};
-    let parts=raw[start.end()..].split(|b|*b==b']').next().unwrap_or_default();
-    Ok(parts.split(|b|*b==b'"'||*b==b'\'').filter(|p|p.starts_with(b"UEs")).take(512)
-        .filter_map(|p|boot(Cursor::new(STANDARD.decode(p).ok()?)).ok()).map(|b|info(&b,"")).collect())
+    embedded::scan(&path)
 }
 // The switcher's 0.5.x registration script requires maplebirch, but its
 // dependenceInfo only lists ModLoader and BeautySelectorAddon.
@@ -545,6 +541,12 @@ pub fn handle(app:&AppHandle,op:&str,b:&V)->Result<V>{
     }
     let v=crate::version(text(b,"id")?)?;
     match op {
+        "mods" if b["summary"] == true => {
+            let _guard = MODS.lock();
+            let items: Vec<_> = list(&v, &state(&v)?)?.into_iter()
+                .map(|(mid, _, enabled)| json!({"id":mid,"enabled":enabled})).collect();
+            Ok(json!({"items":items,"embedded":[],"warnings":[]}))
+        },
         "mods"=>inspect(&v),"mod"=>change(&v,b),
         "launch"|"backup"|"restore"=>{
             let _g=WINDOWS.lock();

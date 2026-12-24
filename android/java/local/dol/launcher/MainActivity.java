@@ -46,6 +46,56 @@ public final class MainActivity extends Activity {
     private Pending pending;
     private AlertDialog exitDialog;
     private boolean destroyed;
+    private boolean coreReady;
+    private static final String EVENTS = "health-v1";
+    private static final ExecutorService HEALTH = Executors.newSingleThreadExecutor();
+
+    // Serialized, bounded, application-private. No exception messages, URLs or player data.
+    private void event(String code) {
+        long time = System.currentTimeMillis();
+        HEALTH.execute(() -> {
+            android.content.SharedPreferences prefs = getSharedPreferences(EVENTS, MODE_PRIVATE);
+            String[] lines = prefs.getString("events", "").split("\n");
+            StringBuilder next = new StringBuilder();
+            for (int i = Math.max(0, lines.length - 19); i < lines.length; ++i) {
+                if (lines[i].matches("[0-9]{10,16} [a-z-]{1,40}")) next.append(lines[i]).append('\n');
+            }
+            prefs.edit().putString("events", next.append(time).append(' ').append(code).toString()).apply();
+        });
+    }
+
+    private void diagnostics(long id) {
+        android.content.pm.PackageInfo pkg = Build.VERSION.SDK_INT >= 26 ? WebView.getCurrentWebViewPackage() : null;
+        String engine = pkg == null ? "unknown" : pkg.versionName;
+        HEALTH.execute(() -> {
+            StringBuilder report = new StringBuilder("Android API ").append(Build.VERSION.SDK_INT)
+                    .append(" / WebView ").append(engine).append('\n');
+            if (Build.VERSION.SDK_INT >= 30) {
+                try {
+                    android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
+                    for (android.app.ApplicationExitInfo exit : am.getHistoricalProcessExitReasons(null, 0, 5)) {
+                        if (!getPackageName().equals(exit.getProcessName())) continue;
+                        report.append(exit.getTimestamp()).append(" system-exit-").append(exit.getReason()).append('\n');
+                        break;
+                    }
+                } catch (RuntimeException ignored) { /* Some vendors restrict history. */ }
+            }
+            report.append(getSharedPreferences(EVENTS, MODE_PRIVATE).getString("events", ""));
+            main.post(() -> reply(id, "{\"ok\":true,\"data\":" + quote(report.toString()) + "}"));
+        });
+    }
+
+    private void recovery(String text) {
+        if (destroyed || isFinishing()) return;
+        android.widget.Button retry = new android.widget.Button(this);
+        retry.setText(text + "\n请更新系统 WebView。点此重新打开启动器。");
+        retry.setOnClickListener(v -> {
+            if (game == null && snapshot == null && pending == null) recreate();
+            else toast("请等待文件操作完成");
+        });
+        root.addView(retry, 0);
+    }
+
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -57,8 +107,13 @@ public final class MainActivity extends Activity {
         status.setGravity(android.view.Gravity.CENTER);
         status.setText("正在启动…");
         root.addView(status);
-        WebView.setWebContentsDebuggingEnabled(false);
-        ServiceWorkerController.getInstance().getServiceWorkerWebSettings().setBlockNetworkLoads(true);
+        event("startup");
+        main.postDelayed(() -> {
+            if (!destroyed && !coreReady) {
+                event("startup-slow");
+                status.setText("初始化时间较长。若持续无响应，请重启设备。请勿卸载或清除数据。");
+            }
+        }, 15000);
         CORE.execute(() -> {
             String error;
             try { error = initCore(getFilesDir().getCanonicalPath()); }
@@ -66,21 +121,33 @@ public final class MainActivity extends Activity {
             final String result = error;
             main.post(() -> {
                 if (destroyed) return;
-                if (!"".equals(result)) { status.setText("启动失败：" + result); return; }
+                coreReady = true;
                 root.removeView(status);
-                manager = webView();
-                manager.setWebViewClient(new AssetClient());
-                manager.setWebChromeClient(new WebChromeClient(){
-                    @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params){
-                        if(v!=manager || !trusted() || game!=null || pending!=null || params.getMode()!=FileChooserParams.MODE_OPEN)return false;
-                        Pending p=new Pending(15,-1);p.upload=cb;startDocument(p,"png");return true;
-                    }
-                });
-                manager.addJavascriptInterface(new LauncherBridge(), "AndroidLauncher");
-                root.addView(manager);
-                manager.loadUrl(INDEX);
+                if (!"".equals(result)) { event("startup-error"); recovery("本地游戏库初始化失败，请检查可用空间。"); return; }
+                try { openManager(); }
+                catch (RuntimeException e) {
+                    event("webview-error");
+                    dispose(manager); manager = null;
+                    recovery("无法打开系统 WebView。");
+                }
             });
         });
+    }
+
+    private void openManager() {
+        WebView.setWebContentsDebuggingEnabled(false);
+        ServiceWorkerController.getInstance().getServiceWorkerWebSettings().setBlockNetworkLoads(true);
+        manager = webView();
+        manager.setWebViewClient(new AssetClient());
+        manager.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params){
+                if(v!=manager || !trusted() || game!=null || pending!=null || params.getMode()!=FileChooserParams.MODE_OPEN)return false;
+                Pending p=new Pending(15,-1);p.upload=cb;startDocument(p,"png");return true;
+            }
+        });
+        manager.addJavascriptInterface(new LauncherBridge(), "AndroidLauncher");
+        root.addView(manager);
+        manager.loadUrl(INDEX);
     }
 
     private void configureInsets() {
@@ -124,7 +191,47 @@ public final class MainActivity extends Activity {
 
     // No HTTP fallback, even on missing assets. Android exposes the bridge to all
     // frames, so disallow frames, remote scripts, inline JS, forms and workers.
-    private final class AssetClient extends WebViewClient {
+    // A renderer may host several views. Android calls us separately for each one.
+    private class RecoveringClient extends WebViewClient {
+        @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            boolean wasGame = view == game;
+            boolean wasManager = view == manager;
+            boolean wasSnapshot = view == snapshot;
+            if (!wasGame && !wasManager && !wasSnapshot) return true;
+            String role = wasGame ? "game" : wasManager ? "manager" : "snapshot";
+            event(role + (detail.didCrash() ? "-renderer-crash" : "-renderer-killed"));
+            if (wasGame) {
+                game = null;
+                if (exitDialog != null) { exitDialog.dismiss(); exitDialog = null; }
+            }
+            if (wasManager) manager = null;
+            if (wasSnapshot) snapshot = null;
+            if (pending != null && ((wasGame && (pending.code == GAME_PICK || pending.code == GAME_SAVE))
+                    || (wasManager && pending.code == 15))) {
+                // Never call a file chooser callback on a dead renderer.
+                Pending lost = pending;
+                pending = null;
+                if (lost.download != null) lost.download.close();
+            }
+            root.removeView(view);
+            view.destroy();
+            if (wasManager) recovery("启动器页面意外退出，存档未被清除。");
+            if (wasSnapshot) toast("存档页面意外退出，请等待操作结束并核对存档。");
+            if (wasGame) main.post(() -> {
+                showManager();
+                toast("游戏页面意外退出，未保存的进度可能丢失。请在设置中查看闪退排查。");
+            });
+            return true;
+        }
+    }
+
+    private void showManager() {
+        if (destroyed || manager == null || game != null) return;
+        manager.setVisibility(View.VISIBLE);
+        manager.requestFocus();
+    }
+
+    private final class AssetClient extends RecoveringClient {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             String url = r.getUrl().toString();
@@ -159,7 +266,13 @@ public final class MainActivity extends Activity {
     private WebView localView(String url, boolean hidden) {
         String base = origin(url);
         WebView view = webView();
-        view.setWebViewClient(new WebViewClient() {
+        view.setWebViewClient(new RecoveringClient() {
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError error) {
+                if (v == game && r.isForMainFrame()) gameFailed(v);
+            }
+            @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse response) {
+                if (v == game && r.isForMainFrame()) gameFailed(v);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String dest = r.getUrl().toString();
                 return hidden ? !url.equals(dest) : !dest.startsWith(base);
@@ -185,12 +298,27 @@ public final class MainActivity extends Activity {
                 snapshot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
                 root.addView(snapshot, 0, new FrameLayout.LayoutParams(1, 1));
                 snapshot.loadUrl(url);
-            } catch (IllegalArgumentException ignored) { /* Rust reports timeout. */ }
+            } catch (RuntimeException e) {
+                event("snapshot-error");
+                dispose(snapshot); snapshot = null; // Rust reports timeout.
+            }
         });
     }
 
     public void closeSnapshot() {
         main.post(() -> { dispose(snapshot); snapshot = null; });
+    }
+
+    private void gameFailed(WebView owner) {
+        main.post(() -> {
+            if (destroyed || game != owner || pending != null) return;
+            event("game-load-error");
+            if (exitDialog != null) exitDialog.dismiss();
+            game = null;
+            dispose(owner);
+            showManager();
+            toast("游戏入口加载失败，请检查游戏包是否完整。");
+        });
     }
 
     private void launch(String url) {
@@ -218,10 +346,19 @@ public final class MainActivity extends Activity {
             p.download = new GameDownload(owner, src);
             startDocument(p, "save");
         });
-        manager.setVisibility(View.GONE);
-        root.addView(game);
-        game.requestFocus();
-        game.loadUrl(url);
+        try {
+            manager.setVisibility(View.GONE);
+            root.addView(game);
+            game.requestFocus();
+            game.loadUrl(url);
+            event("game-open");
+        } catch (RuntimeException e) {
+            game = null;
+            dispose(owner);
+            showManager();
+            event("game-open-error");
+            throw e;
+        }
     }
 
     private boolean trusted() { return !destroyed && manager != null && INDEX.equals(manager.getUrl()); }
@@ -263,10 +400,10 @@ public final class MainActivity extends Activity {
         try {
             String op = request.getString("op");
             JSONObject body = request.getJSONObject("body");
-            // Launch refreshes the library and home counters behind the game.
-            if (game != null && !op.equals("task") && !op.equals("state") &&
-                    !op.equals("mods") && !op.equals("backups")) throw new IOException("请先关闭游戏");
+            // Only lightweight status queries should continue behind the game.
+            if (game != null && !op.equals("task") && !op.equals("state")) throw new IOException("请先关闭游戏");
             switch (op) {
+                case "diagnostics": diagnostics(id); return;
                 case "scan": case "register": throw new IOException("不支持扫描或注册目录");
                 case "network_test": throw new IOException("外部测速已暂停");
                 case "policyCheck":
@@ -496,9 +633,14 @@ public final class MainActivity extends Activity {
                 .setNegativeButton("返回游戏", null).setPositiveButton("已存档，关闭", (d, which) -> {
                     if (pending != null) return;
                     dispose(game); game = null;
-                    manager.setVisibility(View.VISIBLE);
-                    manager.requestFocus();
+                    event("game-close");
+                    showManager();
                 }).show();
+    }
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level == TRIM_MEMORY_RUNNING_CRITICAL || level >= TRIM_MEMORY_BACKGROUND)
+            event(game == null ? "manager-memory-pressure" : "game-memory-pressure");
     }
     @Override protected void onPause() {
         if (game != null) game.onPause();
