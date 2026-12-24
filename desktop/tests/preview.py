@@ -21,7 +21,7 @@ window.__TAURI__={core:{invoke: async (cmd,{op})=>{
 window.addEventListener('load',async()=>{
   const wait=()=>new Promise(r=>setTimeout(r,120));await wait();
   try {
-    if(!document.querySelector('.hero')||document.querySelector('.brand small')?.textContent!=='v0.2.2')throw Error('mount');
+    if(!document.querySelector('.hero')||document.querySelector('.brand small')?.textContent!=='v0.2.3')throw Error('mount');
     const nav=document.querySelectorAll('nav button');if(nav.length!==10)throw Error('nav');
     for(const n of [1,2,3,4,5,6,7,8,9,0]){
       nav[n].click();await wait();
@@ -49,7 +49,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 with http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler) as s, tempfile.TemporaryDirectory(dir=root/'.tools/tmp',ignore_cleanup_errors=True) as tmp:
     threading.Thread(target=s.serve_forever,daemon=True).start()
     edge=Path(os.environ['ProgramFiles(x86)'])/'Microsoft/Edge/Application/msedge.exe'
-    out=root/'preview-v0.2.2.png'
+    out=root/'preview-v0.2.3.png'
     subprocess.run([str(edge),'--headless=new','--disable-background-networking','--disable-extensions',
         '--no-first-run','--disable-gpu','--disable-sync','--user-data-dir='+tmp,'--window-size=1340,928',
         '--virtual-time-budget=5000','--screenshot='+str(out),f'http://127.0.0.1:{s.server_port}/'],

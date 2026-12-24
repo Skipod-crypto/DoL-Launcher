@@ -462,6 +462,7 @@ fn repair_chs(b:&V)->Result<V> {
         let paths=prepare_chs("repair",id,&parts,tmp.path(),Some(&v))?;
         let current=crate::version(&vid)?;
         ensure!(current["path"]==v["path"],"游戏路径已变化");
+        for part in &parts {policy::authorize("repair",part)?;}
         apply_chs(&current,&parts,&paths)?;
         Ok(json!({"id":vid}))
     })
@@ -539,6 +540,7 @@ fn start_mod(b: &V) -> Result<V> {
         ensure!(!label.trim().is_empty() && (asset["boot"].is_null() || text(&asset,"boot")==label),"模组名称与发行记录不符");
         let current=crate::version(&vid)?;
         ensure!(current["path"]==v["path"] && current["game_version"]==v["game_version"],"下载期间目标游戏已变更");
+        policy::authorize(scope,&asset)?;
         let mid=crate::game::install(&current,&path)?;
         Ok(json!({"id":vid,"mid":mid,"label":label}))
     })

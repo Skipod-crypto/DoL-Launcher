@@ -67,6 +67,7 @@ pub(super) fn start_download(body: &V) -> Result<V> {
     let asset = GAMES.lock().get(token).cloned().context("请先获取 APK 发行目录")?;
     let repo = game_repo(text(&asset,"source"))?;
     ensure!(asset["is_apk"] == true && valid_asset(&asset,repo,false) && valid_hash(text(&asset,"sha256")), "仅允许已核验的上游 APK");
+    policy::authorize("apk",&asset)?;
     spawn(format!("apk:{token}"),move |task| {
         let folder = crate::data().join("apk-downloads");
         fs::create_dir_all(&folder)?;
@@ -87,7 +88,8 @@ pub(super) fn installer(body: &V) -> Result<V> {
     ensure!(task.len()==32 && task.bytes().all(|b| b.is_ascii_hexdigit()), "无效的安装任务");
     let result = TASKS.lock().get(task).cloned().context("下载记录已失效，请重新下载")?;
     ensure!(result["status"]=="complete" && result["apk"]==true && valid_hash(text(&result,"sha256")), "APK 尚未校验完成");
-    ensure!(GAMES.lock().values().any(|a|a["is_apk"]==true && a["sha256"]==result["sha256"] && policy::permits("apk",a)),"安装授权已过期，请重新获取目录");
+    let token = text(&result,"job").strip_prefix("apk:").context("缺少 APK 下载令牌")?;
+    ensure!(GAMES.lock().get(token).is_some_and(|a|a["is_apk"]==true && a["sha256"]==result["sha256"] && policy::permits("apk",a)),"安装授权已过期，请重新获取目录");
     let path = crate::data().join("apk-downloads").join(format!("{task}.apk"));
     ensure!(path.canonicalize()?==path && path.is_file(), "安装包路径异常");
     let mut file=File::open(&path)?;

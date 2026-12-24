@@ -58,7 +58,7 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
 <template>
   <div class="shell" @keydown.esc="l.question=null;more=false">
     <aside v-if="!android" :inert="(l.busy||!!l.question) || undefined">
-      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.2.2</small></div></div>
+      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.2.3</small></div></div>
       <nav>
         <template v-for="([key,label,glyph],i) in nav" :key="key">
           <h5 v-if="i===0||i===3||i===7">{{i===0?'游戏':i===3?'内容与数据':'系统'}}</h5>
@@ -209,14 +209,14 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
           <Health mobile/>
           <NetworkSettings mobile/>
           <section class="card pad"><h3>数据与备份</h3><p class="warning">{{storageWarning}}</p><button @click="l.go('saves')"><Database/>管理存档</button></section>
-          <section class="card pad"><h3>DoL Launcher · Android ARM64 · v0.2.2 · 稳定性更新</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0。本地可导入游戏 APK / ZIP 和模组 ZIP。独立安装仅适用于在线 APK。模组可以执行脚本，请只启用信任的资源。</p></section>
+          <section class="card pad"><h3>DoL Launcher · Android ARM64 · v0.2.3 · 资源黑名单</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0。本地可导入游戏 APK / ZIP 和模组 ZIP。独立安装仅适用于在线 APK。模组可以执行脚本，请只启用信任的资源。</p></section>
         </template>
         <template v-else-if="l.page==='settings'">
           <Health/>
           <NetworkSettings/>
           <section class="card pad"><h3>游戏窗口大小</h3><p>以像素为单位，用英文逗号分隔宽度和高度。</p><form class="actions" @submit.prevent="l.settings"><input v-model.trim="l.windowSize" placeholder="1440,900" aria-label="宽度和高度"><button class="primary">保存设置</button></form></section>
           <section v-if="l.state.backup_dir" class="card pad"><h3>备份目录</h3><p>{{l.state.backup_dir}}</p></section>
-          <section class="card pad"><h3>DoL Launcher · v0.2.2 · 稳定性更新</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0</p><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
+          <section class="card pad"><h3>DoL Launcher · v0.2.3 · 资源黑名单</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0</p><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
         </template>
       </div></main>
     </div>
