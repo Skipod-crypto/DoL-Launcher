@@ -24,7 +24,7 @@ fn asset_key(url: &str) -> Option<String> {
     let path = percent_decode_str(tail).decode_utf8().ok()?;
     if !path.contains('/') || path.split('/').any(|s| matches!(s, "" | "." | ".."))
         || path.contains(['?', '#', '\\']) || path.chars().any(char::is_control)
-        || !matches!(path.rsplit_once('.')?.1.to_ascii_lowercase().as_str(), "zip" | "apk") {
+        || !matches!(path.rsplit_once('.')?.1.to_ascii_lowercase().as_str(), "zip" | "apk" | "modpack") {
         return None;
     }
     Some(format!("{}/{}", m[1].to_ascii_lowercase(), path))
@@ -46,9 +46,9 @@ fn validate(raw:&[u8],key:&[u8],time:i64,prior:&V)->Result<V>{
     ensure!(serial>0 && (serial>old || (serial==old && prior["digest"]==fingerprint)),"拒绝旧目录或同序号变更");
     let min=Version::parse(text(&p,"minimum"))?;
     let latest=Version::parse(text(&p,"latest"))?;
-    // The fix suffix is a local build label, not an older prerelease for policy purposes.
+    // The distribution suffix is a local build label, not an older prerelease for policy purposes.
     let app=env!("CARGO_PKG_VERSION");
-    let current=Version::parse(app.strip_suffix("-fix").unwrap_or(app))?;
+    let current=Version::parse(app.strip_suffix("-Xmas").or_else(||app.strip_suffix("-fix")).unwrap_or(app))?;
     ensure!(min<=latest && FLAGS.iter().all(|k|p["features"][*k].is_boolean()),"无效的版本或开关");
     ensure!(p["catalog"].is_object(),"旧版资源目录无效");
     if let Some(value) = p.get_mut("blacklist") {
@@ -173,7 +173,10 @@ pub(super) fn authorize(k:&str,a:&V)->Result<()>{ensure!(permits(k,a),"附件已
     }
     #[test] fn no_policy_no_online_actions(){
         for op in ["network_test","catalog","downloadMod","repairChs","downloadApk","openInstaller","install"]{assert!(handle(op,&json!({"token":"test"})).is_err());}
-        assert!(handle("market",&json!({"refresh":true})).unwrap()["items"].as_array().unwrap().is_empty());
+        let index=handle("market",&json!({"refresh":true})).unwrap();
+         assert_eq!(index["offline"],true);
+         assert_eq!(rows(&index["items"]).len(),rows(&WIKI["items"]).len());
+         assert!(rows(&index["items"]).iter().all(|x|x.get("token").is_none() && x.get("url").is_none() && x.get("link").is_none()));
         assert!(handle("install",&json!({"path":"invalid"})).unwrap_err().to_string().contains("本机"));
     }
 }

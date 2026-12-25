@@ -12,14 +12,17 @@ EDGE = Path(os.environ['ProgramFiles(x86)']) / 'Microsoft/Edge/Application/msedg
 UI = DESKTOP / 'ui/dist'
 PROBE = r"""<script>
 const phone = PHONE, delay = ms => new Promise(r=>setTimeout(r,ms))
-let states=0, summaries=0, scans=0, launches=0
+let states=0, summaries=0, scans=0, launches=0, picked=false, imported=false, online=false
 if (phone) delete HTMLElement.prototype.inert
 Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('denied')}}})
 localStorage.setItem('dol-health-v1','do-not-include')
 function reply(op,body) {
   switch (op) {
     case 'window':return false
-    case 'policyCheck':return {verified:false}
+    case 'policyCheck':return online?{verified:true,blocked:false,mods:true,beauty:true,serial:1,expires:Math.ceil(Date.now()/1000)+3600}:{verified:false}
+     case 'market':return {items:[{label:'枯木逢春',kind:'功能模组',...(online?{token:'fixture',hint:'需要枫桦框架'}:{reason:'本地索引'})},{label:'美化包',kind:'美化包',reason:'本地索引'}],warnings:[]}
+     case 'pick':picked=body.kind==='mod';return 'demo.modpack'
+     case 'mod':imported=body.action==='install'&&body.path==='demo.modpack';return {mid:'fixture'}
     case 'state':
       if (++states===1) return new Promise(()=>{})
       return {versions:[{id:'fixture',name:'do-not-include',path:'do-not-include',source:'lyra',exists:true}],settings:{window_size:'1280,800'}}
@@ -64,7 +67,20 @@ addEventListener('load',async()=>{
     await click(document.querySelector('.stats .mint'))
     check(scans===1 && document.querySelector('article.mod'),'full scan')
     if(phone)await click(button('更多'))
-    await click(button('设置'))
+    await click(button('模组市场'))
+     check(document.querySelectorAll('.index-note').length===2&&!button('一键下载'),'offline index')
+     online=true
+     await click(button('重新检查'))
+     check(button('一键下载')&&!button('一键下载').disabled && document.body.innerText.includes('需要枫桦框架'),'market recovery')
+     if(phone)await click(button('更多'))
+     await click(button('美化中心'))
+     check(document.querySelectorAll('.resource').length===1,'beauty filter')
+     await click(document.querySelector('.local-import summary'))
+     await click(button(phone?'选择文件':'浏览'))
+     await click(button('导入'))
+     check(picked&&imported&&document.querySelector('article.mod'),'local beauty import')
+     if(phone)await click(button('更多'))
+     await click(button('设置'))
     check(document.querySelector('.themes button:last-child')?.getAttribute('aria-pressed')==='true','selected theme')
     await click(button('经典星夜'))
     check(!document.querySelector('.christmas') && localStorage.getItem('dol.launcher.theme')==='classic','restore classic')
@@ -131,4 +147,4 @@ if __name__=='__main__':
                 stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=45,check=True)
         server.shutdown()
         assert results==['pass'],results
-        print('Android' if PHONE else 'Windows','startup, timeout, theme, launch, mods, diagnostics passed')
+        print('Android' if PHONE else 'Windows','startup, timeout, theme, launch, mods, offline market, recovery, import, diagnostics passed')

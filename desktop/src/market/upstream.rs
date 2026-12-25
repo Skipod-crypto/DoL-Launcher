@@ -80,7 +80,7 @@ pub(super) fn permitted(scope:&str,a:&V)->bool {
             let sc=group(text(a,"key"));assert!(permitted(sc,a),"{} {}",sc,a["file"]);
             assert!(!permitted(if sc=="mods"{"beauty"}else{"mods"},a));counts[usize::from(sc=="beauty")]+=1;
         }
-        assert_eq!(counts.iter().sum::<usize>(),38);eprintln!("0.5.12.13: {} mods, {} visual",counts[0],counts[1]);
+        assert_eq!(counts.iter().sum::<usize>(),39);eprintln!("0.5.12.13: {} mods, {} visual",counts[0],counts[1]);
     }
     #[test]fn bundled_catalogues(){
         for key in ["lyra","vanilla","chs"]{
@@ -100,6 +100,13 @@ pub(super) fn permitted(scope:&str,a:&V)->bool {
             let n:usize=rows(&list).iter().map(|r|rows(&r["assets"]).len()).sum();
             ensure!(n>0,"空目录 {source}");eprintln!("{source}: {} assets / {}",n,list[0]["catalog_source"]);
         }
-        let m=handle("market",&json!({}))?;ensure!(m["wikiCount"]==107,"索引错误");Ok(())
+        let root=temp.path().join("game");
+         fs::create_dir(&root)?;
+         fs::write(root.join(HTML),"StartConfig.version = '0.5.12.13'; window.modDataValueZipList=[]")?;
+         let v=crate::register(&root,"Fixture","external","","")?;
+         let m=handle("market",&json!({"id":v["id"]}))?;
+         ensure!(m["wikiCount"]==107,"索引错误");
+         ensure!(rows(&m["items"]).iter().any(|a|a["index"]==74 && a["token"].is_string() && a.get("url").is_none()),"枯木逢春缺少匹配项");
+         Ok(())
     }
 }

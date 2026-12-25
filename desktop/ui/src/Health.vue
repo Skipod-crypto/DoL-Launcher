@@ -8,7 +8,7 @@ async function copy() {
   pending.value = true
   try {
     const native = props.mobile ? await api<string>('diagnostics').catch(() => '系统记录暂不可用') : 'Windows · WebView2'
-    output.value = ['DoL Launcher 0.2.3', native, report()].join('\n')
+    output.value = ['DoL Launcher 0.2.3-Xmas', native, report()].join('\n')
     try {
       await navigator.clipboard.writeText(output.value)
       status.value = '已复制诊断信息'

@@ -32,7 +32,7 @@ const nav = [
   ['tasks','下载管理',ArrowDownToLine],['settings','设置',Settings],['studio','像素画板',Paintbrush]
 ] as const
 const title=computed(()=>nav.find(n=>n[0]===l.page)?.[1])
-const targetPages: Page[]=['mods','market','beauty','studio']
+const targetPages: Page[]=['mods','studio']
 const sourceNames:Record<string,string>={lyra:'Lyra 整合包',chs:'汉化组构建',vanilla:'英文原版 + ModLoader',external:'本地游戏',local:'本地安装'}
 const labels:Record<string,string>={starting:'等待中',connecting:'连接中',downloading:'下载中',done:'等待校验',verifying:'校验中',extracting:'解压中',registering:'登记中',failed:'失败',complete:'已完成'}
 const q=ref(''), filter=ref('all'), format=ref('all'), mode=ref('scan'), editing=ref(''), alias=ref('')
@@ -41,7 +41,7 @@ watch(()=>[l.page,l.selected],()=>{q.value=''; filter.value='all';format.value='
 function add(v:string){mode.value=v; l.go('install')}
 const enabled=computed(()=>l.mods.items.filter(m=>m.enabled).length)
 const missingChs=computed(()=>['ModI18N','GameOriginalImagePack'].filter(name=>!l.mods.items.some(m=>m.name===name&&m.enabled)&&!l.mods.embedded.some(m=>m.name===name)))
-const resources=computed(()=>l.market.items.filter(a=>l.allowed(visual(a)?'beauty':'mods')&&(l.page!=='beauty'||visual(a))).sort((a,b)=>Number(!!b.token)-Number(!!a.token)))
+const resources=computed(()=>l.market.items.filter(a=>(l.page!=='beauty'||visual(a))).sort((a,b)=>Number(!!b.token)-Number(!!a.token)))
 const categories=computed(()=>[...new Set(resources.value.map(a=>a.kind))])
 const matches=(...text:unknown[])=>text.join(' ').toLowerCase().includes(q.value.trim().toLowerCase())
 const results=computed(()=>resources.value.filter(a=>(format.value==='all'||a.kind===format.value)&&(filter.value==='all'||(filter.value==='direct'?a.token:filter.value==='index'?!a.token:a.mid))&&matches(a.label,a.file,a.author,a.alias,a.kind)))
@@ -62,7 +62,7 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
   <div class="shell" :class="{christmas}" @keydown.esc="l.question=null">
     <TitleBar/>
     <aside :inert="(l.busy||!!l.question) || undefined">
-      <div class="brand"><span class="logo"><TreePine v-if="christmas"/><MoonStar v-else/></span><div>DoL <b>Launcher</b><small>v0.2.3</small></div></div>
+      <div class="brand"><span class="logo"><TreePine v-if="christmas"/><MoonStar v-else/></span><div>DoL <b>Launcher</b><small>v0.2.3-Xmas</small></div></div>
       <nav>
         <template v-for="([key,label,glyph],i) in nav" :key="key">
           <h5 v-if="i===0||i===3||i===7">{{i===0?'游戏':i===3?'内容与数据':'系统'}}</h5>
@@ -110,6 +110,9 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
           <div class="grow"><strong>汉化组构建 · 端口 {{l.current.port}}</strong><p>未启用：{{missingChs.map(n=>n==='ModI18N'?'中文汉化（ModI18N）':'原版图片包').join('、')}}。图片包不包含中文文本。</p></div>
           <button class="primary" :disabled="!l.allowed('repair')||l.jobs.some(j=>j.op==='repairChs'&&j.body.id===l.selected&&!['complete','failed'].includes(j.status))" @click="l.repairChs"><Download/>补齐中文组件</button>
         </section>
+          <details v-if="l.current&&(l.page==='mods'||l.page==='beauty')" class="card local-import"><summary>导入模组或美化包</summary>
+             <p class="import-help">支持 ZIP、MODPACK 和只含 img/ 目录下 PNG 的美化包。可识别外层文件夹或一个内嵌包，多个模组请解压后分开导入。仅启用可信来源。</p>
+             <div class="row"><input v-model="l.paths.mod" placeholder="ZIP / MODPACK 文件路径"><button @click="l.browse('mod')">浏览</button><button :disabled="!l.paths.mod" @click="l.change('install')">导入</button></div></details>
         <template v-if="l.page==='home'">
           <section class="hero">
             <div class="eyebrow"><span class="star">✦</span> {{christmas?'圣诞快乐':l.current?'当前版本':'欢迎使用'}} <i/></div>
@@ -156,25 +159,27 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
         </template>
         <section v-else-if="targetPages.includes(l.page)&&!l.current" class="empty card"><Layers/><h3>请先选择游戏版本</h3><p>模组、下载资源与启用顺序按游戏版本隔离。</p><button class="primary" @click="add('scan')">添加游戏</button></section>
         <template v-else-if="l.page==='market'||l.page==='beauty'">
-          <button v-if="l.page==='beauty'" class="primary" @click="l.go('studio')"><Paintbrush/>打开像素画板</button>
-          <div class="line"><div><h3>{{l.page==='beauty'?'外观与界面':'全部资源'}} · {{resources.length}}</h3><p>内置索引可直接浏览，刷新目录可更新基础源。请核对前置和授权。</p></div><button class="secondary" @click="l.go('mods')"><Boxes/>管理模组</button></div>
-          <p v-if="!l.checking && (l.page==='beauty'?!l.allowed('beauty'):!(l.allowed('mods')||l.allowed('beauty')))" class="warning">此分类在线下载已暂停，本地导入仍可用。</p>
+          <button v-if="l.page==='beauty'&&l.current" class="primary" @click="l.go('studio')"><Paintbrush/>打开像素画板</button>
+          <div class="line"><div><h3>{{l.page==='beauty'?'外观与界面':'全部资源'}} · {{resources.length}}</h3><p>{{!l.current?'正在浏览内置索引。添加游戏后可匹配可用附件。':'请核对前置和授权。刷新目录可更新基础源。'}}</p></div><button class="secondary" @click="l.current?l.go('mods'):add('online')"><Boxes/>{{l.current?'管理模组':'添加游戏'}}</button></div>
+          <p v-if="!l.checking && (l.page==='beauty'?!l.allowed('beauty'):!(l.allowed('mods')||l.allowed('beauty')))" class="warning">当前仅浏览内置索引。可重新检查下载权限，或导入本地文件。</p>
           <div class="filters"><label class="search"><Search/><input v-model="q" type="search" placeholder="搜索名称、作者、文件名"></label><select v-model="format" aria-label="分类"><option value="all">全部分类</option><option v-for="k in categories" :key="k">{{k}}</option></select><select v-model="filter" aria-label="获取方式"><option value="all">全部方式</option><option value="direct">可直装</option><option value="index">仅索引</option><option value="owned">已下载</option></select></div>
-          <div class="line small"><span>匹配 {{results.length}} 项 · 可直装 {{results.filter(r=>r.token).length}} 项</span><div class="actions"><button class="link" :disabled="!(l.allowed('mods')||l.allowed('beauty'))||l.loading" @click="l.refreshMarket"><RefreshCw/>刷新目录</button></div></div>
-          <p v-if="l.market.warnings.length" class="warning">部分上游不可用，保留已知目录；实际下载仍需通过 SHA-256 校验。</p>
+          <div class="line small"><span>匹配 {{results.length}} 项 · 可直装 {{results.filter(r=>r.token).length}} 项</span><div class="actions"><button class="link" :disabled="!l.current||!(l.allowed('mods')||l.allowed('beauty'))||l.loading" @click="l.refreshMarket"><RefreshCw/>刷新目录</button></div></div>
+          <p v-if="l.loading" role="status">正在读取目录…</p>
+           <p v-if="l.market.warnings.length" class="warning">部分上游不可用，保留已知目录；实际下载仍需通过 SHA-256 校验。</p>
           <div class="grid"><article v-for="a in results" :key="a.token||a.repo+a.label" class="card resource" :class="{rose:visual(a)}">
             <div class="actions"><i><component :is="icon(a)"/></i><div class="grow"><strong>{{a.label}}</strong><p>{{a.kind}} <span v-if="a.game">· {{a.game}}</span></p></div></div>
             <p class="cut" v-if="a.author">{{l.safeText(a.author,'')}}</p>
-            <p class="cut" :title="a.file">{{l.safeText(a.file,'')}}</p><p v-if="a.key==='images'||a.key==='ucb'" class="warning">{{(a.key==='images'?'启用可能覆盖 Lyra 美化':'预发布版本')}}</p>
-            <div v-if="!a.token" class="index-note"><small>仅索引 · {{a.reason}}</small><p>{{a.repo}}</p><button @click="copyRepo(a.repo)">复制作者仓库地址</button></div>
+            <p v-if="a.hint" class="warning">{{a.hint}}</p>
+             <p class="cut" :title="a.file">{{l.safeText(a.file,'')}}</p><p v-if="a.key==='images'||a.key==='ucb'" class="warning">{{(a.key==='images'?'启用可能覆盖 Lyra 美化':'预发布版本')}}</p>
+            <div v-if="!a.token" class="index-note"><small>仅索引 · {{a.reason}}</small><p>{{a.repo}}</p><button v-if="a.repo&&a.reason!=='本地索引'" @click="copyRepo(a.repo)">复制作者仓库地址</button></div>
             <div v-else class="actions bottom"><small :title="a.sha256">{{bytes(a.size)}}<br>{{a.date}}</small><div class="push"></div><button v-if="a.mid" @click="l.go('mods')"><Check/>{{a.enabled?'已启用':'已下载'}} · 管理</button><button v-else-if="a.token" class="secondary" :disabled="!l.allowed(visual(a)?'beauty':'mods')||l.pending(a.token)" @click="l.download(a)"><Download/>{{l.pending(a.token)?'下载中':'一键下载'}}</button></div>
-          </article></div><p v-if="(l.allowed('mods')||l.allowed('beauty'))&&!l.loading&&!results.length" class="empty">没有匹配的资源，试试其他关键词或分类。</p>
+          </article></div><p v-if="!l.loading&&!results.length" class="empty">没有匹配的资源，试试其他关键词或分类。</p>
         </template>
         <template v-else-if="l.page==='studio'"><Studio v-if="l.current?.exists" :key="l.selected" :version-id="l.selected" :version-name="l.current.name"/><p class="empty" v-else>请先选择有效的本地版本。</p></template>
         <template v-else-if="l.page==='mods'">
           <section class="card pad clash" v-if="conflictCount" role="status"><strong>发现 {{conflictCount}} 个模组涉及冲突或覆盖</strong><p>同一路径的替换可能是有意的。请先备份，再检查红色提示并按需调整顺序或停用其中一个。</p><button @click="q='';filter=filter==='conflicts'?'all':'conflicts'">{{filter==='conflicts'?'显示全部':'只看冲突'}}</button></section>
           <div class="line"><div><h3>外部模组 · {{enabled}} / {{l.mods.items.length}} 已启用</h3><p>在未筛选时拖动排序，重启游戏后生效。</p></div><button class="primary" @click="l.go('market')"><ShoppingBag/>浏览市场</button></div>
-          <details class="card"><summary>从本地导入 ZIP</summary><div class="row"><input v-model="l.paths.mod" placeholder="模组文件路径"><button @click="l.browse('mod')">浏览</button><button :disabled="!l.paths.mod" @click="l.change('install')">导入</button></div></details>
+
           <div class="filters"><label class="search"><Search/><input v-model="q" type="search" placeholder="查找已安装的模组"></label><select v-model="filter" aria-label="筛选模组"><option value="all">全部</option><option value="enabled">仅已启用</option><option value="beauty">美化与界面</option><option value="conflicts">仅冲突</option><option value="warnings">有提示</option></select></div>
           <p v-for="w in l.mods.warnings" :key="w" class="warning">{{w}}</p>
           <article v-for="(m,i) in filteredMods" :key="m.id" class="card row mod" :class="{over:hover===m.id,clash:!!m.conflicts?.length}" @dragover.prevent="hover=m.id" @drop.prevent="drop(m.id)">
@@ -202,7 +207,7 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
           <NetworkSettings/>
           <section class="card pad"><h3>游戏窗口大小</h3><p>以像素为单位，用英文逗号分隔宽度和高度。</p><form class="actions" @submit.prevent="l.settings"><input v-model.trim="l.windowSize" placeholder="1440,900" aria-label="宽度和高度"><button class="primary">保存设置</button></form></section>
           <section v-if="l.state.backup_dir" class="card pad"><h3>备份目录</h3><p>{{l.state.backup_dir}}</p></section>
-          <section class="card pad"><h3>DoL Launcher · v0.2.3 · 圣诞雪夜与资源黑名单</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0</p><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
+          <section class="card pad"><h3>DoL Launcher · v0.2.3-Xmas · 圣诞雪夜与资源黑名单</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0</p><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
         </template>
       </div></main>
     </div>
@@ -213,6 +218,7 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
 </template>
 
 <style scoped>
+.local-import{margin-bottom:16px}.import-help{margin:0 16px 6px}
 .index-note{margin-top:auto;overflow-wrap:anywhere;user-select:text}.index-note p{font-size:12px;margin:5px 0}.index-note button{font-size:12px}
 .clash {border:1px solid #ed687a!important;box-shadow:inset 3px 0 #ed687a!important;background:linear-gradient(95deg,#54253677,transparent),#211c30!important;overflow-wrap:anywhere}
 .clash strong,.clash .clash-note,.clash-note {color:#ff9ca9!important;font-weight:650;white-space:normal!important;overflow-wrap:anywhere;line-height:1.6}

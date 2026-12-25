@@ -1,19 +1,20 @@
 [![DoL Launcher · 旧档照玩，新版另开。· MIT](docs/screenshots/banner.png)](https://dol-launcher.pages.dev/)
 
-# DoL Launcher v0.2.2 · 稳定性更新
+# DoL Launcher v0.2.3-Xmas · 圣诞雪夜与模组兼容性更新
 
-**[Windows x64 · EXE · 14.95 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.2/DoL-Launcher-v0.2.2-Windows.exe)　｜　[Android ARM64 · APK · 8.76 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.2/DoL-Launcher-v0.2.2-Android-arm64-v8a.apk)**
+**[Windows x64 · EXE · 15.06 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.3-Xmas/DoL-Launcher-v0.2.3-Xmas-Windows.exe)　｜　[Android ARM64 · APK · 8.87 MiB](https://github.com/Skipod-crypto/DoL-Launcher/releases/download/v0.2.3-Xmas/DoL-Launcher-v0.2.3-Xmas-Android-arm64-v8a.apk)**
 
-[项目官网](https://dol-launcher.pages.dev/) · [版本说明](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.2.2) · [反馈问题](https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose) · [参与贡献](CONTRIBUTING.md)
+[项目官网](https://dol-launcher.pages.dev/) · [版本说明](https://github.com/Skipod-crypto/DoL-Launcher/releases/tag/v0.2.3-Xmas) · [反馈问题](https://github.com/Skipod-crypto/DoL-Launcher/issues/new/choose) · [参与贡献](CONTRIBUTING.md)
 
 非官方本地启动器，仅供成年玩家使用。请遵守原作者授权和所在平台规则。GitHub 的 Source code 是源码，不是安装包。
 
 ## 更新内容
 
-- 启动时可以直接切换页面。游戏库读取超时后可点右上角刷新。修复部分旧 WebView 上点击无响应的问题。
-- Lyra 等整合包在首页只统计外部模组。打开「模组管理」时才解析内嵌包和检查冲突。汉化组版本保留首页组件检查。游戏启动后不再重复扫描。
-- Android 8 及以上增加渲染进程退出处理。若系统终止整个应用，需重新打开。没有保存的进度可能丢失。
-- 「设置」新增闪退排查和复制诊断信息。记录保存在设备上，不会自动上传。
+- 模组市场和美化中心可离线浏览内置索引，未添加游戏也能搜索。选定版本并通过下载权限检查后，会显示匹配的可下载附件。
+- 支持枯木逢春 MODPACK 主包。DoL 0.5.12.13 对应 v2.5.8，需枫桦框架 ≥ 5.6.1。DoL 0.5.13.8 对应 v3.1.7，需枫桦框架 ≥ 5.6.5。请先启用前置，再启用主包，按作者要求完成验证。
+- 「美化中心」和「模组管理」都可导入 ZIP 或 MODPACK。支持带外层目录的 ZIP、只嵌套一个模组的压缩包和 img/ 目录下的纯 PNG 图片包。多个模组请先解压再分别导入。
+- 新增「圣诞雪夜」主题。点击首页的雪花或在「设置 → 启动器主题」切换，默认保留经典星夜。
+- 在线资源改用黑名单。保留来源、版本和 SHA-256 校验。请只安装可信且有权使用的资源。
 
 ## 遇到闪退时
 
@@ -38,9 +39,9 @@
 | Windows 上已解压的游戏目录 | 「添加游戏 → 本机扫描 → 浏览」，选择包含 `Degrees of Lewdity.html` 的文件夹，扫描后点「添加」。只登记路径，不移动原文件。 |
 | 完整游戏 ZIP | Windows 选「添加游戏 → 本地 ZIP」，安卓选「添加游戏 → 本地导入」。入口 `Degrees of Lewdity.html` 应在根目录或一层子目录内。 |
 | 安卓游戏 APK | 「添加游戏 → 本地导入 → 选择 APK / ZIP → 导入启动器」。仅支持包含可识别 DoL 网页资源的 APK，不会自动补齐单独发布的附件。 |
-| 模组或美化 ZIP | 先选定游戏版本，再到「模组管理 → 从本地导入 ZIP」。不要解压，也不要当成游戏安装。 |
+| 模组或美化包 | 选定游戏版本后，到「模组管理」或「美化中心」选择「导入模组或美化包」。支持 ZIP 和 MODPACK。 |
 
-在模组管理中手动启用本地 ZIP。清空搜索和筛选后可上下排序，通常先放前置，再放依赖。重启游戏后生效。Windows 需要 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，安卓建议更新 Android System WebView。
+在模组管理中手动启用已导入的模组。清空搜索和筛选后可上下排序，通常先放前置，再放依赖。重启游戏后生效。Windows 需要 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，安卓建议更新 Android System WebView。
 
 ## 备份与迁移存档
 
@@ -53,13 +54,13 @@
 ## 安装包 SHA-256
 
 ```text
-f6d04cc4736e0b59236c66c4e33aeedd82155de9e2f273dde56dceecc4a6acae  DoL-Launcher-v0.2.2-Windows.exe
-4b71bd78aba7250c14215286fb53d920f80982b51a5a487447e170d53e5f4afa  DoL-Launcher-v0.2.2-Android-arm64-v8a.apk
+3b120864963dc5ce53eb268ed9970172a3ffc29bc20a15dc9f80b56811514c67  DoL-Launcher-v0.2.3-Xmas-Windows.exe
+63e9fa3e851ba22c1c6bc82b586832aaa4a7fa3b06bb331a92553915f93c6673  DoL-Launcher-v0.2.3-Xmas-Android-arm64-v8a.apk
 ```
 
 ## 源码与许可
 
-[Windows 0.2.2](https://github.com/Skipod-crypto/DoL-Launcher/tree/v0.2.2/desktop) · [Android 0.2.2](https://github.com/Skipod-crypto/DoL-Launcher/tree/74bc1d2e3766ccb886a77242ba52d924ab7dc84b/android) · [MIT 许可证](LICENSE)
+[Windows 0.2.3-Xmas](https://github.com/Skipod-crypto/DoL-Launcher/tree/v0.2.3-Xmas/desktop) · [Android 0.2.3-Xmas](https://github.com/Skipod-crypto/DoL-Launcher/tree/fce10508ebe8e73759fbaa6b08a55d85cca84dda/android) · [MIT 许可证](LICENSE)
 
 DoL Launcher 的原创代码及配套文档采用 [MIT 许可证](LICENSE)。使用、修改或分发时，请在软件副本或实质性部分中保留版权和许可声明。第三方依赖、游戏、模组及 Wiki 内容不因本项目采用 MIT 而改变原有许可。
 

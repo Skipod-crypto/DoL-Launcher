@@ -75,7 +75,7 @@ fn valid_asset(a: &V, repo: &str, is_mod: bool) -> bool {
     let Some(tail) = text(a,"url").strip_prefix(&base) else {return false};
     let max = if is_mod {MOD_LIMIT} else {GAME_LIMIT};
     size > 0 && size <= max && (valid_hash(hash) || (!is_mod && hash.is_empty()))
-        && name.len() <= 180 && name.to_ascii_lowercase().ends_with(".zip") && file_part(name)
+        && name.len() <= 180 && (name.to_ascii_lowercase().ends_with(".zip") || (is_mod && name.ends_with(".modpack"))) && file_part(name)
         && !tag.is_empty() && !tag.contains(['?', '#', '\\']) && !tag.split('/').any(|s| matches!(s,""|"."|".."))
         && !tail.contains(['?', '#', '\\']) && percent_decode_str(tail).decode_utf8().is_ok_and(|v| v.as_ref() == format!("{tag}/{name}"))
 }
@@ -216,6 +216,7 @@ fn wiki_match(i: usize, game: &str) -> Option<String> {
             (current.len()==4 && current>=parse(min)?).then(||format!("≥ {min}"))
         }
         7 => (game=="0.5.11.9").then(||game.into()), 8 => (game=="0.5.12.13").then(||game.into()),
+        74 => matches!(game,"0.5.12.13"|"0.5.13.8").then(||game.into()),
         101 => matches!(game,"0.5.8.10"|"0.5.11.9"|"0.5.12.13").then(||game.into()),
         _ => Some(String::new()),
     }
@@ -250,11 +251,14 @@ fn market(game: &str, files: Vec<(String,PathBuf,bool)>) -> V {
         let Some(i)=raw["index"].as_u64().map(|x|x as usize) else {continue};
         let Some(row)=wiki.get(i) else {continue};
         pinned.insert(i);
+        if i==74 && text(raw,"game")!=game {continue;}
         let Some(target)=wiki_match(i,game) else {continue};
         let repo=text(row,"repo");
         if text(raw,"repo")!=repo || !valid_asset(raw,repo,true) {continue;}
         let kind=if matches!(i,66|83) {"美化包"} else if row["visual"]==true {"外观与界面"} else {"功能模组"};
         let hint=match i {
+             74 if game=="0.5.12.13"=>"主包 v2.5.8。请先启用枫桦框架 ≥ 5.6.1，再启用本包。按作者要求在游戏中完成验证。",
+             74=>"主包 v3.1.7。请先启用枫桦框架 ≥ 5.6.5，再启用本包。按作者要求在游戏中完成验证。",
             66=>"三个模型选其一，需要 BeautySelectorAddon 2.x。", 83=>"需要 BeautySelectorAddon 2.x；Art+ 是扩展，不是主包。",
             8=>"另需同一发行页的 StoneFreeHost 1.0.0，请先导入前置。", 3=>"需要 maplebirch ≥ 5.0.0。",
             81=>"需要 maplebirch ≥ 5.5.6。",87=>"请核对 BeautySelectorAddon 和 maplebirch 前置。", _=>"",
@@ -278,7 +282,7 @@ fn market(game: &str, files: Vec<(String,PathBuf,bool)>) -> V {
         if covered.contains(&i) {continue;}
         items.push(json!({"index":i,"label":w["name"],"repo":w["repo"],"link":w["link"],"author":w["author"],
             "kind":if w["visual"]==true {"外观与界面"} else {"模组"},
-            "reason":if pinned.contains(&i) {"没有匹配当前游戏版本的附件"} else {"未核验可直装附件"}}));
+            "reason":if i==74 {"仅提供 0.5.12.13 和 0.5.13.8 对应的主包"} else if pinned.contains(&i) {"没有匹配当前游戏版本的附件"} else {"未核验可直装附件"}}));
     }
     json!({"items":items,"missing":missing,"wikiCount":wiki.len(),"revision":WIKI["revision"],"warnings":[]})
 }
@@ -327,7 +331,7 @@ fn scoped_download(scope:&str,id: &str, a: &V, repo: &str, is_mod: bool, dst: &P
 
 // zip 2.x may collapse duplicate central-directory names. Check the original
 // entry count before parsing or writing; support single-disk ZIP and ZIP64.
-fn entry_count(src: &mut File, bytes: u64) -> Result<u64> {
+pub(crate) fn entry_count(src: &mut File, bytes: u64) -> Result<u64> {
     let mut tail=vec![0u8;bytes.min(65535+22) as usize];
     src.seek(SeekFrom::End(-(tail.len() as i64)))?;
     src.read_exact(&mut tail)?;
@@ -345,7 +349,7 @@ fn entry_count(src: &mut File, bytes: u64) -> Result<u64> {
     ensure!(&hdr[..4]==b"PK\x06\x06" && hdr[16..24]==[0;8] && hdr[24..32]==hdr[32..40],"ZIP64 目录异常");
     Ok(u64le(&hdr[32..]))
 }
-fn checked_path(name: &str) -> Result<PathBuf> {
+pub(crate) fn checked_path(name: &str) -> Result<PathBuf> {
     let n=name.strip_suffix('/').unwrap_or(name);
     ensure!(n.len()<=2048 && n.split('/').all(file_part) && n.split('/').count()<=64,"压缩包包含不安全路径：{name}");
     Ok(PathBuf::from(n))
@@ -513,7 +517,7 @@ fn start_mod(b: &V) -> Result<V> {
         let tmp=tempfile::tempdir_in(crate::data())?;
         let path=tmp.path().join(text(&asset,"file"));
         scoped_download(scope,id,&asset,text(&asset,"repo"),true,&path)?;
-        inspect_zip(id,&path,None)?;
+        if asset["index"]!=74 {inspect_zip(id,&path,None)?;}
         let boot=crate::game::boot(File::open(&path)?)?;
         let label=text(&boot,"name");
         ensure!(!label.trim().is_empty() && (asset["boot"].is_null() || text(&asset,"boot")==label),"模组名称与发行记录不符");
@@ -525,7 +529,16 @@ fn start_mod(b: &V) -> Result<V> {
     })
 }
 
-pub fn handle(op: &str,b: &V) -> Result<V> {
+fn local_index() -> V {
+     let items: Vec<_> = rows(&WIKI["items"]).iter().enumerate().map(|(i,w)| json!({
+         "index":i, "label":w["name"], "author":w["author"], "repo":w["repo"],
+         "kind":if wiki_scope(i)=="beauty" {"外观与界面"} else {"模组"},
+         "reason":"本地索引"
+     })).collect();
+     json!({"wikiCount":items.len(),"revision":WIKI["revision"],"items":items,"warnings":[],"offline":true})
+ }
+
+ pub fn handle(op: &str,b: &V) -> Result<V> {
     ensure!(b.get("url").is_none(),"只接受已登记的发行令牌");
     match op {
         "policyCheck"=>policy::check(),
@@ -538,7 +551,11 @@ pub fn handle(op: &str,b: &V) -> Result<V> {
                 let files=crate::game::files(&v);
                 (v,files)
             };
-            if !policy::enabled("mods") && !policy::enabled("beauty") {return Ok(json!({"items":[],"missing":[],"wikiCount":0,"warnings":[],"revision":0}));}
+            // Public, bundled metadata remains browsable with no game or no signed download access.
+             // Do not expose attachment capabilities, links or package status in this mode.
+             if vid.is_empty() || (!policy::enabled("mods") && !policy::enabled("beauty")) {
+                 return Ok(local_index());
+             }
             let warnings=if b["refresh"]==true {refresh()?}else{Vec::new()};
             let mut result=market(text(&v,"game_version"),files);
             result["warnings"]=json!(warnings);
@@ -659,7 +676,7 @@ mod tests {
     }
     #[test]
     fn wiki_snapshot_parity() {
-        for (game,direct) in [("0.5.12.13",38),("0.5.11.9",37),("0.5.8.10",34)] {
+        for (game,direct) in [("0.5.12.13",39),("0.5.11.9",37),("0.5.8.10",34)] {
             let result=market(game,Vec::new());
             let cards=rows(&result["items"]);
             assert_eq!(cards.len(),112);
@@ -669,7 +686,25 @@ mod tests {
         }
     }
     #[test]
-    fn reject_untrusted_inputs() {
+    fn deadwood_versions() {
+         for (game,tag) in [("0.5.12.13","v2.5.8"),("0.5.13.8","v3.1.7"),("0.5.8.10","")] {
+             let listing=market(game,vec![]);
+             let cards:Vec<_>=rows(&listing["items"]).iter().filter(|x|x["index"]==74).collect();
+             assert_eq!(cards.len(),1);
+             let a=cards[0];
+             assert_eq!(text(a,"tag"),tag);
+             assert_eq!(a["token"].is_string(),!tag.is_empty());
+             if tag.is_empty(){continue;}
+             assert!(upstream::permitted("mods",a));
+             assert!(!upstream::permitted("beauty",a));
+             assert!(text(a,"hint").contains("枫桦"));
+             let mut forged=a.clone();
+             forged["sha256"]=json!("0".repeat(64));
+             assert!(!upstream::permitted("mods",&forged));
+         }
+     }
+     #[test]
+     fn reject_untrusted_inputs() {
         for name in ["../x","/etc/passwd","d:/x","a\\b","f:stream","CON.txt","x/../y","x./a","abc//x","a/lpt1.bin"] {
             assert!(checked_path(name).is_err(),"{name}");
         }
