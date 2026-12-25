@@ -1,0 +1,148 @@
+/* Keep the seasonal artwork inside the launcher, including offline WebViews. */
+.shell { --winter-scene: url('./christmas.svg?inline'); }
+.theme-toggle {
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 18px;
+  color: var(--accent);
+  background: rgba(var(--rgb), .08);
+  border-color: rgba(var(--rgb), .25);
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 510px;
+  gap: 12px;
+  margin-top: 12px;
+}
+.themes button {
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 0 0 10px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.themes button[aria-pressed=true] {
+  color: var(--accent);
+  background: rgba(var(--rgb), .12);
+  border-color: var(--accent);
+}
+.theme-sample {
+  flex: 0 0 100%;
+  height: 82px;
+  background: url('./town.svg') right center/cover;
+}
+.theme-sample.winter { background-image: var(--winter-scene); }
+.christmas {
+  --fg: #fff9eb;
+  --sub: #adc7c3;
+  --ink: #122e2e;
+  --line: #284946;
+  --accent: #ffda90;
+  --rgb: 255, 208, 122;
+  color: var(--fg);
+  background: radial-gradient(ellipse at 65% 0, #16403e, transparent 65%), #081c1f;
+}
+.christmas * { scrollbar-color: #466961 transparent; }
+.christmas .titlebar { background: #081b1d; }
+.christmas .titlebar-drag, .christmas .titlebar button { color: #dfeee5; }
+.christmas aside, .christmas .dock {
+  background: linear-gradient(165deg, #173f39, #102d2c 33%, #0a2326);
+  border-color: #d5efcd17;
+}
+.christmas .logo, .christmas .primary, .christmas nav em {
+  color: #fffbf2;
+  background: linear-gradient(115deg, #c83e4e, #a81c39);
+  border-color: #ffd6a662;
+  box-shadow: inset 0 1px 0 #ffdbb22e, 0 5px 16px #280b1340;
+}
+.christmas .logo { color: #fff0b3; }
+.christmas nav h5, .christmas .grip, .christmas .stats button>svg { color: #92b6af; }
+.christmas nav button { color: #c2dbd4; }
+.christmas nav button.active, .christmas nav button.active:hover:not(:disabled) {
+  color: var(--accent);
+  background: linear-gradient(110deg, #ffcf711f, #ffcf710a);
+  border-color: #ffdf9724;
+  box-shadow: inset 3px 0 var(--accent);
+}
+.android .christmas .dock>button.active { box-shadow: inset 0 2px var(--accent); }
+.christmas .rose { --accent: #ffa39f; --rgb: 255, 128, 126; }
+.christmas .mint { --accent: #83e6c4; --rgb: 115, 222, 185; }
+.christmas .workspace button:not([class]), .christmas .dialog button:not([class]),
+.christmas .extra button,
+.christmas .themes button[aria-pressed=false], .christmas .selector { background: #1a3a39; }
+.christmas input, .christmas select, .christmas option, .christmas .search,
+.christmas .find, .christmas .health textarea { background: #0d2426; border-color: var(--line); }
+.christmas input::placeholder { color: #8daea9; }
+.christmas .selector select, .christmas summary { color: #e3f3ed; }
+.christmas .selector select, .christmas .search input, .christmas .find input { background: transparent; }
+.christmas :focus-visible, .christmas .search:focus-within, .christmas .selector:focus-within {
+  outline-color: var(--accent);
+}
+.christmas .workspace button:not(:disabled):hover, .christmas .extra button:hover,
+.christmas .shade button:hover, .christmas select:hover {
+  background-color: #254b47;
+  border-color: #577d70;
+}
+.christmas .workspace .link:hover { color: #ffecbe; background: none; border-color: transparent; }
+.christmas .workspace .primary:not(:disabled):hover, .christmas .shade .primary:not(:disabled):hover {
+  background: linear-gradient(115deg, #da4752, #b6233f);
+  border-color: #ffe2aa;
+}
+.christmas .toggle { background: #496461; }
+.christmas .toggle.on, .christmas .toggle.on:not(:disabled):hover { background: #218768; }
+.christmas .toggle.on::after { background: #fff6d9; }
+.christmas .game.chosen { border-color: #daba72; }
+.christmas .cover {
+  background: linear-gradient(90deg, #052325e6, transparent 85%), var(--winter-scene) right center/cover;
+}
+.christmas .cover .tag { background: #0c2829df; color: #fff1cc; }
+.christmas .dashed { background: #102929; border-color: #436664; }
+.christmas .toast, .christmas .working, .christmas .feedback {
+  background: #1a403b;
+  color: var(--fg);
+  border-color: #b1955c;
+}
+.christmas .hero { background: #092735; box-shadow: 0 12px 36px #03121540; }
+.christmas .hero::before, .christmas .hero::after { pointer-events: none; }
+.christmas .hero::before {
+  background: var(--winter-scene) right center/auto 100% no-repeat;
+}
+.christmas .hero::after {
+  background: linear-gradient(90deg, #092735 0%, #092735f2 27%, #092735b5 45%, transparent 68%);
+  box-shadow: inset 0 0 0 1px #ffe4a83b;
+}
+.christmas .eyebrow { color: #ffdb94; letter-spacing: 5px; }
+.christmas .eyebrow i { background: linear-gradient(90deg, #ffdc9cb0, transparent); }
+.christmas .hero h1 { color: #fff6dd; text-shadow: 0 2px 12px #042731; }
+.christmas .badges, .christmas .hero p { color: #e0f3f1; text-shadow: 0 1px 4px #042731; }
+.christmas .badges span { background: #183a47b3; }
+.christmas .glass { background: #123443cf; border-color: #cfeada59; }
+@media (max-width: 1000px) {
+  .theme-toggle span { display: none; }
+  .android .theme-toggle { min-width: 44px; border-radius: 50%; }
+  .theme-toggle { min-width: 34px; padding: 5px; }
+  .christmas .hero::after {
+    background: linear-gradient(90deg, #092735f5, #092735c9 39%, transparent 77%);
+  }
+}
+@media (max-width: 600px) {
+  .themes { gap: 8px; }
+  .theme-sample { height: 70px; }
+  .android .christmas .hero {
+    --scene-height: clamp(145px, 44vw, 205px);
+    padding-top: calc(var(--scene-height) - 30px);
+  }
+  .android .christmas .hero::before {
+    height: var(--scene-height);
+    background-image: linear-gradient(0deg, #092735 2%, transparent 43%), var(--winter-scene);
+    background-size: 100% 100%, auto 100%;
+  }
+  .android .christmas .hero::after {
+    /* Cover the fractional pixel at the lower edge of the scaled SVG. */
+    background: linear-gradient(transparent calc(var(--scene-height) - 9px), #092735 calc(var(--scene-height) - 2px));
+  }
+  .android .christmas .hero h1 { margin: 3px 0 9px; }
+  .android .christmas .hero .actions { margin-top: 16px; }
+}

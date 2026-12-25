@@ -5,8 +5,21 @@ import {android,fileName,useLauncher,visual,bytes,type Page,type Mod,type Resour
 import NetworkSettings from './NetworkSettings.vue'
 import Health from './Health.vue'
 import Studio from './Studio.vue'
-import { Paintbrush } from 'lucide-vue-next'
+import { Paintbrush, Snowflake, TreePine } from 'lucide-vue-next'
 const l=useLauncher()
+const themeKey='dol.launcher.theme'
+const christmas=ref(false)
+const sessionOnly=ref(false)
+try { christmas.value=localStorage.getItem(themeKey)==='christmas' }
+catch { sessionOnly.value=true }
+
+function setTheme(enabled:boolean) {
+  christmas.value=enabled
+  try {
+    localStorage.setItem(themeKey,enabled?'christmas':'classic')
+    sessionOnly.value=false
+  } catch { sessionOnly.value=true }
+}
 async function copyRepo(repo:string){
   if(!/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(repo))return
   try{await navigator.clipboard.writeText('https://github.com/'+repo);l.toast='已复制作者仓库地址';window.setTimeout(()=>{if(l.toast==='已复制作者仓库地址')l.toast=''},2200)}catch{l.error='复制失败，可手动选择仓库名'}
@@ -56,9 +69,9 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
 </script>
 
 <template>
-  <div class="shell" @keydown.esc="l.question=null;more=false">
+  <div class="shell" :class="{christmas}" @keydown.esc="l.question=null;more=false">
     <aside v-if="!android" :inert="(l.busy||!!l.question) || undefined">
-      <div class="brand"><span class="logo"><MoonStar/></span><div>DoL <b>Launcher</b><small>v0.2.3</small></div></div>
+      <div class="brand"><span class="logo"><TreePine v-if="christmas"/><MoonStar v-else/></span><div>DoL <b>Launcher</b><small>v0.2.3</small></div></div>
       <nav>
         <template v-for="([key,label,glyph],i) in nav" :key="key">
           <h5 v-if="i===0||i===3||i===7">{{i===0?'游戏':i===3?'内容与数据':'系统'}}</h5>
@@ -67,7 +80,12 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
       </nav>
     </aside>
     <div class="workspace" :inert="(!!l.question||more) || undefined">
-      <header :inert="(l.busy) || undefined"><h2>{{title}}</h2><div class="push"></div>
+      <header :inert="(l.busy) || undefined"><h2>{{title}}</h2>
+        <button v-if="l.page==='home'" class="theme-toggle" aria-label="圣诞雪夜主题" :aria-pressed="christmas"
+                :title="christmas?'切回经典星夜':'切换到圣诞雪夜'" @click="setTheme(!christmas)">
+          <Snowflake aria-hidden="true"/><span>圣诞雪夜</span>
+        </button>
+        <div class="push"></div>
         <button v-if="l.active&&!android" class="subtle" @click="l.go('tasks')"><LoaderCircle class="spin"/>{{l.active}} 项进行中</button>
         <label v-if="l.current" class="selector"><Layers/><select aria-label="切换当前版本" :value="l.selected" @change="l.go(l.page,($event.target as HTMLSelectElement).value)"><option v-for="g in l.state.versions" :key="g.id" :value="g.id">{{g.name}}</option></select><ChevronDown/></label>
         <button v-else-if="!android" class="secondary" @click="add('scan')"><Plus/>添加版本</button>
@@ -85,13 +103,25 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
           </template>
           <p v-if="!l.checking && (!l.policy || l.expired || l.policy.blocked)">本地导入、已有游戏和存档管理仍可使用。</p>
         </section>
+        <section v-if="l.page==='settings'" class="card pad appearance">
+          <h3>启动器主题</h3>
+          <div class="themes" role="group" aria-label="启动器主题">
+            <button type="button" :aria-pressed="!christmas" @click="setTheme(false)">
+              <span class="theme-sample classic"></span>经典星夜<Check v-if="!christmas" aria-hidden="true"/>
+            </button>
+            <button type="button" :aria-pressed="christmas" @click="setTheme(true)">
+              <span class="theme-sample winter"></span>圣诞雪夜<Check v-if="christmas" aria-hidden="true"/>
+            </button>
+          </div>
+          <p v-if="sessionOnly" class="warning" role="status">无法保存主题，选择仅在本次打开时生效。</p>
+        </section>
         <section v-if="(l.page==='home'||l.page==='mods')&&l.current?.source==='chs'&&l.current.exists&&!l.loading&&!l.error&&missingChs.length" class="card row" style="margin-bottom:16px">
           <div class="grow"><strong>汉化组构建<template v-if="!android"> · 端口 {{l.current.port}}</template></strong><p>未启用：{{missingChs.map(n=>n==='ModI18N'?'中文汉化（ModI18N）':'原版图片包').join('、')}}。图片包不包含中文文本。</p></div>
           <button class="primary" :disabled="!l.allowed('repair')||l.jobs.some(j=>j.op==='repairChs'&&j.body.id===l.selected&&!['complete','failed'].includes(j.status))" @click="l.repairChs"><Download/>补齐中文组件</button>
         </section>
         <template v-if="l.page==='home'">
           <section class="hero">
-            <div class="eyebrow"><span class="star">✦</span> {{l.current?'当前版本':'欢迎使用'}} <i/></div>
+            <div class="eyebrow"><span class="star">✦</span> {{christmas?'圣诞快乐':l.current?'当前版本':'欢迎使用'}} <i/></div>
             <h1>Degrees of Lewdity</h1>
             <div v-if="l.current" class="badges"><strong class="cut">{{l.current.name}}</strong><span>{{l.current.game_version}}</span><span v-if="l.current.has_modloader">ModLoader</span><span v-if="!l.current.exists">路径失效</span></div>
             <p v-else>{{android?'可从本机导入完整的 APK 或 ZIP。':'从本机添加已有游戏，版本与存档独立管理。'}}</p>
@@ -209,14 +239,14 @@ function jump():void {if(l.current?.exists)void l.launch(l.current.id);else add(
           <Health mobile/>
           <NetworkSettings mobile/>
           <section class="card pad"><h3>数据与备份</h3><p class="warning">{{storageWarning}}</p><button @click="l.go('saves')"><Database/>管理存档</button></section>
-          <section class="card pad"><h3>DoL Launcher · Android ARM64 · v0.2.3 · 资源黑名单</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0。本地可导入游戏 APK / ZIP 和模组 ZIP。独立安装仅适用于在线 APK。模组可以执行脚本，请只启用信任的资源。</p></section>
+          <section class="card pad"><h3>DoL Launcher · Android ARM64 · v0.2.3 · 圣诞雪夜与资源黑名单</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0。本地可导入游戏 APK / ZIP 和模组 ZIP。独立安装仅适用于在线 APK。模组可以执行脚本，请只启用信任的资源。</p></section>
         </template>
         <template v-else-if="l.page==='settings'">
           <Health/>
           <NetworkSettings/>
           <section class="card pad"><h3>游戏窗口大小</h3><p>以像素为单位，用英文逗号分隔宽度和高度。</p><form class="actions" @submit.prevent="l.settings"><input v-model.trim="l.windowSize" placeholder="1440,900" aria-label="宽度和高度"><button class="primary">保存设置</button></form></section>
           <section v-if="l.state.backup_dir" class="card pad"><h3>备份目录</h3><p>{{l.state.backup_dir}}</p></section>
-          <section class="card pad"><h3>DoL Launcher · v0.2.3 · 资源黑名单</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0</p><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
+          <section class="card pad"><h3>DoL Launcher · v0.2.3 · 圣诞雪夜与资源黑名单</h3><p>内置模组资料：中文 Wiki 贡献者 · 修订 16777 · CC BY-SA 4.0</p><p>Rust · WebView2　/　Vue 3</p><p>模组可以执行脚本，请只启用信任的资源。</p></section>
         </template>
       </div></main>
     </div>
