@@ -165,7 +165,7 @@ fn dispatch(app:&AppHandle,op:&str,b:&Value)->Result<Value>{
         "settings"=>{let s=field(b,"window_size")?;window_size(s)?;set(&db()?,"size",s)?;Ok(Value::Null)},
         #[cfg(not(target_os="android"))]
         "pick"=>{let dialog=rfd::FileDialog::new();let path=match field(b,"kind")?{
-            "folder"=>dialog.pick_folder(),"zip"=>dialog.add_filter("ZIP",&["zip"]).pick_file(),"save"=>dialog.add_filter("SAVE",&["save"]).pick_file(),_=>bail!("未知文件类型")};
+            "folder"=>dialog.pick_folder(),"zip"=>dialog.add_filter("ZIP",&["zip"]).pick_file(),"mod"=>dialog.add_filter("ModLoader",&["zip","modpack"]).pick_file(),"save"=>dialog.add_filter("SAVE",&["save"]).pick_file(),_=>bail!("未知文件类型")};
             Ok(json!({"path":path.unwrap_or_default()}))},
         #[cfg(not(target_os="android"))]
         "openLink"=>bail!("此版本不提供外部资源跳转"),
@@ -263,7 +263,9 @@ mod tests {
         assert_eq!(game::files(&a).len(),1);
         assert!(!game::files(&a)[0].2 && game::files(&b).is_empty());
         game::studio::smoke(&a,&b)?;
-        assert_eq!(market::handle("market",&json!({"id":a["id"]}))?["items"],json!([]));
+        let index=market::handle("market",&json!({"id":a["id"]}))?;
+         assert_eq!(index["offline"],true);
+         assert!(index["items"].as_array().unwrap().iter().all(|a|a.get("token").is_none() && a.get("url").is_none()));
         Ok(())
     }
 }

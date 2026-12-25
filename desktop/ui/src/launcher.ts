@@ -120,7 +120,11 @@ export function useLauncher() {
         if (n===ticket && selected.value===id) mods.value=v
       }))
     }
-    if (id && (allowed('mods')||allowed('beauty')) && ['market','beauty'].includes(p)) queries.push(api<Market>('market',{id,refresh}).then(v => {if (n===ticket && (allowed('mods')||allowed('beauty'))) market.value=v}))
+    if (['market','beauty'].includes(p)) {
+       queries.push(api<Market>('market',{id,refresh}).then(v => {
+         if (n===ticket && selected.value===id) market.value=v
+       }))
+     }
     if (['saves','home'].includes(p)) queries.push(api<Backup[]>('backups').then(v => {if (n===ticket) backups.value=v}))
     const results = await Promise.allSettled(queries)
     if (n !== ticket) return
@@ -215,7 +219,7 @@ export function useLauncher() {
       }
     } catch { policy.value=undefined }
     finally { clearTimeout(timeout); checking.value=false; if(!policy.value || policy.value.blocked || old?.serial!==policy.value.serial){releases.value=[];fetched.value=false;market.value=emptyMarket()} }
-    if (alive && (allowed('mods')||allowed('beauty')) && ['market','beauty'].includes(page.value)) void load()
+    if (alive && ['market','beauty'].includes(page.value)) void load()
   }
   onMounted(()=>{
     periodic=window.setInterval(periodicCheck,300000);document.addEventListener('visibilitychange',periodicCheck)
@@ -250,7 +254,7 @@ export function useLauncher() {
     if (android && field==='scan') return
     return run(async () => {
       if (android) paths[field]=''
-      const kind=android&&field==='zip'?'game':field==='scan'?'folder':field==='save'?'save':'zip'
+      const kind=android&&field==='zip'?'game':field==='scan'?'folder':field==='save'?'save':field==='mod'?'mod':'zip'
       const result=await api<{path:string}|string>('pick',{kind})
       const path=typeof result==='string'?result:result?.path
       if (path) paths[field]=path
@@ -277,7 +281,7 @@ export function useLauncher() {
     const before=policy.value, previousSource=source.value, next=await api<Release[]>('catalog',{source:source.value})
     if (before?.serial===policy.value?.serial && previousSource===source.value && canCatalog()) {releases.value=next; fetched.value=true}
   })}
-  function refreshMarket() {return run(()=>load(true))}
+  function refreshMarket() {if(!loading.value) return load(true)}
   const pending = (token:string) => jobs.value.some(j=>!closed(j)&&j.body.token===token&&(!j.body.id||j.body.id===selected.value))
   async function monitor(j:Job) {
     j.uncertain=false
@@ -336,7 +340,9 @@ export function useLauncher() {
     const update=async()=>{
       const data=action==='install'?{path:paths.mod}:action==='order'?{order}:{mid}
       await api('mod',{id,action,...data}); if(action==='install') paths.mod=''
-      await load(); notify('模组清单已更新，请重新启动游戏')
+      if(action==='install' && page.value==='beauty') go('mods')
+       else await load()
+       notify(action==='install'?'已导入，请在模组管理中核对前置与启用状态':'模组清单已更新，请重新启动游戏')
     }
     if(action==='remove') ask('移除模组？','停用并隐藏此模组，保留原始文件。',update)
     else void run(update)

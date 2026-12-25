@@ -358,5 +358,29 @@
   "repo": "TsukaharaIzumi/LetMeSellFlowers",
   "index": 106,
   "boot": "让我卖花"
+ },
+ {
+  "file": "deadwood-reblooms-0.5.13.8-v3.1.7.modpack",
+  "url": "https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases/download/v3.1.7/deadwood-reblooms-0.5.13.8-v3.1.7.modpack",
+  "size": 5875272,
+  "sha256": "5e1eb062edad77a5c872fe159af22e70b194b05e2edde19b6d009ee309b9eb2f",
+  "tag": "v3.1.7",
+  "date": "2026-12-12",
+  "game": "0.5.13.8",
+  "repo": "MaplebirchLeaf/Deadwood-Reblooms",
+  "index": 74,
+  "boot": "deadwood-reblooms"
+ },
+ {
+  "file": "deadwood-reblooms-0.5.12.13-v2.5.8.modpack",
+  "url": "https://github.com/MaplebirchLeaf/Deadwood-Reblooms/releases/download/v2.5.8/deadwood-reblooms-0.5.12.13-v2.5.8.modpack",
+  "size": 3966280,
+  "sha256": "6fcbb46a4267001927f96f7b6241099b4ceb96a8c7006aa86568d22bba1ba246",
+  "tag": "v2.5.8",
+  "date": "2026-10-30",
+  "game": "0.5.12.13",
+  "repo": "MaplebirchLeaf/Deadwood-Reblooms",
+  "index": 74,
+  "boot": "deadwood-reblooms"
  }
 ]

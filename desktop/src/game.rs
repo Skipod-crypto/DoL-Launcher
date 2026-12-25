@@ -2,6 +2,8 @@
 pub(crate) mod studio;
 mod conflicts;
 mod embedded;
+mod import;
+pub(crate) use import::boot;
 use anyhow::{anyhow, bail, ensure, Context, Result};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use parking_lot::Mutex;
@@ -84,7 +86,7 @@ fn list(v:&V,s:&V)->Result<Vec<Package>> {
         if linked(&folder)||!folder.is_dir(){continue}
         let mut paths:Vec<_>=fs::read_dir(folder)?.flatten().map(|d|d.path()).collect(); paths.sort();
         for path in paths {
-            if !path.extension().is_some_and(|x|x.eq_ignore_ascii_case("zip")) || linked(&path) || !path.is_file(){continue}
+            if !(import::is_pack(&path) || path.extension().is_some_and(|x|x.eq_ignore_ascii_case("zip"))) || linked(&path) || !path.is_file(){continue}
             let mid=digest(path.to_string_lossy().to_lowercase().as_bytes())[..24].to_owned();
             if !hidden.contains(&mid){order.push(mid.clone());by_id.insert(mid,path);}
         }
@@ -114,7 +116,7 @@ fn metadata(bytes:&[u8])->Result<V>{
     }
     Ok(serde_json::from_slice(&out)?)
 }
-pub fn boot<R:Read+Seek>(reader:R)->Result<V>{
+fn zip_boot<R:Read+Seek>(reader:R)->Result<V>{
     let mut z=zip::ZipArchive::new(reader)?;
     let mut f=z.by_name("boot.json").context("模组根目录缺少 boot.json")?;
     ensure!(f.size()<=4<<20,"模组信息过大");
@@ -197,7 +199,7 @@ fn inspect(v:&V)->Result<V>{
         let file=path.file_name().unwrap_or_default().to_string_lossy();
         let b=File::open(&path).ok().and_then(|f|boot(f).ok()).unwrap_or(V::Null);
         let mut item=info(&b,&file);let mut notes:Vec<String>=vec![];
-        if b.is_null(){notes.push("缺少有效的根目录 boot.json，不能启用".into())}
+        if b.is_null(){notes.push("无法读取模组启动信息，请从本地导入原包".into())}
         if !enabled{item.as_object_mut().unwrap().remove("_boot");}
         for dep in b["dependenceInfo"].as_array().into_iter().flatten(){
             if conflicts::is_exclusion(dep){continue;}
@@ -225,19 +227,10 @@ fn inspect(v:&V)->Result<V>{
     Ok(json!({"items":items,"embedded":built,"warnings":warnings}))
 }
 pub fn install(v:&V,path:&Path)->Result<String>{
-    ensure!(path.extension().is_some_and(|x|x.eq_ignore_ascii_case("zip")),"请选择 ZIP 模组");
-    let bytes=limited(path,256<<20)?;boot(Cursor::new(&bytes))?;
-    let _g=MODS.lock();let folder=dir(&library(v)?,"packages")?;
-    let hash=digest(&bytes);
-    let stem:String=path.file_stem().unwrap_or_default().to_string_lossy().chars().take(84).collect();
-    let dest=folder.join(format!("{}-{stem}.zip",&hash[..16]));
-    if !dest.try_exists()?{let tmp=folder.join(uid());create(&tmp,&bytes)?;fs::rename(tmp,&dest)?;}
-    ensure!(digest(&limited(&dest,256<<20)?)==hash,"已存在不同内容的同名文件");
-    let mid=digest(dest.to_string_lossy().to_lowercase().as_bytes())[..24].to_string();
-    let mut s=state(v)?;s["hidden"]=json!(keys(&s,"hidden").into_iter().filter(|x|x!=&mid).collect::<Vec<_>>());commit(v,&s)?;Ok(mid)
-}
+     import::install(v,path)
+ }
 
-// Only the explicitly requested CHS bundle may enable its two verified components.
+ // Only the explicitly requested CHS bundle may enable its two verified components.
 // Resolve both first, then commit a single order change. Preserve all unrelated settings.
 pub fn activate_chs(v:&V, parts:&[(String,String,String)])->Result<()> {
     ensure!(v["source"]=="chs" && parts.len()==2,"仅支持汉化组双组件");
@@ -266,7 +259,7 @@ pub fn activate_chs(v:&V, parts:&[(String,String,String)])->Result<()> {
 }
 fn change(v:&V,b:&V)->Result<V>{
     let action=text(b,"action")?;
-    if action=="install" {let path=choose(b,"zip")?;return Ok(json!({"mid":install(v,&path)?}))}
+    if action=="install" {let path=choose(b,"mod")?;return Ok(json!({"mid":install(v,&path)?}))}
     let _g=MODS.lock();let mut s=state(v)?;let pkgs=list(v,&s)?;
     let mut order:Vec<_>=pkgs.iter().map(|x|x.0.clone()).collect();
     if action=="order"{
@@ -350,7 +343,7 @@ fn serve(v:&V,host:&str,req:Request){
     if rel.starts_with("img/"){if let Some(png)=studio::overlay(v,&rel){return reply(req,Response::from_data(png),"image/png")}}
     if rel=="mods/studio.zip"{return match studio::package(v){Some(data)=>reply(req,Response::from_data(data),"application/zip"),None=>reject(req)}}
     let path=if rel=="modList.json" || rel.starts_with("mods/"){
-        let active=files(v).into_iter().filter(|x|x.2).map(|(k,p,_)|(format!("mods/{k}.zip"),p));
+        let active=files(v).into_iter().filter(|x|x.2).map(|(k,p,_)|{let ext=if import::is_pack(&p){"modpack"}else{"zip"};(format!("mods/{k}.{ext}"),p)});
         if rel=="modList.json"{let mut names:Vec<_>=active.map(|x|x.0).collect();if studio::active(v){names.push("mods/studio.zip".to_string());}return reply(req,Response::from_string(json!(names).to_string()),"application/json")}
         active.filter(|(k,_)|*k==rel).map(|x|x.1).next()
     }else{
@@ -474,7 +467,7 @@ fn choose(b:&V,ext:&str)->Result<PathBuf>{
     #[cfg(not(target_os="android"))]
     {
     if let Ok(p)=text(b,"path"){return Ok(PathBuf::from(p))}
-    rfd::FileDialog::new().add_filter(ext,&[ext]).pick_file().context("未选择文件")
+    if ext=="mod"{rfd::FileDialog::new().add_filter("ModLoader",&["zip","modpack"]).pick_file()}else{rfd::FileDialog::new().add_filter(ext,&[ext]).pick_file()}.context("未选择文件")
     }
 }
 fn backups()->Result<PathBuf>{dir(crate::data(),"backups")}

@@ -25,7 +25,7 @@ impl AppHandle<'_, '_> {
 pub fn import_path(path: &Path, ext: &str) -> Result<PathBuf> {
     let p = path.canonicalize().context("请重新选择文件")?;
     ensure!(p == path && p.is_file() && p.parent().and_then(Path::parent) == Some(data().join("imports").as_path())
-        && p.extension().is_some_and(|e|e.eq_ignore_ascii_case(ext)), "请用系统文件选择器导入 .{ext} 文件");
+        && p.extension().is_some_and(|e|if ext=="mod"{e.eq_ignore_ascii_case("zip")||e.eq_ignore_ascii_case("modpack")}else{e.eq_ignore_ascii_case(ext)}), "请用系统文件选择器导入 .{ext} 文件");
     Ok(p)
 }
 

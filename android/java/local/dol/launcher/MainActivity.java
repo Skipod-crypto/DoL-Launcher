@@ -416,7 +416,7 @@ public final class MainActivity extends Activity {
                     return;
                 case "pick":
                     String kind = body.getString("kind");
-                    if (!kind.equals("zip") && !kind.equals("save") && !kind.equals("game"))
+                    if (!kind.equals("mod") && !kind.equals("zip") && !kind.equals("save") && !kind.equals("game"))
                         throw new IOException("不支持的文件选择类型");
                     startDocument(new Pending(PICK, id), kind);
                     return;
@@ -529,7 +529,7 @@ public final class MainActivity extends Activity {
             }
             return null;
         }
-        long limit = p.kind.equals("png") ? (4L<<20) : p.kind.equals("save") ? MAX_SAVE : MAX_ZIP;
+        long limit = p.kind.equals("mod") ? (256L<<20) : p.kind.equals("png") ? (4L<<20) : p.kind.equals("save") ? MAX_SAVE : MAX_ZIP;
         String name;
         try (Cursor c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME,
                 OpenableColumns.SIZE}, null, null, null)) {
@@ -541,7 +541,9 @@ public final class MainActivity extends Activity {
         String lower = name == null ? "" : name.toLowerCase(Locale.ROOT);
         if (p.kind.equals("game")) {
             if (!lower.endsWith(".zip") && !lower.endsWith(".apk")) throw new IOException("请选择 .apk 或 .zip 文件");
-        } else if (!lower.endsWith("." + p.kind)) throw new IOException("请选择 ." + p.kind + " 文件");
+        } else if (p.kind.equals("mod")) {
+             if (!lower.endsWith(".zip") && !lower.endsWith(".modpack")) throw new IOException("请选择 ZIP 或 MODPACK 文件");
+         } else if (!lower.endsWith("." + p.kind)) throw new IOException("请选择 ." + p.kind + " 文件");
         if (p.code == GAME_PICK || p.code == 15) return null;
         name = name.replaceAll("[\\p{Cc}\\p{Cf}/\\\\:*?\"<>|]", "_").replaceFirst("^[. ]+", "_");
         if (name.getBytes("UTF-8").length > 240) throw new IOException("文件名过长");
